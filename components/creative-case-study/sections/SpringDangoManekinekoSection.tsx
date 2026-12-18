@@ -22,7 +22,7 @@ export function SpringDangoManekinekoSection() {
             src={BG_MASK}
             alt=""
             className="sd-s2__bg-mask"
-            loading="eager"
+            loading="lazy"
             decoding="async"
             draggable={false}
           />

@@ -31,7 +31,7 @@
 }
 
 .portfolio-folder-wrapper--early-creations:hover .folder-asset-kong {
-  transform: translate(-6.12%, -12.59%) rotate(5deg) scale(1.389);
+  transform: translate(-7.4%, -17.2%) rotate(3deg) scale(1.389);
 }
 
 /* Horse — card art via CSS rounded mask, no shadow */
@@ -59,7 +59,7 @@
 
 .portfolio-folder-wrapper--early-creations:hover .folder-asset-horse,
 .portfolio-folder-wrapper--early-creations:hover .folder-asset-horse--frost {
-  transform: translate(11.78%, -26.98%) rotate(30.88deg);
+  transform: translate(9.6%, -21.5%) rotate(25deg);
 }
 
 /* Cat stickers — inner 270.765×275.627, rotate 18.01deg */
@@ -82,7 +82,18 @@
 
 .portfolio-folder-wrapper--early-creations:hover .folder-asset-cats,
 .portfolio-folder-wrapper--early-creations:hover .folder-asset-cats--frost {
-  transform: translate(0.45%, -28.18%) rotate(18.01deg);
+  transform: translate(0.45%, -23%) rotate(14deg);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-folder-wrapper--early-creations:hover .folder-asset-kong {
+    transition-delay: 65ms;
+  }
+
+  .portfolio-folder-wrapper--early-creations:hover .folder-asset-horse,
+  .portfolio-folder-wrapper--early-creations:hover .folder-asset-horse--frost {
+    transition-delay: 130ms;
+  }
 }
 
 .portfolio-folder-wrapper--early-creations .folder-asset-cats--frost {
@@ -120,14 +131,13 @@
   position: absolute;
   left: 46.66%;
   top: -5.63%;
-  width: 53.46%;
-  height: 105.9%;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
   z-index: 11;
   overflow: hidden;
-  border-radius: 31px;
-  filter: drop-shadow(0px 5.072px 16.907px rgba(0, 0, 0, 0.25));
-  transform: rotate(180deg) scaleY(-1);
-  transform-origin: center center;
+  border-radius: 0 0 calc(var(--folder-front-radius) - 1px) 0;
   transition: none;
 }
 
@@ -138,6 +148,7 @@
   left: -0.09%;
   top: 0;
   object-fit: cover;
+  transform: scaleX(-1);
 }
 
 /* Peanut lives on front glass for early-creations — underlay copy not used */

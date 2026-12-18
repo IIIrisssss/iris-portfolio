@@ -3,8 +3,6 @@
 import { useEffect, useRef } from "react";
 
 type DragScrollOptions = {
-  /** Wheel delta multiplier — lower feels heavier. */
-  wheelFactor?: number;
   /** Drag distance multiplier. */
   dragFactor?: number;
 };
@@ -24,7 +22,7 @@ export function useDragScroll<T extends HTMLElement>(
     raf: 0,
   });
 
-  const { wheelFactor = 0.85, dragFactor = 1.05 } = options;
+  const { dragFactor = 1.05 } = options;
 
   useEffect(() => {
     const el = ref.current;
@@ -50,7 +48,7 @@ export function useDragScroll<T extends HTMLElement>(
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || event.pointerType !== "mouse") return;
       stopMomentum();
       state.current.dragging = true;
       state.current.pointerId = event.pointerId;
@@ -86,13 +84,20 @@ export function useDragScroll<T extends HTMLElement>(
       el.releasePointerCapture(event.pointerId);
       el.classList.remove("is-dragging");
       stopMomentum();
-      s.raf = requestAnimationFrame(runMomentum);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) s.raf = requestAnimationFrame(runMomentum);
     };
 
+    // Fractional boundaries in the scaled phone can swallow the first wheel
+    // event at either end. Only hand that outward movement to the page.
     const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
       stopMomentum();
-      el.scrollTop += event.deltaY * wheelFactor;
+      if (event.ctrlKey || event.deltaX || !event.cancelable || !event.deltaY) return;
+      const remaining = el.scrollHeight - el.clientHeight - el.scrollTop;
+      const outward = event.deltaY > 0 ? remaining <= 1 : el.scrollTop <= 1;
+      if (!outward) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      event.preventDefault();
+      window.scrollBy({top: event.deltaY * unit, behavior: "instant"});
     };
 
     el.addEventListener("pointerdown", onPointerDown);
@@ -109,7 +114,7 @@ export function useDragScroll<T extends HTMLElement>(
       el.removeEventListener("pointercancel", endDrag);
       el.removeEventListener("wheel", onWheel);
     };
-  }, [dragFactor, wheelFactor]);
+  }, [dragFactor]);
 
   return ref;
 }

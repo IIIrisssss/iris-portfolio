@@ -7,7 +7,10 @@ export const springDangoCaseStudy: CaseStudyConfig = {
   description:
     "A playful seasonal set built around bright motion, soft character poses, and a light collectible feel.",
   hero: {
+    width: 3840,
+    height: 2912,
     src: "/creative/spring-dango-points/hero.webp",
+    intro: "/creative/spring-dango-points/intro",
     alt: "JP PRO - IP Maneki-neko — 马年动态表情包头图",
   },
   theme: {

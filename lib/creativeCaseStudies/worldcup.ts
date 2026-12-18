@@ -7,7 +7,10 @@ export const worldcupCaseStudy: CaseStudyConfig = {
   description:
     "A high-energy campaign set with bold color, layered motion, and strong sports-event contrast.",
   hero: {
+    width: 3840,
+    height: 3674,
     src: "/creative/worldcup-campaign/hero.webp",
+    intro: "/creative/worldcup-campaign/intro",
     alt: "World Cup campaign hero",
   },
   theme: {

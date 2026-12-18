@@ -7,7 +7,10 @@ export const earlyCreationsCaseStudy: CaseStudyConfig = {
   description:
     "Oriental travel aesthetics for MAVA — grayscale symbiosis, material storytelling, and unified social templates.",
   hero: {
+    width: 2800,
+    height: 2591,
     src: "/creative/early-creations/hero.webp",
+    intro: "/creative/early-creations/intro",
     alt: "Mava brand visual design — hero cover with yak imagery",
   },
   theme: {

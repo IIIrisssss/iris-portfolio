@@ -1,0 +1,350 @@
+.page {
+  --preview-width: min(100%, max(620px, calc((100svh - 225px) * 16 / 9)));
+  width: min(100%, 1560px);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 60px) clamp(16px, 4vw, 56px);
+  color: #262626;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: var(--preview-width);
+  margin: 0 auto 24px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.2;
+}
+
+.header p {
+  margin: 8px 0 0;
+  color: #5d5d5d;
+  font-size: 14px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 15px;
+  background: #f0f0f0;
+}
+
+.tabs a {
+  padding: 9px 14px;
+  border-radius: 11px;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms, color 150ms;
+}
+
+.tabs a:hover {
+  background: #e4e4e4;
+}
+
+.tabs a[aria-current="page"] {
+  background: #262626;
+  color: white;
+}
+
+.backgroundTabs {
+  width: var(--preview-width);
+  margin: -8px auto 16px;
+}
+
+.stage {
+  --view-x: 0;
+  --view-y: 0;
+  --look-x: 0;
+  --look-y: 0;
+  --pull-x: 0;
+  --pull-y: 0;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  width: var(--preview-width);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: clamp(12px, 2vw, 28px);
+  background: #fff;
+  box-shadow: 0 0 0 1px #26262612, 0 14px 42px #26262612;
+}
+
+.layer {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1), filter 270ms ease;
+}
+
+.layer img {
+  user-select: none;
+}
+
+.letterControl {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.letterControl:focus-visible {
+  outline: 2px solid #262626;
+  outline-offset: 4px;
+}
+
+.layer[data-lifted="true"] {
+  transform: translateY(-1.05cqw) scale(1.045);
+  filter: drop-shadow(0 0.65cqw 0.9cqw #29224442);
+}
+
+.gloss {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: var(--art-mask) center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+
+.gloss::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: linear-gradient(112deg, transparent 36%, #ffffffa6 49%, transparent 62%);
+  opacity: 0;
+}
+
+.layer[data-lifted="true"] .gloss::after {
+  animation: sweep 670ms ease-out both;
+}
+
+@keyframes sweep {
+  from { opacity: 0.72; transform: translateX(-70%); }
+  to { opacity: 0; transform: translateX(75%); }
+}
+
+.stage[data-effect="parallax"] .layer {
+  transform: translate(
+    calc(var(--view-x) * var(--depth) * 2.7cqw),
+    calc(var(--view-y) * var(--depth) * 1.45cqw)
+  );
+  transition-duration: 270ms;
+}
+
+.stage[data-effect="parallax"] .layer[data-layer^="ribbon"] {
+  --sway: max(var(--view-x), calc(-1 * var(--view-x)), var(--view-y), calc(-1 * var(--view-y)));
+  transform: translate(
+    calc(var(--view-x) * var(--depth) * 2.7cqw),
+    calc(var(--view-y) * var(--depth) * 1.45cqw)
+  ) scale(calc(1 + var(--sway) * 0.035));
+  transform-origin: center bottom;
+}
+
+.stage[data-peeking="true"] .layer[data-layer="letter-face"] {
+  transform: translate(calc(var(--look-x) * 0.8cqw), calc(var(--look-y) * 0.54cqw - 0.5cqw))
+    rotate(calc(var(--look-x) * 2.3deg)) scale(1.02);
+}
+
+.stage[data-peeking="true"] .layer[data-layer="star-left"] {
+  animation: star-pop 540ms cubic-bezier(0.22, 0.8, 0.27, 1) both;
+}
+
+@keyframes star-pop {
+  0%, 100% { transform: scale(1); }
+  44% { transform: translateY(-0.7cqw) scale(1.22); }
+  70% { transform: translateY(-0.12cqw) scale(1.05); }
+}
+
+.stage[data-effect="ripple"],
+.stage[data-effect="spell"] {
+  cursor: pointer;
+}
+
+.stage[data-ready="false"] {
+  cursor: default;
+}
+
+.stage[data-ready="false"] .layer {
+  visibility: hidden;
+}
+
+.stage[data-background="ripple-depth"] .layer[data-layer="ribbon-back"] {
+  transform: translate(calc(var(--view-x) * -1.7cqw), calc(var(--view-y) * -1.05cqw)) scale(1.045);
+}
+
+.stage[data-background="ripple-depth"] .layer[data-layer="ribbon-front"] {
+  transform: translate(calc(var(--view-x) * 2.2cqw), calc(var(--view-y) * 0.65cqw)) scale(1.055);
+}
+
+.stage[data-background="ripple-depth"] .layer[data-layer^="ribbon"],
+.stage[data-background="ripple-echo"] .layer[data-layer^="ribbon"] {
+  transform-origin: center bottom;
+}
+
+/* The saturated rear layer can show through the front layer's antialiased edge. */
+.stage[data-background="ripple-echo"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: clamp(10px, 1.25cqw, 18px);
+  background: linear-gradient(to bottom, transparent, #fff 76%);
+  pointer-events: none;
+}
+
+.stage[data-background="ripple-depth"] .layer[data-layer^="ribbon"] {
+  transition-duration: 340ms, 270ms;
+}
+
+.ribbonMask {
+  position: absolute;
+  inset: 0;
+  mask: var(--art-mask) center / 100% 100% no-repeat;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.ribbonLight {
+  position: absolute;
+  inset: -8% 0;
+  background: linear-gradient(112deg, transparent 33%, #aee9ff80 43%, #fff 49%, #fff4c2ed 52%, #f6aef68c 58%, transparent 68%);
+  opacity: 0;
+}
+
+.inkSpot,
+.inkPrint {
+  position: absolute;
+  inset: 0;
+  mask: url("/hero-media/cover-layers/wordmark-mask.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.inkSpot {
+  background: radial-gradient(ellipse 26% 78% at var(--ink-x, 50%) var(--ink-y, 55%), #594ba3 0%, #8367c7bb 44%, transparent 100%);
+  opacity: var(--ink-visible, 0);
+  transition: opacity 280ms ease;
+}
+
+.inkPrint {
+  opacity: 0;
+}
+
+.inkPrint[data-background-track="warm"] {
+  background: #f0629e;
+}
+
+.inkPrint[data-background-track="cool"] {
+  background: #27aee8;
+}
+
+.stage[data-effect="pull"] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.stage[data-effect="pull"] .layer[data-kind="letter"] {
+  transform: translate(
+    calc(var(--pull-x) * var(--pull-weight) * 1cqw),
+    calc(var(--pull-y) * var(--pull-weight) * 1cqw)
+  ) rotate(calc(var(--pull-x) * var(--pull-weight) * 0.85deg));
+  transition: transform 550ms cubic-bezier(0.17, 0.85, 0.34, 1.22), filter 240ms ease;
+}
+
+.stage[data-dragging="true"] .layer[data-kind="letter"] {
+  transition-duration: 65ms, 160ms;
+  transition-timing-function: ease-out;
+}
+
+.stage[data-dragging="true"] .layer[data-pulled="true"] {
+  z-index: 1;
+  filter: drop-shadow(0 0.65cqw 0.85cqw #29224450);
+}
+
+.stage[data-effect="spell"] .layer[data-spelled="true"] {
+  z-index: 1;
+  transform: translate(var(--slot-x), calc(var(--slot-y) + var(--spell-finish-y, 0cqw))) scale(var(--spell-scale, 0.37));
+  transition: transform 530ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stage[data-effect="spell"][data-complete="true"] {
+  --spell-finish-y: 17cqw;
+  --spell-scale: 0.42;
+}
+
+.stage[data-effect="spell"][data-complete="true"] .layer[data-kind="star"] {
+  animation: star-pop 570ms 430ms both;
+}
+
+.layer[data-next="true"] {
+  filter: drop-shadow(0 0 0.65cqw #e67cabba);
+}
+
+.layer[data-next="true"] .gloss::after {
+  animation: sweep 1.15s ease-out 2 both;
+}
+
+.spellingControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: var(--preview-width);
+  margin: 16px auto 0;
+  font-size: 14px;
+}
+
+.spellingControls button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 13px;
+  background: #ececec;
+  color: #262626;
+  cursor: pointer;
+}
+
+.spellingControls button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .layer,
+  .stage .gloss::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .stage[data-effect="spell"] .layer[data-spelled="true"] {
+    transform: translate(var(--slot-x), calc(var(--slot-y) + var(--spell-finish-y, 0cqw))) scale(var(--spell-scale, 0.37)) !important;
+  }
+
+  .stage .layer[data-next="true"] {
+    filter: drop-shadow(0 0 0.65cqw #e67cabba) !important;
+  }
+
+  .stage[data-background="ripple-depth"] .layer[data-layer^="ribbon"] {
+    transform: none !important;
+  }
+}

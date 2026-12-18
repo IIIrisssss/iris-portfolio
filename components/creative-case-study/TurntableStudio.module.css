@@ -1,0 +1,238 @@
+.theme {
+  --studio-ink: #262626;
+  --studio-muted: #616161;
+  --studio-secondary: #707070;
+  --studio-line: #e3e3e3;
+  --studio-soft: #f1f1f1;
+  --studio-canvas: #fafafa;
+  --studio-surface: #fff;
+  --studio-action: #262626;
+  --studio-focus: #5381c5;
+  --studio-selected: #ebf2ff;
+  --studio-selected-ink: #244d88;
+  --studio-radius: 1.1rem;
+  --studio-control-radius: .72rem;
+  --studio-label: .875rem;
+  --studio-meta: .8125rem;
+  --studio-body: .9375rem;
+  --studio-title: 1.25rem;
+  --studio-ease: cubic-bezier(.2,.78,.22,1);
+  --studio-duration: 180ms;
+  --studio-primary-fill: #262626;
+  --studio-primary-hover: #3b3b3b;
+  --studio-primary-active: #181818;
+  --studio-primary-label: #fff;
+  --studio-disabled: #ececec;
+  --studio-disabled-label: #666;
+  --wb-ink: var(--studio-ink);
+  --wb-muted: var(--studio-muted);
+  --wb-border: var(--studio-line);
+  --wb-accent: var(--studio-action);
+  --wb-tint: var(--studio-soft);
+  --wb-surface: var(--studio-surface);
+  --wb-raised: var(--studio-surface);
+  --wb-shell: var(--studio-canvas);
+  --wb-line-focus: var(--studio-focus);
+  color: var(--studio-ink);
+  color-scheme: light;
+  font: 400 var(--studio-body)/1.55 -apple-system, BlinkMacSystemFont, var(--font-body), "PingFang SC", sans-serif;
+}
+
+.theme :where(button:not(:disabled), summary, a, select:not(:disabled)) {
+  cursor: pointer;
+  transition: background-color var(--studio-duration) var(--studio-ease),
+    border-color var(--studio-duration) var(--studio-ease),
+    transform var(--studio-duration) var(--studio-ease);
+}
+.control {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.theme .filled { transition-property: transform; }
+.filled:not(:disabled) {
+  background: var(--studio-primary-fill);
+  color: var(--studio-primary-label);
+}
+.filled:not(:disabled):hover { background: var(--studio-primary-hover); }
+.filled:not(:disabled):active { background: var(--studio-primary-active); }
+
+.theme :where(button:not(:disabled), summary):active {
+  transform: scale(.98);
+  transition-duration: 65ms;
+}
+.theme :where(button, summary, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--studio-focus);
+  outline-offset: -2px;
+}
+.theme :is(button:disabled, select:disabled, textarea:disabled, input:disabled) {
+  cursor: default;
+  background: var(--studio-disabled);
+  color: var(--studio-disabled-label);
+  box-shadow: none;
+  opacity: 1;
+}
+
+.stageFrame {
+  width: 100%;
+  min-height: 100%;
+  background: var(--studio-surface);
+}
+.stageHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .7rem;
+  min-height: 2.25rem;
+  margin-bottom: .55rem;
+}
+.stageHeading h2 {
+  margin: 0;
+  font-size: var(--studio-title);
+  font-weight: 670;
+  letter-spacing: -.025em;
+  line-height: 1.35;
+}
+.stageHeading p {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: var(--studio-meta);
+}
+.stageFrame > .stageHeading {
+  margin: 0;
+  min-height: 3.25rem;
+  align-content: center;
+  align-items: center;
+  padding: .45rem clamp(.7rem, 2vw, 1rem);
+  border-bottom: 1px solid var(--studio-line);
+}
+.stageActions { margin-inline-start: auto; min-width: 0; }
+.stageActions > * { margin: 0; max-width: 100%; }
+.stageContent {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme :where(button, summary, a, select), .theme .filled { transition: none; }
+  .theme :where(button, summary):active { transform: none; }
+}
+
+.stageGrid {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2.2fr) minmax(12rem, 1.1fr);
+  height: var(--studio-stage-height, clamp(27rem, calc(100dvh - 11rem), 41rem));
+}
+
+.stageGrid > [data-stage-pane] {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.stageGrid > [data-stage-pane="list"],
+.stageGrid > [data-stage-pane="inspector"] { background: var(--studio-canvas); }
+.stageGrid > [data-stage-pane="main"] { border-inline: 1px solid var(--studio-line); }
+
+.stageFooter {
+  display: flex;
+  min-height: 3.4rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  padding: .55rem .85rem;
+  border-top: 1px solid var(--studio-line);
+  color: var(--studio-muted);
+  font-size: var(--studio-meta);
+}
+.stageFooter > div { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+@container (min-width: 42.01rem) {
+  .stageFrame { display: grid; height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+  .stageContent,
+  .stageContent > :has(> .stageGrid) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+  .stageGrid { flex: 1; height: auto; min-height: 0; }
+  .stageFooter { flex-shrink: 0; }
+}
+
+@container (max-width: 42rem) {
+  .stageFrame:has([data-overview]) { display:grid; height:100%; grid-template-rows:auto minmax(0,1fr); }
+  .stageContent:has(> [data-overview]) { min-height:0; }
+  .stageGrid {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stageGrid > [data-stage-pane="list"] { max-height: 11rem; border-bottom: 1px solid var(--studio-line); }
+  .stageGrid > [data-stage-pane="main"] { border-inline: 0; }
+  .stageGrid > [data-stage-pane="inspector"] { border-top: 1px solid var(--studio-line); }
+}
+
+.theme button:has(> .guideHand) {
+  position: relative;
+  overflow: visible;
+}
+.theme button:has(> .guideHand[data-guide-placement="composer"]) { position: absolute; }
+.guideHand {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% - .7rem);
+  inset-inline-start: calc(100% - .65rem);
+  display: grid;
+  width: 2.15rem;
+  height: 2.15rem;
+  place-items: center;
+  pointer-events: none;
+  color: #252525;
+  opacity: 0;
+  animation: guide-appear 180ms 1.3s forwards, guide-tap 650ms 1.5s ease-in-out 2;
+}
+.guideHand svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-32deg);
+  filter: drop-shadow(0 1px 2px #0004);
+}
+.guideHand[data-guide-placement="edge"] { width: 2.85rem; height: 2.85rem; }
+.guideHand[data-guide-placement="icon"] { inset-block-start: .15rem; }
+.guideHand[data-guide-placement="composer"] {
+  inset-block-start: .45rem;
+  inset-inline: auto 1.85rem;
+}
+.stageFooter .guideHand {
+  inset-block-start: calc(100% - 1.25rem);
+  inset-inline: auto -.5rem;
+  width: 1.7rem; height: 1.7rem;
+}
+@keyframes guide-appear { to { opacity: 1; } }
+@keyframes guide-tap {
+  50% { transform: translate(-3px, -3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guideHand { opacity: 1; animation: none; }
+}
+
+/* One continuous swatch, including native color controls in the configuration editor. */
+.theme input[type="color"] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 2.15rem;
+  padding: 0;
+  border: none;
+  border-radius: .6rem;
+  background: transparent;
+  outline: 1px solid #0002;
+  outline-offset: -1px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.theme input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.theme input[type="color"]::-webkit-color-swatch { border: none; border-radius: .6rem; }
+.theme input[type="color"]::-moz-color-swatch { border: none; border-radius: .6rem; }
+.theme input[type="color"]:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
+
+.theme :is(button,summary,a,select):focus:not(:focus-visible) { outline: none; }

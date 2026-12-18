@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  async headers() {
+    if (process.env.NODE_ENV === "development") return [];
+    return [
+      { source: "/display/:name", headers: [{key: "Cache-Control", value: "public, max-age=86400"}] },
+      ...["hero-media", "creative", "more-work", "icon"].map((dir) => ({
+        source: "/" + dir + "/:name*.:ext(webp|gif|mp4|svg)",
+        headers: [{key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400"}],
+      })),
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],

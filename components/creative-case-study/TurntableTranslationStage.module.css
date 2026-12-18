@@ -1,0 +1,122 @@
+.task { composes: control from "./TurntableStudio.module.css"; }
+.primary { composes: control filled from "./TurntableStudio.module.css"; }
+
+.shell {
+  --translation-surface: var(--wb-surface);
+  --translation-input: var(--studio-soft);
+  --translation-line: var(--wb-border);
+  --translation-muted: var(--wb-muted);
+  --translation-accent: var(--wb-accent);
+  display: grid;
+  min-width: 0;
+  color: var(--wb-ink);
+  background: var(--translation-surface);
+  font-size: .9375rem;
+}
+
+.shell :is(h3, h4, p) { margin: 0; }
+.shell h3 { font-size: var(--studio-body); font-weight: 670; }
+.shell h4 { font-size: .9375rem; overflow-wrap: anywhere; }
+.shell :is(input, textarea, select, button) {
+  border: 1px solid var(--translation-line);
+  border-radius: var(--studio-control-radius);
+  color: inherit;
+  font: inherit;
+  background: var(--translation-input);
+}
+.shell :is(input, textarea, select) { min-width: 0; width: 100%; padding: 8px 10px; }
+.shell textarea { resize: vertical; }
+.shell select { color-scheme: light; }
+.shell button { padding: .35rem .6rem; cursor: pointer; }
+.shell button:not(.primary):hover:not(:disabled) { background: #e9e9e9; }
+.shell :is([aria-current="true"], [aria-pressed="true"]) { background: var(--studio-selected); color: var(--studio-selected-ink); }
+.shell button:not(.primary):focus-visible { outline: none; background: #dedede; }
+
+.list, .editor, .preview { padding: 16px; min-width: 0; min-height: 0; overflow: auto; }
+.list { background: var(--studio-canvas); }
+.preview { background: var(--studio-canvas); }
+.list header, .editorHeader, .preview header, .fieldTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+.list header, .preview header, .editorHeader { margin-bottom: 14px; }
+.list header span, .preview header span, .editorHeader span span, .group h4, .field label, .key span {
+  color: var(--translation-muted);
+  font-size: 12px;
+}
+.list input { margin: 10px 0 2px; }
+.group { margin-top: 13px; display: grid; gap: 4px; }
+.group h4 { margin-bottom: 2px; }
+.task {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  line-height: 1.45;
+}
+.task small { color: var(--translation-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.task span { overflow-wrap: anywhere; }
+.rows, .settings { display: grid; gap: 10px; }
+.field { display: grid; gap: .5rem; border-top: 1px solid var(--translation-line); padding: .8rem .35rem; }
+.field[data-active="true"] h4 { font-weight: 700; }
+.fieldTop { flex-wrap: nowrap; }
+.fieldTop button, .key button { flex: none; font-size: 12px; }
+.fieldTop small { color: #a72638; }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.key code { color: var(--translation-accent); overflow-wrap: anywhere; min-width: 0; }
+.field label, .settings label { display: grid; gap: 4px; }
+.settings { max-width: 520px; }
+.settings .checkbox { display: flex; align-items: center; gap: 8px; }
+.checkbox input { width: auto; accent-color: var(--wb-accent); }
+.previewTitle { font-size: 13px; }
+.screenshot { display: flex; justify-content: center; padding: 12px 4px; }
+.screenshot button {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  margin: 0;
+  max-width: 100%;
+  line-height: 0;
+}
+.screenshot button:disabled { opacity: 1; }
+.screenshot button:not(:disabled) { cursor: crosshair; box-shadow:0 0 0 3px #bcd5ff; }
+.screenshot img { display: block; width: auto; max-width: 100%; max-height: min(43dvh, 25rem); }
+.pin {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  position: absolute;
+  background: var(--wb-accent);
+  color: #fff;
+  border: 1px solid #fff;
+  box-shadow: 0 1px 5px #272b2266;
+  border-radius: 50%;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 700;
+}
+.preview .empty {
+  margin: 12px 0;
+  padding: 16px;
+  color: var(--translation-muted);
+  border: 1px dashed var(--translation-line);
+  border-radius: 8px;
+}
+.location { display: grid; gap: 8px; font-size: 13px; }
+.location button { justify-self: start; }
+.shell .primary { border-color: transparent; font-weight: 650; }
+
+@container (max-width: 42rem) {
+  .editor { max-height: 29rem; }
+  .screenshot img { max-height: 15rem; }
+}
+
+.screenshot button:not(:disabled):active { transform: none; box-shadow: none; }

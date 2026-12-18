@@ -1,0 +1,28 @@
+.overview { display:flex; flex-direction:column; min-height:0; height:100%; flex:1; background:#fafafa; }
+.bar, .foot, .lightbox header { display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; padding:.75rem 1rem; background:white; }
+.bar { border-bottom:1px solid var(--studio-line); }
+.bar > div { display:flex; gap:.15rem; padding:.2rem; background:#f1f1f1; border-radius:.8rem; }
+.bar button { padding:.4rem .8rem; font-size:.84rem; border-radius:.62rem; color:#555; }
+.bar button[aria-pressed=true] { background:#fff; font-weight:650; box-shadow:0 2px 5px #0001; color:#222; }
+.overview small,.foot { font-size:var(--studio-meta); color:var(--studio-muted); }
+.foot { border-top:1px solid var(--studio-line); }
+.foot span { color:#83510e; }
+.board { flex:1; overflow:auto; overscroll-behavior:contain; padding:clamp(.85rem,2.5vw,2rem); scrollbar-width:thin; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,10.8rem),1fr)); gap:1rem; }
+.grid > button { display:flex; align-items:center; flex-direction:column; gap:.25rem; min-width:0; padding:.85rem .65rem; background:white; border-radius:1rem; box-shadow:0 1px 4px #1010100a,0 0 0 1px #0000000a; }
+.grid > button:is(:hover,:focus-visible) { background:#f3f6fc; box-shadow:0 4px 16px #20345112; }
+.grid > button[aria-current=true] { background:#edf3ff; }
+.grid .device { width:min(95%,10.4rem); box-shadow:0 3px 10px #0002; }
+.grid strong { font-weight:630; font-size:.9rem; margin-top:.55rem; overflow-wrap:anywhere; }
+.grid span { color:#88560f; background:#fff4df; border-radius:1rem; padding:.12rem .48rem; font-size:.72rem; margin-top:.14rem; }
+.grid span[data-ready=true] { color:#136348; background:#e5f7ed; }
+.single { width:100%; display:grid; place-items:center; height:10.5rem; }
+.single > div { width:min(95%,calc(10rem * var(--art-ratio))); border-radius:.32rem; background:white; }
+.lightbox { margin:auto; width:min(52rem,94vw); background:#fafafa; border:none; border-radius:1rem; padding:0 0 1.5rem; max-height:94dvh; }
+.lightbox::backdrop { background:#10141866; }
+.lightbox > div { width:min(90%,calc(72dvh * var(--art-ratio))); margin:1.5rem auto 0; }
+@container (max-width:42rem) {
+  .foot p { flex:1 1 12rem; }
+  .grid .device { max-width:100%; }
+  .grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:.65rem; }
+}

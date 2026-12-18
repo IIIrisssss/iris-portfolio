@@ -5,7 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
 } from "react";
 
 export type Locale = "en" | "zh";
@@ -17,11 +17,37 @@ type LanguageCtx = {
 
 const Ctx = createContext<LanguageCtx | null>(null);
 
+let inMemory: Locale | null = null;
+
+function savedLocale(): Locale {
+  if (inMemory) return inMemory;
+  try {
+    return localStorage.getItem("portfolio.locale") === "zh" ? "zh" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function subscribe(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("portfolio-locale", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("portfolio-locale", notify);
+  };
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+  const locale = useSyncExternalStore(subscribe, savedLocale, (): Locale => "en");
 
   const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next);
+    try {
+      localStorage.setItem("portfolio.locale", next);
+      inMemory = null;
+    } catch {
+      inMemory = next;
+    }
+    window.dispatchEvent(new Event("portfolio-locale"));
   }, []);
 
   useEffect(() => {

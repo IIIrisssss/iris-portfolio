@@ -1,11 +1,11 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { createElement, type CSSProperties } from "react";
 import type { CaseStudyConfig } from "@/lib/creativeCaseStudies";
 import { resolveCaseStudyBody } from "@/lib/creativeCaseStudies/bodyComponents";
 import { OptimizedImage } from "@/components/OptimizedImage";
-import { CASE_STUDY_CONTENT_SIZES } from "@/lib/imageSizes";
 
+import { CaseStudyIntro } from "./CaseStudyIntro";
 import { CreativeCaseStudyBack } from "./CreativeCaseStudyBack";
 import { CreativeCaseStudyNav } from "./CreativeCaseStudyNav";
 
@@ -17,7 +17,6 @@ type CreativeCaseStudyProps = {
 };
 
 export function CreativeCaseStudy({ config }: CreativeCaseStudyProps) {
-  const Body = resolveCaseStudyBody(config.slug);
   const heroBackground = config.theme.heroBackground;
 
   const content = (
@@ -44,19 +43,22 @@ export function CreativeCaseStudy({ config }: CreativeCaseStudyProps) {
           aria-label="Project hero"
         >
           <OptimizedImage
+            unoptimized
             src={config.hero.src}
             alt={config.hero.alt}
-            width={3840}
-            height={2160}
-            sizes={CASE_STUDY_CONTENT_SIZES}
-            priority
-            quality={88}
+            width={config.hero.width ?? 3840}
+            height={config.hero.height ?? 2160}
+            fetchPriority="high"
+            loading="eager"
             className="creative-case-study__hero-image"
           />
+          {config.hero.intro && (
+            <CaseStudyIntro key={config.slug} src={config.hero.intro} />
+          )}
         </header>
 
         <div className="creative-case-study__body">
-          <Body />
+          {createElement(resolveCaseStudyBody(config.slug))}
         </div>
       </div>
     </div>

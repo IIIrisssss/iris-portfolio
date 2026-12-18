@@ -21,7 +21,6 @@ export type AboutEducation = {
 };
 
 export type AboutPageCopy = {
-  heroEyebrow: string;
   heroAriaLabel: string;
   experienceEyebrow: string;
   experienceTitle: string;
@@ -36,7 +35,9 @@ export type AboutPageData = {
   copy: AboutPageCopy;
   profile: {
     name: string;
+    romanizedName: string;
     role: string;
+    introduction: string;
     summary: string;
     photoAlt: string;
   };
@@ -53,7 +54,6 @@ export const aboutAssets = {
 const aboutPageData: Record<Locale, AboutPageData> = {
   zh: {
     copy: {
-      heroEyebrow: "Portfolio",
       heroAriaLabel: "个人介绍",
       experienceEyebrow: "Experience",
       experienceTitle: "Work History",
@@ -64,10 +64,12 @@ const aboutPageData: Record<Locale, AboutPageData> = {
       downloadAriaLabel: "下载简历",
     },
     profile: {
-      name: "李妍 LIYAN",
+      name: "李妍",
+      romanizedName: "LIYAN",
       role: "创意设计师 | 海外设计",
+      introduction: "作为创意视觉设计师，我擅长平面设计，并能熟练驾驭从概念设定到动态演绎的 AIGC 全链路。",
       summary:
-        "作为创意视觉设计师，我擅长平面设计，并能熟练驾驭从概念设定到动态演绎的 AIGC 全链路。具备本地化与国际化设计逻辑，拥有跨国项目落地经验。依托良好的英语沟通与跨部门协作优势，确保方案精准交付，并始终对前沿技术与设计边界保持强烈好奇。",
+        "具备本地化与国际化设计逻辑，拥有跨国项目落地经验。依托良好的英语沟通与跨部门协作优势，确保方案精准交付，并始终对前沿技术与设计边界保持强烈好奇。",
       photoAlt: "李妍 LIYAN 个人照片",
     },
     education: [
@@ -128,7 +130,6 @@ const aboutPageData: Record<Locale, AboutPageData> = {
   },
   en: {
     copy: {
-      heroEyebrow: "Portfolio",
       heroAriaLabel: "Profile introduction",
       experienceEyebrow: "Experience",
       experienceTitle: "Work History",
@@ -139,10 +140,12 @@ const aboutPageData: Record<Locale, AboutPageData> = {
       downloadAriaLabel: "Download resume",
     },
     profile: {
-      name: "李妍 LIYAN",
+      name: "李妍",
+      romanizedName: "LIYAN",
       role: "Creative Designer | Global Design",
+      introduction: "As a creative visual designer, I specialize in graphic design and the full AIGC pipeline—from concept to motion.",
       summary:
-        "As a creative visual designer, I specialize in graphic design and the full AIGC pipeline—from concept to motion. I bring both localization and international design logic, with hands-on experience delivering cross-border projects. Strong English communication and cross-functional collaboration help me ship precise solutions, while staying deeply curious about emerging technology and the edges of design.",
+        "I bring both localization and international design logic, with hands-on experience delivering cross-border projects. Strong English communication and cross-functional collaboration help me ship precise solutions, while staying deeply curious about emerging technology and the edges of design.",
       photoAlt: "Portrait of LIYAN",
     },
     education: [
@@ -210,9 +213,9 @@ export function getAboutPageData(locale: Locale): AboutPageData {
 
 /** @deprecated Use getAboutPageData(locale) instead */
 export const aboutProfile = {
-  name: aboutPageData.zh.profile.name,
+  name: `${aboutPageData.zh.profile.name} ${aboutPageData.zh.profile.romanizedName}`,
   role: aboutPageData.zh.profile.role,
-  summary: aboutPageData.zh.profile.summary,
+  summary: aboutPageData.zh.profile.introduction + aboutPageData.zh.profile.summary,
   photo: aboutAssets.photo,
   photoAlt: aboutPageData.zh.profile.photoAlt,
   resumeHref: aboutAssets.resumeHref,

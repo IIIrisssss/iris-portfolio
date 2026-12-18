@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { CustomCursor } from "@/components/CustomCursor";
 import { TopNav } from "@/components/TopNav";
-import { ColorPicker } from "@/components/ColorPicker";
 
 const questrial = Questrial({
   variable: "--font-headline",
@@ -22,9 +21,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Spencer Gabor",
+  title: "Iris’s Portfolio · LIYAN",
   description:
-    "Spencer Gabor is an illustrator, designer and muralist based in Brooklyn, New York.",
+    "Creative design portfolio of Li Yan (Iris) · Global visual design, illustration and AIGC.",
 };
 
 export default function RootLayout({
@@ -33,13 +32,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${questrial.variable} ${inter.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${questrial.variable} ${inter.variable}`}>
       <body>
         <ThemeProvider>
           <LanguageProvider>
             <CustomCursor />
             <TopNav />
-            <ColorPicker />
             {children}
           </LanguageProvider>
         </ThemeProvider>

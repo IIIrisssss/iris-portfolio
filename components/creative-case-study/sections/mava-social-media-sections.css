@@ -60,11 +60,6 @@
   background: rgba(0, 0, 0, 0.28);
 }
 
-.mava-video-player__play--hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .mava-video-player__play-icon {
   position: relative;
   width: calc(96 / var(--wc-design-w) * 100cqw);

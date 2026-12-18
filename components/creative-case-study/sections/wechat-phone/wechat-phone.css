@@ -255,10 +255,10 @@
 .wechat-phone__chat {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
   background: #ededed;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }

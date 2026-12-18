@@ -1,3 +1,4 @@
+import { Sticker } from "./Sticker";
 import { FigmaPlacement } from "../FigmaPlacement";
 import { ScaledCanvas } from "../ScaledCanvas";
 
@@ -48,14 +49,10 @@ export function SpringDangoLocalizedDesignSection() {
         </FigmaPlacement>
 
         <FigmaPlacement designHeight={DESIGN_H} x={1765} y={126} w={85} h={85}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Sticker
             src={PREVIEW_GIF}
             alt=""
             className="sd-s4__preview-gif"
-            loading="lazy"
-            decoding="async"
-            draggable={false}
           />
         </FigmaPlacement>
 

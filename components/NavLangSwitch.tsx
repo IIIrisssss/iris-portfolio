@@ -68,14 +68,27 @@ export function NavLangSwitch() {
       }
     };
 
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, []);
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      rootRef.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   return (
-    <div ref={rootRef} className="floema-lang">
+    <div ref={rootRef} className="floema-lang" onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button
         type="button"
+        aria-label={locale === "zh" ? "切换语言" : "Language"}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((value) => !value)}
@@ -125,6 +138,7 @@ export function NavLangSwitch() {
                   }}
                   onClick={() => {
                     setLocale(item.value);
+                    rootRef.current?.querySelector("button")?.focus();
                     setOpen(false);
                   }}
                   className={`floema-lang__item ${active ? "is-active" : ""}`}

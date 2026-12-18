@@ -40,39 +40,35 @@
 /* Hero */
 
 .about-hero {
-  padding-top: max(calc(var(--padding) * 6), env(safe-area-inset-top));
+  padding-top: max(clamp(2rem, 6vw, 4.5rem), env(safe-area-inset-top));
 }
 
 .about-hero__grid {
   display: grid;
-  gap: clamp(1.75rem, 4vw, 2.5rem);
-  align-items: start;
+  grid-template:
+    "identity photo" auto
+    "copy photo" auto / minmax(0, 1fr) clamp(10rem, 26vw, 14.25rem);
+  column-gap: clamp(1.5rem, 4vw, 3rem);
+  row-gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.375rem, 4vw, 2.75rem);
+  border-radius: clamp(1.5rem, 4vw, 2.25rem);
+  background: color-mix(in srgb, var(--color-primary), var(--color-on-primary) 4%);
 }
 
-@media (min-width: 768px) {
-  .about-hero__grid {
-    grid-template-columns: minmax(9.5rem, 11.5rem) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 3rem);
-    align-items: center;
-  }
+.about-hero__identity {
+  grid-area: identity;
+  align-self: end;
 }
 
 .about-hero__photo-wrap {
+  grid-area: photo;
   position: relative;
-  width: min(100%, 11.5rem);
-  margin-inline: auto;
+  width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--about-radius-lg);
+  border-radius: clamp(1rem, 3vw, 1.625rem);
   background: color-mix(in srgb, var(--color-secondary), white 55%);
-  box-shadow: var(--shadow-soft);
-}
-
-@media (min-width: 768px) {
-  .about-hero__photo-wrap {
-    width: 100%;
-    margin-inline: 0;
-  }
 }
 
 .about-hero__photo {
@@ -98,31 +94,72 @@
 }
 
 .about-hero__copy {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1rem, 2.5vw, 1.5rem);
+  grid-area: copy;
+  align-self: start;
+  display: grid;
+  gap: 0.875rem;
+  max-width: 52ch;
 }
 
 .about-hero__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.3em;
+  font-size: clamp(2.625rem, 6vw, 4.125rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.about-hero__romanized {
   font-family: var(--font-headline), sans-serif;
-  font-size: clamp(2.25rem, 7vw, 4rem);
-  font-weight: var(--headline-weight);
-  line-height: 0.92;
-  letter-spacing: -0.03em;
+  font-size: 0.46em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--color-on-primary), var(--color-primary) 35%);
 }
 
 .about-hero__role {
-  font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+  margin-top: 0.75rem;
+  font-size: clamp(0.875rem, 2vw, 1.125rem);
   font-weight: 600;
-  line-height: 1.25;
-  color: color-mix(in srgb, var(--color-on-primary), transparent 12%);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.about-hero__introduction {
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  font-weight: 550;
+  line-height: 1.6;
 }
 
 .about-hero__summary {
-  max-width: 38rem;
-  font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
-  line-height: 1.75;
-  color: color-mix(in srgb, var(--color-on-primary), transparent 18%);
+  font-size: clamp(0.9375rem, 1.6vw, 1rem);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--color-on-primary), var(--color-primary) 25%);
+}
+
+@media (max-width: 639px) {
+  .about-hero__grid {
+    grid-template:
+      "identity photo" auto
+      "copy copy" auto / minmax(0, 1fr) clamp(4.5rem, 22vw, 6.25rem);
+    column-gap: 0.875rem;
+    row-gap: 1.25rem;
+  }
+
+  .about-hero__identity {
+    align-self: center;
+  }
+
+  .about-hero__name {
+    font-size: clamp(2rem, 9vw, 2.625rem);
+  }
+
+  .about-hero__role {
+    margin-top: 0.5rem;
+  }
 }
 
 /* Experience accordion */
@@ -403,5 +440,16 @@
   .about-experience__panel,
   .about-experience__toggle-icon {
     transition: none;
+  }
+}
+
+/* Leave the experience controls clear when there is no outer gutter. */
+@media (max-width: 1240px) {
+  .about-fab {
+    position: static;
+    margin-top: 1.25rem;
+    min-height: 44px;
+    padding: .7rem 1rem;
+    box-shadow: 0 2px 6px #00000008;
   }
 }

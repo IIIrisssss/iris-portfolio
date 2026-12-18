@@ -1,0 +1,169 @@
+.primary { composes: control filled from "./TurntableStudio.module.css"; }
+
+.workflow, .flow, .section, .sourceFields, .field, .trial, .trialPlan {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.workflow { gap: 0.95rem; }
+.workflow h2 { font-size: var(--studio-title); font-weight: 700; line-height: 1.3; }
+.workflow h3 { font-size: 1rem; font-weight: 650; }
+.workflow h4 { font-weight: 650; }
+.workflow code { overflow-wrap: anywhere; color: var(--prompt-muted); }
+
+.top, .actions, .buttonRow, .inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.top, .actions { justify-content: space-between; }
+.top .field { min-width: 8rem; max-width: 12rem; }
+.inline > * { flex: 1 1 6rem; }
+
+.flowHeader, .section, .trial, .advanced, .input, .region {
+  border: 1px solid var(--prompt-line);
+  border-radius: var(--studio-control-radius);
+  background: #fff;
+  padding: 0.8rem;
+}
+
+.flowHeader { background: var(--studio-soft); }
+.flowHeader h3 { margin-bottom: 0.5rem; }
+
+.stepGrid, .colorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.field { gap: 0.25rem; }
+.field > span, .hint, .actions > span, .modes small { color: var(--prompt-muted); }
+.field textarea { min-height: 0; font-size: 0.84rem; }
+.field select, .workflow input:not([type="radio"]):not([type="range"]):not([type="color"]) {
+  width: 100%;
+  min-width: 0;
+}
+
+.field select {
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--prompt-line);
+  border-radius: 0.5rem;
+  background: var(--prompt-input);
+  color: var(--prompt-ink);
+}
+
+.workflow button[aria-pressed="true"], .modes label[data-current="true"] {
+  border-color: transparent;
+  background: var(--studio-selected);
+  color: var(--studio-selected-ink);
+}
+
+.workflow .primary {
+  border-color: var(--prompt-accent);
+  font-weight: 700;
+}
+
+.workflow select:focus-visible, .workflow summary:focus-visible { outline: 2px solid var(--studio-focus); }
+.workflow summary { cursor: pointer; color: var(--prompt-accent); overflow-wrap: anywhere; }
+.workflow a { color: var(--prompt-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+.workflow pre {
+  max-height: 19rem;
+  overflow: auto;
+  padding: 0.45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.79rem;
+}
+.workflow [role="alert"], .issues { color: #a72638; }
+
+.inputList {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12rem, 47%);
+  overflow: auto;
+  gap: 0.65rem;
+  padding: 0.125rem 0.1rem 0.65rem;
+  scrollbar-color: #bcbcbc transparent;
+}
+.input, .region { display: grid; align-content: start; gap: 0.45rem; min-width: 0; }
+.input strong { overflow-wrap: anywhere; }
+.input summary { margin-block: 0.25rem; }
+.input button { padding-inline: 0.45rem; }
+.input .field { font-size: 0.78rem; }
+.reference, .missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 11rem;
+  object-fit: contain;
+  border-radius: 0.35rem;
+  background: repeating-conic-gradient(#efefef 0% 25%, #fff 0% 50%) 0 / 0.8rem 0.8rem;
+  color: var(--prompt-muted);
+}
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.comparison h4 { margin-bottom: 0.3rem; }
+.advanced[open] > :not(summary) { margin-top: 0.6rem; }
+.regionPreview { position: relative; }
+.regionPreview > span { position: absolute; border: 1px solid #ffb456; background: #ffb45640; pointer-events: none; }
+.trial { background: var(--studio-canvas); }
+.trial > button { justify-self: start; }
+.trialPlan ol, .issues { padding-inline-start: 1.35rem; list-style: decimal; }
+.trialPlan > ol > li { margin-bottom: 0.35rem; }
+.trialInput { display: block; width: auto; height: 4.5rem; margin-block: 0.25rem; object-fit: contain; }
+.history :is(img, video) { max-width: 100%; max-height: 17rem; border-radius: 0.4rem; }
+.baselines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.baselines > div, .trialResult { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
+.swatch { width: 2rem; height: 2rem; flex: 0 0 2rem; border-radius: 0.35rem; border: 1px solid var(--prompt-line); }
+.modes { display: grid; gap: 0.35rem; min-width: 0; border: 0; }
+.modes label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  border: 1px solid var(--prompt-line);
+  border-radius: 0.55rem;
+  padding: 0.55rem;
+  cursor: pointer;
+}
+.modes input { margin-top: 0.3em; accent-color: var(--studio-action); }
+.modes small { display: block; }
+.palette { display: grid; list-style: decimal; gap: 0.4rem; padding-inline-start: 1.3rem; }
+.palette li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 0.35rem; }
+.palette .picker input { padding: 0; height: 2rem; }
+.palette button { padding-inline: 0.45rem; }
+.sampler { display: grid; position: relative; justify-self: start; width: fit-content; overflow: hidden; border-radius: 0.5rem; }
+.sampler img { width: auto; height: auto; max-width: 100%; max-height: 19rem; }
+.sampler .sampleTarget { position: absolute; inset: 0; border: 0; padding: 0; border-radius: 0; background: transparent; cursor: crosshair; }
+.sampler > span {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid white;
+  background: #eef0eb;
+  box-shadow: 0 0 0 1px var(--studio-line);
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.actions { justify-content: flex-end; border-top: 1px solid var(--prompt-line); padding-top: 0.7rem; }
+.actions > span { margin-inline-end: auto; }
+
+@media (max-width: 59rem) {
+  .stepGrid, .colorGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.inputList[data-visual="true"] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+.sampler .sampleTarget:not(:disabled):active { transform: none; box-shadow: none; }
+
+.referenceSettings { min-width: 0; }
+.referenceSettings > .section { margin-block-start: .5rem; }
+.referenceSettings > .section[hidden] { display: none; }

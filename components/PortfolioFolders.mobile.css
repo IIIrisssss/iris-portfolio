@@ -1,5 +1,5 @@
 /* Loaded last — tame folder pop-outs on touch screens to avoid overlap */
-@media (max-width: 767px) and (hover: none) {
+@media (hover: none) {
   .portfolio-folder-wrapper:is(:hover, :focus-within) .folder-layer {
     transform: none !important;
   }

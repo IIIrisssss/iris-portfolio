@@ -205,6 +205,9 @@
 }
 
 .portfolio-folder-button {
+  --folder-motion-duration: 460ms;
+  --folder-motion-ease: cubic-bezier(0.25, 0.72, 0.25, 1);
+  --folder-image-fade: 280ms;
   position: relative;
   display: block;
   width: 100%;
@@ -231,6 +234,7 @@
 }
 
 .portfolio-folder-wrapper {
+  --folder-front-radius: 7.248cqw;
   position: relative;
   display: block;
   width: 100%;
@@ -274,7 +278,7 @@
 
 .folder-layer {
   position: absolute;
-  transition: transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
   transform-origin: center center;
 }
 
@@ -371,12 +375,12 @@
   height: 71.34%;
   overflow: hidden;
   /* 32px at Figma width 441.472px — scales with folder like Panel-Folder-Back SVG */
-  border-radius: 7.248cqw;
+  border-radius: var(--folder-front-radius);
   background: transparent;
   z-index: 9;
   transform-origin: bottom center;
   pointer-events: none;
-  transition: transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
 }
 
 /* Opaque base — blocks sharp underlay assets from bleeding through */
@@ -429,13 +433,13 @@
   height: 71.34%;
   background-color: transparent;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 7.248cqw;
+  border-radius: var(--folder-front-radius);
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.4),
     0 8px 32px rgba(0, 0, 0, 0.1);
   z-index: 10;
   transform-origin: bottom center;
-  transition: transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6), box-shadow 0.6s ease;
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease), box-shadow var(--folder-motion-duration) var(--folder-motion-ease);
 }
 
 .portfolio-folder-front-glass > * {
@@ -540,7 +544,7 @@
   position: absolute;
   inset: 0;
   object-fit: contain;
-  transition: opacity 0.22s ease;
+  transition: opacity var(--folder-image-fade) ease-in-out;
 }
 .folder-crowned-cat-default {
   opacity: 1;
@@ -550,6 +554,32 @@
 }
 .portfolio-folder-wrapper:hover .folder-asset-crowned-cat {
   transform: translate(5.66%, 3.2%) rotate(0deg) scale(1);
+}
+
+/* Manekineko keeps the same head silhouette and changes only its expression. */
+.portfolio-folder-wrapper--spring-dango .folder-crowned-cat-hover {
+  mask-image: radial-gradient(ellipse 27% 25% at 41% 62%, black 50%, transparent 99%);
+  transition-delay: 65ms;
+}
+
+.portfolio-folder-wrapper--spring-dango:hover .folder-asset-crowned-cat .folder-crowned-cat-default {
+  opacity: 1;
+}
+
+.portfolio-folder-wrapper--spring-dango:hover .folder-asset-crowned-cat {
+  transform: translate(2.5%, -1%) rotate(-2deg);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-folder-wrapper:not(.portfolio-folder-wrapper--early-creations):hover .folder-asset-horse,
+  .portfolio-folder-wrapper:not(.portfolio-folder-wrapper--early-creations):hover .folder-asset-horse--frost {
+    transition-delay: 30ms;
+  }
+
+  .portfolio-folder-wrapper:not(.portfolio-folder-wrapper--early-creations):hover .folder-asset-cats,
+  .portfolio-folder-wrapper:not(.portfolio-folder-wrapper--early-creations):hover .folder-asset-cats--frost {
+    transition-delay: 65ms;
+  }
 }
 .portfolio-folder-wrapper:hover .folder-crowned-cat-default {
   opacity: 0;
@@ -562,6 +592,10 @@
   .portfolio-folder-button,
   .portfolio-folder-wrapper,
   .folder-layer,
+  .folder-crowned-cat-default,
+  .folder-crowned-cat-hover,
+  .folder-peanut-default,
+  .folder-peanut-hover,
   .portfolio-folder-front-frost,
   .portfolio-folder-front-glass {
     transition: none !important;
@@ -580,4 +614,25 @@
 }
 .portfolio-folder-wrapper:hover .folder-asset-peanut {
   transform: translate(0, 0) rotate(0deg) scale(1);
+}
+
+/* Leave room for tap feedback on a slow navigation without delaying routing. */
+.folder-progress {
+  position: absolute;
+  bottom: -1.75rem;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #0002;
+  border-top-color: #222;
+  opacity: 0;
+  animation: folder-wait 720ms linear 180ms infinite;
+}
+@keyframes folder-wait {
+  from { opacity: 1; transform: rotate(0deg); }
+  to { opacity: 1; transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folder-progress { animation: none; opacity: 1; }
 }

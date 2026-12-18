@@ -1,3 +1,4 @@
+import { Sticker } from "./Sticker";
 import { FigmaPlacement } from "../FigmaPlacement";
 import { ScaledCanvas } from "../ScaledCanvas";
 
@@ -80,14 +81,10 @@ export function SpringDangoFestiveIncentiveSection() {
             h={TILE_SIZE}
           >
             <div className="sd-s3__tile" data-tile={tile.name}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Sticker
                 src={stickerSrc(tile.name)}
                 alt={`Sticker ${tile.name}`}
                 className="sd-s3__tile-gif"
-                loading="lazy"
-                decoding="async"
-                draggable={false}
               />
             </div>
           </FigmaPlacement>

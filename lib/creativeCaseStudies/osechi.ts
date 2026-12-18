@@ -7,7 +7,10 @@ export const osechiCaseStudy: CaseStudyConfig = {
   description:
     "A festive illustration system with a celebratory palette and stacked compositions for social sharing.",
   hero: {
+    width: 3840,
+    height: 2560,
     src: "/creative/new-year-osechi/hero.webp",
+    intro: "/creative/new-year-osechi/intro",
     alt: "NEW YEAR 2025 — TikTok Lite Growth Design hero KV",
   },
   theme: {

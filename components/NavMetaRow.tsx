@@ -57,6 +57,7 @@ function NavRollLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-current={active ? "page" : undefined}
       aria-label={label}
       onMouseEnter={onMouseEnter}
@@ -74,79 +75,52 @@ function NavRollLink({
 
 function scrollToContact() {
   const target = document.getElementById("contact-cta");
-  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  target?.scrollIntoView({ block: "start" });
 }
 
 function scrollToPortfolioFolders() {
-  document.getElementById("portfolio-folders")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("portfolio-folders")?.scrollIntoView({ block: "start" });
 }
 
 export function NavMetaRow() {
   const pathname = usePathname();
   const { locale } = useLanguage();
   const labels = navLabels[locale];
-  const [activeSection, setActiveSection] = useState<NavSection>(() =>
-    pathname === "/about" ? "about" : "works",
-  );
+  const [homeSection, setActiveSection] = useState<NavSection>("works");
+  const activeSection = pathname === "/about" ? "about" : homeSection;
 
   useEffect(() => {
-    if (pathname === "/about") {
-      setActiveSection("about");
-      return;
-    }
-
     if (pathname !== "/") return;
-
-    const syncFromHash = () => {
-      if (window.location.hash === "#contact-cta") {
-        setActiveSection("contact");
-      } else if (window.location.hash === "#portfolio-folders") {
-        setActiveSection("works");
-      }
-    };
-
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-
     const contactEl = document.getElementById("contact-cta");
-    if (!contactEl) {
-      return () => window.removeEventListener("hashchange", syncFromHash);
-    }
+    if (!contactEl) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setActiveSection(entry.isIntersecting ? "contact" : "works");
       },
-      { threshold: 0.35, rootMargin: "-10% 0px -35% 0px" },
+      { threshold: 0, rootMargin: "-10% 0px -15% 0px" },
     );
 
     observer.observe(contactEl);
 
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("hashchange", syncFromHash);
-    };
+    return () => observer.disconnect();
   }, [pathname]);
 
-  const handleAboutClick = () => {
-    setActiveSection("about");
-  };
-
   const handleWorksClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (pathname !== "/") return;
+    if (pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
     setActiveSection("works");
-    window.history.pushState(null, "", "#portfolio-folders");
+    if (location.hash !== "#portfolio-folders") history.pushState(null, "", "#portfolio-folders");
     scrollToPortfolioFolders();
   };
 
   const handleContactClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (pathname !== "/") return;
+    if (pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
     setActiveSection("contact");
-    window.history.pushState(null, "", "#contact-cta");
+    if (location.hash !== "#contact-cta") history.pushState(null, "", "#contact-cta");
     scrollToContact();
   };
 
@@ -161,13 +135,7 @@ export function NavMetaRow() {
             mark={navMarks[link.key]}
             section={link.section}
             active={activeSection === link.section}
-            onClick={
-              link.section === "works"
-                ? handleWorksClick
-                : link.section === "about"
-                  ? handleAboutClick
-                  : undefined
-            }
+            onClick={link.section === "works" ? handleWorksClick : undefined}
           />
         ))}
 

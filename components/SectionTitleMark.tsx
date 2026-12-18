@@ -166,9 +166,11 @@ export function SectionTitleMark({ title, alt, className = "" }: SectionTitleMar
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const activeRadius = getResponsiveSettings(window.innerWidth).radius;
+    const nodes = root.querySelectorAll<HTMLElement>(".magnetic-scatter-title__letter");
 
     const step = () => {
+      rafRef.current = null;
+      let moving = false;
       const rect = root.getBoundingClientRect();
       const settings = getResponsiveSettings(window.innerWidth);
       const targetX = pointerRef.current.active ? pointerRef.current.x : Number.NaN;
@@ -193,27 +195,36 @@ export function SectionTitleMark({ title, alt, className = "" }: SectionTitleMar
         const nextTx = reducedMotionRef.current ? 0 : clamp(letter.tx + nextVx, -maxTranslation, maxTranslation);
         const nextTy = reducedMotionRef.current ? 0 : clamp(letter.ty + nextVy, -maxTranslation, maxTranslation);
 
+        const settled = reducedMotionRef.current ||
+          (Math.abs(nextTx - desiredX) + Math.abs(nextTy - desiredY) + Math.abs(nextVx) + Math.abs(nextVy) < .035);
+        if (!settled) moving = true;
         return {
           x: letter.x,
           y: letter.y,
-          tx: nextTx,
-          ty: nextTy,
-          vx: nextVx,
-          vy: nextVy,
+          tx: settled ? desiredX : nextTx,
+          ty: settled ? desiredY : nextTy,
+          vx: settled ? 0 : nextVx,
+          vy: settled ? 0 : nextVy,
           seed: letter.seed,
         };
       });
 
-      const nodes = root.querySelectorAll<HTMLElement>(".magnetic-scatter-title__letter");
       nodes.forEach((node, index) => {
         const state = lettersRef.current[index];
-        node.style.transform = `translate3d(${state.tx.toFixed(3)}px, ${state.ty.toFixed(3)}px, 0)`;
+        node.style.transform = state.tx === 0 && state.ty === 0 ? "" : `translate3d(${state.tx.toFixed(3)}px, ${state.ty.toFixed(3)}px, 0)`;
       });
 
-      rafRef.current = window.requestAnimationFrame(step);
+      if (moving) rafRef.current = window.requestAnimationFrame(step);
     };
 
+    const onLeave = () => {
+      if (!pointerRef.current.active) return;
+      pointerRef.current.active = false;
+      if (rafRef.current === null) rafRef.current = requestAnimationFrame(step);
+    };
     const onMove = (event: MouseEvent) => {
+      if (reducedMotionRef.current) return;
+      const activeRadius = getResponsiveSettings(window.innerWidth).radius;
       const rect = root.getBoundingClientRect();
       const expandedRect = {
         left: rect.left - activeRadius,
@@ -228,7 +239,7 @@ export function SectionTitleMark({ title, alt, className = "" }: SectionTitleMar
         event.clientY <= expandedRect.bottom;
 
       if (!isNearTitle) {
-        pointerRef.current.active = false;
+        onLeave();
         return;
       }
 
@@ -242,16 +253,16 @@ export function SectionTitleMark({ title, alt, className = "" }: SectionTitleMar
       }
     };
 
-    const onLeave = () => {
-      pointerRef.current.active = false;
-    };
+
 
     window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseleave", onLeave);
+    window.addEventListener("scroll", onLeave, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("scroll", onLeave);
       if (rafRef.current) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;

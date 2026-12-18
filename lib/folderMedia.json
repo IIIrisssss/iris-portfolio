@@ -1,0 +1,567 @@
+{
+  "/folders/early-creations/cat-stickers.png": {
+    "hash": "29c7a5925cdbb9",
+    "width": 2005,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/early-creations/horse-rider.png": {
+    "hash": "48dcf64f40dbca",
+    "width": 1125,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088
+    ]
+  },
+  "/folders/early-creations/kong.png": {
+    "hash": "b6d5c062406b2e",
+    "width": 933,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864
+    ]
+  },
+  "/folders/early-creations/paperclip.png": {
+    "hash": "bde5b1186194ee",
+    "width": 752,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/early-creations/peanut.png": {
+    "hash": "c5c3688b019819",
+    "width": 1420,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/cat-stickers.png": {
+    "hash": "11b700ee9ddad3",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/crowned-cat-default.png": {
+    "hash": "5eb9505319e047",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/crowned-cat-hover.png": {
+    "hash": "689a98c8bbea01",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/horse-rider.png": {
+    "hash": "c1e13f4866560e",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/kong.png": {
+    "hash": "fbb3e2aa49dce3",
+    "width": 1471,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/figma-assets/peanut.png": {
+    "hash": "d636f725d2707c",
+    "width": 1226,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088
+    ]
+  },
+  "/folders/manekineko-meme/cat-stickers.png": {
+    "hash": "79bf1894dda93a",
+    "width": 772,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672
+    ]
+  },
+  "/folders/manekineko-meme/horse-rider.png": {
+    "hash": "6b93c17e5c5c7a",
+    "width": 720,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672
+    ]
+  },
+  "/folders/manekineko-meme/kong.png": {
+    "hash": "bf51464de98fb2",
+    "width": 1134,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088
+    ]
+  },
+  "/folders/manekineko-meme/peanut-default.png": {
+    "hash": "7d619e58bf7f7f",
+    "width": 376,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/manekineko-meme/peanut-hover.png": {
+    "hash": "77b89b5b6e86a3",
+    "width": 417,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/mava/cat-stickers.png": {
+    "hash": "cd2808ed72aba6",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/mava/crowned-cat-default.png": {
+    "hash": "832c1a5f1716f7",
+    "width": 1228,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088
+    ]
+  },
+  "/folders/mava/crowned-cat-hover.png": {
+    "hash": "3f94cb3ff36eb1",
+    "width": 1416,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/mava/horse-rider.png": {
+    "hash": "f6103bc6843997",
+    "width": 1353,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/mava/kong.png": {
+    "hash": "0584fc904a8db7",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280,
+      1600,
+      2048
+    ]
+  },
+  "/folders/mava/peanut.png": {
+    "hash": "40c4f04ef88fa5",
+    "width": 1114,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088
+    ]
+  },
+  "/folders/osechi/cat-stickers.png": {
+    "hash": "45bb84358e8af1",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/osechi/crowned-cat-default.png": {
+    "hash": "2fbf771ea7110a",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/osechi/crowned-cat-hover.png": {
+    "hash": "3da2fda34243e0",
+    "width": 2610,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/osechi/horse-rider.png": {
+    "hash": "fa8461bb69f607",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/osechi/kong.png": {
+    "hash": "91aebb1ddd869d",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280,
+      1600,
+      2048
+    ]
+  },
+  "/folders/osechi/paperclip.png": {
+    "hash": "bca785f4da17b5",
+    "width": 670,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/osechi/peanut.png": {
+    "hash": "9193a0ae6adde1",
+    "width": 2606,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/paperclip.png": {
+    "hash": "e677fda99d5e6b",
+    "width": 1024,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/worldcup/cat-stickers.png": {
+    "hash": "4dcc360b655171",
+    "width": 2005,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/worldcup/crowned-cat-default.png": {
+    "hash": "a87e444d85b1f1",
+    "width": 2226,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/worldcup/crowned-cat-hover.png": {
+    "hash": "611ce4a3ab8ba0",
+    "width": 2314,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/worldcup/horse-rider.png": {
+    "hash": "85e01eaa36dcc0",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/worldcup/kong.png": {
+    "hash": "8cd0ce33af3a89",
+    "width": 2800,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280,
+      1600,
+      2048
+    ]
+  },
+  "/folders/worldcup/paperclip.png": {
+    "hash": "39b9f96f49d3c1",
+    "width": 704,
+    "sizes": [
+      112,
+      176,
+      256,
+      352
+    ]
+  },
+  "/folders/worldcup/peanut-default.png": {
+    "hash": "82177094faa93f",
+    "width": 1770,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  },
+  "/folders/worldcup/peanut-hover.png": {
+    "hash": "a1228da4427f0b",
+    "width": 1944,
+    "sizes": [
+      112,
+      176,
+      256,
+      352,
+      448,
+      544,
+      672,
+      864,
+      1088,
+      1280
+    ]
+  }
+}

@@ -1,19 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 import "./CustomCursor.css";
 
-function canUseCustomCursor() {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(hover: hover)").matches;
+const cursorQuery = "(hover: hover) and (prefers-reduced-motion: no-preference)";
+
+function subscribeCursor(notify: () => void) {
+  const media = window.matchMedia(cursorQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
 }
 
 export function CustomCursor() {
-  const [mounted, setMounted] = useState(false);
-  const [enabled, setEnabled] = useState(false);
+  const enabled = useSyncExternalStore(subscribeCursor, () => window.matchMedia(cursorQuery).matches, () => false);
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -29,12 +31,7 @@ export function CustomCursor() {
   const circleY = useTransform(followerY, (value) => value - CIRCLE_SIZE / 2);
 
   useEffect(() => {
-    setMounted(true);
-    setEnabled(canUseCustomCursor());
-  }, []);
-
-  useEffect(() => {
-    if (!enabled || !mounted) return;
+    if (!enabled) return;
 
     const onMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
@@ -49,13 +46,13 @@ export function CustomCursor() {
         target.tagName === "BUTTON" ||
         target.closest("a") ||
         target.closest("button") ||
-        target.classList.contains("cursor-pointer") ||
-        getComputedStyle(target).cursor === "pointer";
+        target.closest('[data-effect="ripple"][data-ready="true"], .cursor-pointer');
 
       setIsHovering(!!isClickable);
     };
 
-    const onMouseOut = () => {
+    const onMouseOut = (event: MouseEvent) => {
+      if (!event.relatedTarget) setIsVisible(false);
       setIsHovering(false);
     };
 
@@ -68,9 +65,9 @@ export function CustomCursor() {
       window.removeEventListener("mouseover", onMouseOver);
       window.removeEventListener("mouseout", onMouseOut);
     };
-  }, [enabled, mounted, isVisible, mouseX, mouseY]);
+  }, [enabled, isVisible, mouseX, mouseY]);
 
-  if (!mounted || !enabled) return null;
+  if (!enabled) return null;
 
   return createPortal(
     <motion.div
@@ -88,7 +85,7 @@ export function CustomCursor() {
         viewBox="0 0 20 20"
         aria-hidden="true"
         animate={{
-          scale: isHovering ? 2.5 : 1,
+          scale: isHovering ? 1.7 : 1,
         }}
         transition={{ type: "spring", stiffness: 250, damping: 25 }}
       >

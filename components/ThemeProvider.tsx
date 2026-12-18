@@ -25,7 +25,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--color-secondary", accent);
+    const style = document.documentElement.style;
+    style.setProperty("--color-secondary", accent);
+    if (accent === DEFAULT_ACCENT) style.removeProperty("--portfolio-accent");
+    else style.setProperty("--portfolio-accent", accent);
   }, [accent]);
 
   return <Ctx.Provider value={{ accent, setAccent }}>{children}</Ctx.Provider>;

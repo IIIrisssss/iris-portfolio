@@ -89,14 +89,22 @@ export function AboutPageContent() {
       <div className="about-page__inner">
         <section className="about-page__section about-hero" aria-label={copy.heroAriaLabel}>
           <div className="about-hero__grid">
+            <header className="about-hero__identity">
+              <h1 className="about-hero__name">
+                <span lang="zh-Hans">{profile.name}</span>{" "}
+                <span className="about-hero__romanized" lang="en">{profile.romanizedName}</span>
+              </h1>
+              <p className="about-hero__role">{profile.role}</p>
+            </header>
+
             <div className="about-hero__photo-wrap">
               {!photoError ? (
                 <Image
                   src={aboutAssets.photo}
                   alt={profile.photoAlt}
                   fill
-                  priority
-                  sizes="(max-width: 767px) 46vw, 11.5rem"
+                  preload
+                  sizes="(max-width: 639px) 6.25rem, (max-width: 860px) 27vw, 14.25rem"
                   className="about-hero__photo"
                   onError={() => setPhotoError(true)}
                 />
@@ -108,10 +116,33 @@ export function AboutPageContent() {
             </div>
 
             <div className="about-hero__copy">
-              <p className="about-page__eyebrow eyebrow">{copy.heroEyebrow}</p>
-              <h1 className="about-hero__name">{profile.name}</h1>
-              <p className="about-hero__role">{profile.role}</p>
+              <p className="about-hero__introduction">{profile.introduction}</p>
               <p className="about-hero__summary">{profile.summary}</p>
+              <a
+                href={aboutAssets.resumeHref}
+                className="about-fab"
+                download={aboutAssets.resumeDownloadName}
+                aria-label={copy.downloadAriaLabel}
+              >
+                <span className="about-fab__icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M8 2v8M8 10l3-3M8 10 5 7"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M3 12v1.5A1.5 1.5 0 0 0 4.5 15h7A1.5 1.5 0 0 0 13 13.5V12"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+                {copy.downloadLabel}
+              </a>
             </div>
           </div>
         </section>
@@ -149,32 +180,6 @@ export function AboutPageContent() {
           </div>
         </section>
       </div>
-
-      <a
-        href={aboutAssets.resumeHref}
-        className="about-fab"
-        download={aboutAssets.resumeDownloadName}
-        aria-label={copy.downloadAriaLabel}
-      >
-        <span className="about-fab__icon" aria-hidden="true">
-          <svg viewBox="0 0 16 16" fill="none">
-            <path
-              d="M8 2v8M8 10l3-3M8 10 5 7"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M3 12v1.5A1.5 1.5 0 0 0 4.5 15h7A1.5 1.5 0 0 0 13 13.5V12"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </span>
-        {copy.downloadLabel}
-      </a>
     </div>
   );
 }

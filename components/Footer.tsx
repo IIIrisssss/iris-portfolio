@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { footer } from "@/lib/data";
+import { ColorPicker } from "./ColorPicker";
+import { ArtworkViewer } from "./ArtworkViewer";
 import { useLanguage } from "./LanguageProvider";
 
 import "./Footer.css";
@@ -25,6 +26,7 @@ const footerCopy = {
     wechatLabel: "WECHAT",
     copyHint: "Click to copy",
     copiedText: "Copied!",
+    manualHint: "Select and copy manually",
     credit:
       "Fueled by global aesthetics, milk tea, and the desire to break the mold. Stay curious! 🧋",
   },
@@ -45,6 +47,7 @@ const footerCopy = {
     wechatLabel: "微信",
     copyHint: "点击复制",
     copiedText: "已复制！",
+    manualHint: "请选中后手动复制",
     credit: "由全球化审美、奶茶和打破常规的渴望驱动。保持好奇！🧋",
   },
 } as const;
@@ -64,6 +67,7 @@ function CopyableContact({
   copyHint,
   copiedText,
   copied,
+  failed,
   onCopy,
 }: {
   label: string;
@@ -71,6 +75,7 @@ function CopyableContact({
   copyHint: string;
   copiedText: string;
   copied: boolean;
+  failed: boolean;
   onCopy: () => void;
 }) {
   return (
@@ -78,13 +83,13 @@ function CopyableContact({
       <div className="meet-footer__contact-label">{label}</div>
       <button
         type="button"
-        className={`copy-able ${copied ? "is-copied" : ""}`.trim()}
+        className={`copy-able ${copied || failed ? "is-copied" : ""}`.trim()}
         data-clipboard-text={value}
         onClick={onCopy}
         aria-label={`${label}: ${value}`}
       >
-        <span className="copy-able__text">{copied ? copiedText : value}</span>
-        <span className="copy-able__hint" aria-hidden="true">
+        <span className="copy-able__text">{value}</span>
+        <span className="copy-able__hint" role="status">
           {copied ? copiedText : copyHint}
         </span>
       </button>
@@ -97,13 +102,15 @@ export function Footer() {
   const copy = footerCopy[locale];
   const qrSrc = wechatQrSrc;
   const [copiedKey, setCopiedKey] = useState<CopyKey | null>(null);
+  const [showQr, setShowQr] = useState(false);
+  const [failedKey, setFailedKey] = useState<CopyKey | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (window.location.hash !== "#contact-cta") return;
 
     const target = document.getElementById("contact-cta");
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    target?.scrollIntoView({ block: "start" });
   }, []);
 
   useEffect(() => {
@@ -118,21 +125,23 @@ export function Footer() {
     try {
       await navigator.clipboard.writeText(value);
       setCopiedKey(key);
-      if (copiedTimerRef.current !== null) {
-        window.clearTimeout(copiedTimerRef.current);
-      }
-      copiedTimerRef.current = window.setTimeout(() => {
-        setCopiedKey(null);
-      }, 2000);
+      setFailedKey(null);
     } catch {
-      setCopiedKey(key);
-      if (copiedTimerRef.current !== null) {
-        window.clearTimeout(copiedTimerRef.current);
+      setFailedKey(key);
+      setCopiedKey(null);
+      const text = document.querySelector(`[data-clipboard-text="${value}"] .copy-able__text`);
+      if (text) {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
       }
-      copiedTimerRef.current = window.setTimeout(() => {
-        setCopiedKey(null);
-      }, 2000);
     }
+    if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = window.setTimeout(() => {
+      setCopiedKey(null);
+      setFailedKey(null);
+    }, 2500);
   };
 
   return (
@@ -180,7 +189,8 @@ export function Footer() {
               <CopyableContact
                 label={copy.emailLabel}
                 value={contactValues.email}
-                copyHint={copy.copyHint}
+                failed={failedKey === "email"}
+                copyHint={failedKey === "email" ? copy.manualHint : copy.copyHint}
                 copiedText={copy.copiedText}
                 copied={copiedKey === "email"}
                 onCopy={() => handleCopy("email", contactValues.email)}
@@ -189,7 +199,8 @@ export function Footer() {
               <CopyableContact
                 label={copy.phoneLabel}
                 value={contactValues.phone}
-                copyHint={copy.copyHint}
+                failed={failedKey === "phone"}
+                copyHint={failedKey === "phone" ? copy.manualHint : copy.copyHint}
                 copiedText={copy.copiedText}
                 copied={copiedKey === "phone"}
                 onCopy={() => handleCopy("phone", contactValues.phone)}
@@ -197,10 +208,14 @@ export function Footer() {
 
               <div className="meet-footer__contact-item meet-footer__contact-item--qr">
                 <div className="meet-footer__contact-label">{copy.wechatLabel}</div>
-                <div className="meet-footer__wechat-qr" aria-label="WeChat QR code">
+                <button type="button" className="meet-footer__wechat-qr" aria-haspopup="dialog"
+                  aria-label={locale === "zh" ? "放大微信二维码" : "View WeChat QR code"}
+                  onClick={() => setShowQr(true)}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={qrSrc} alt="" aria-hidden="true" />
-                </div>
+                  <img src={qrSrc} alt="" loading="lazy" decoding="async" />
+                </button>
+                {showQr && <ArtworkViewer title={copy.wechatLabel} items={[{image:qrSrc}]} initial={0}
+                  onClose={() => setShowQr(false)} />}
               </div>
             </div>
           </section>
@@ -211,13 +226,17 @@ export function Footer() {
         <p className="meet-footer__credit">{copy.credit}</p>
 
         <div className="meet-footer__bar">
-          <span>{footer.copyright}</span>
+          <span>© LIYAN</span>
+          <ColorPicker />
           <button
             type="button"
             className="meet-footer__back-top"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => {
+              if (location.hash) history.replaceState(null, "", "/");
+              window.scrollTo({ top: 0 });
+            }}
           >
-            Back to top
+            {locale === "zh" ? "回到顶部" : "Back to top"}
           </button>
         </div>
       </div>

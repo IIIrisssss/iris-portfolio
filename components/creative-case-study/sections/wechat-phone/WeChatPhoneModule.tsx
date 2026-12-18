@@ -1,5 +1,6 @@
 "use client";
 
+import { Sticker } from "../Sticker";
 import { SPRING_DANGO_STICKERS } from "@/lib/springDangoStickers";
 
 import {
@@ -37,7 +38,6 @@ type WeChatPhoneModuleProps = {
 
 export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleProps) {
   const chatRef = useDragScroll<HTMLDivElement>({
-    wheelFactor: 0.9,
     dragFactor: 1.08,
   });
 
@@ -65,7 +65,7 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
                 </div>
 
                 <header className="wechat-phone__nav">
-                  <button type="button" className="wechat-phone__nav-back" aria-label="Back">
+                  <span aria-hidden="true" className="wechat-phone__nav-back" aria-label="Back">
                     <svg viewBox="0 0 12 20" aria-hidden="true">
                       <path
                         d="M10.8 1.2 1.8 10l9 8.8"
@@ -76,18 +76,18 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
                         strokeLinejoin="round"
                       />
                     </svg>
-                  </button>
+                  </span>
                   <h2 className="wechat-phone__nav-title">Maneki-neko🐈</h2>
-                  <button type="button" className="wechat-phone__nav-more" aria-label="More">
+                  <span aria-hidden="true" className="wechat-phone__nav-more" aria-label="More">
                     <svg viewBox="0 0 20 4" aria-hidden="true">
                       <circle cx="2" cy="2" r="1.6" fill="currentColor" />
                       <circle cx="10" cy="2" r="1.6" fill="currentColor" />
                       <circle cx="18" cy="2" r="1.6" fill="currentColor" />
                     </svg>
-                  </button>
+                  </span>
                 </header>
 
-                <div ref={chatRef} className="wechat-phone__chat wechat-phone__chat--draggable">
+                <div ref={chatRef} tabIndex={0} role="region" aria-label="Maneki-neko stickers" className="wechat-phone__chat wechat-phone__chat--draggable">
                   <div className="wechat-phone__chat-inner">
                     {SPRING_DANGO_STICKERS.map((src, index) => (
                       <div key={src} className="wechat-phone__message-group">
@@ -103,14 +103,10 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
                             draggable={false}
                           />
                           <div className="wechat-phone__bubble wechat-phone__bubble--sticker">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
+                            <Sticker
                               src={src}
                               alt={`Sticker ${index + 1}`}
                               className="wechat-phone__sticker"
-                              loading={index < 4 ? "eager" : "lazy"}
-                              decoding="async"
-                              draggable={false}
                             />
                           </div>
                         </div>
@@ -121,7 +117,7 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
 
                 <footer className="wechat-phone__footer">
                   <div className="wechat-phone__toolbar">
-                    <button type="button" className="wechat-phone__toolbar-btn" aria-label="Voice">
+                    <span aria-hidden="true" className="wechat-phone__toolbar-btn" aria-label="Voice">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={TOOLBAR_VOICE_ICON}
@@ -129,18 +125,18 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
                         className="wechat-phone__toolbar-voice-icon"
                         draggable={false}
                       />
-                    </button>
-                    <div className="wechat-phone__input-field" role="textbox" aria-readonly="true" />
-                    <button type="button" className="wechat-phone__toolbar-btn" aria-label="Emoji">
+                    </span>
+                    <div className="wechat-phone__input-field" aria-hidden="true" />
+                    <span aria-hidden="true" className="wechat-phone__toolbar-btn" aria-label="Emoji">
                       <ToolbarEmojiIcon />
-                    </button>
-                    <button
-                      type="button"
+                    </span>
+                    <span
+                      aria-hidden="true"
                       className="wechat-phone__toolbar-btn wechat-phone__toolbar-btn--plus"
                       aria-label="More"
                     >
                       <ToolbarPlusIcon />
-                    </button>
+                    </span>
                   </div>
                 </footer>
       </div>
@@ -169,7 +165,7 @@ export function WeChatPhoneModule({ variant = "standalone" }: WeChatPhoneModuleP
                 src={PHONE_FRAME}
                 alt=""
                 className="phone-device__frame-img"
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
               />

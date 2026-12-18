@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 
 import { OptimizedImage } from "@/components/OptimizedImage";
-import { CASE_STUDY_CONTENT_SIZES } from "@/lib/imageSizes";
 import {
   CaseStudyJpFlag,
   JP_FLAG_PRESET_STANDARD,
@@ -70,12 +69,11 @@ export function WorldcupFullbleedSection({
           } as CSSProperties
         }
       >
-        <OptimizedImage
+        <OptimizedImage unoptimized
           src={imageSrc}
           alt={alt}
           fill
-          sizes={CASE_STUDY_CONTENT_SIZES}
-          quality={85}
+          fetchPriority="low"
           className="wc-fullbleed-section__image"
         />
       </div>

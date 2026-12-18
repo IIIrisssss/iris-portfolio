@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type MavaVideoPlayerProps = {
   src: string;
@@ -9,58 +9,54 @@ type MavaVideoPlayerProps = {
 
 export function MavaVideoPlayer({ src, poster }: MavaVideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
 
-  const togglePlay = async () => {
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+    });
+    const onVisibility = () => { if (document.hidden) video.pause(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
-    if (video.paused) {
-      video.muted = false;
-      try {
-        await video.play();
-        setPlaying(true);
-      } catch {
-        setPlaying(false);
-      }
-      return;
+  async function start() {
+    const video = videoRef.current;
+    if (!video) return;
+    setStarted(true);
+    video.controls = true;
+    video.focus({preventScroll:true});
+    try {
+      await video.play();
+    } catch {
+      // Keep the native controls available for retry and browser errors.
     }
-
-    video.pause();
-    setPlaying(false);
-  };
+  }
 
   return (
     <div className="mava-video-player">
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-      <div className="mava-video-player__surface" onClick={togglePlay}>
+      <div className="mava-video-player__surface">
         <video
           ref={videoRef}
           className="mava-video-player__video"
           src={src}
           poster={poster}
           playsInline
-          preload="metadata"
-          onEnded={() => setPlaying(false)}
-          onPause={() => setPlaying(false)}
-          onPlay={() => setPlaying(true)}
+          preload="none"
+          controls={started}
         />
-        <button
-          type="button"
-          className={[
-            "mava-video-player__play",
-            playing ? "mava-video-player__play--hidden" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          onClick={(event) => {
-            event.stopPropagation();
-            void togglePlay();
-          }}
-          aria-label={playing ? "Pause video" : "Play video with sound"}
-        >
-          <span className="mava-video-player__play-icon" aria-hidden="true" />
-        </button>
+        {!started && (
+          <button type="button" className="mava-video-player__play"
+            onClick={start} aria-label="Play video with sound">
+            <span className="mava-video-player__play-icon" aria-hidden="true" />
+          </button>
+        )}
       </div>
     </div>
   );

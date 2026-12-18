@@ -397,3 +397,64 @@
     line-height: 1.65;
   }
 }
+.meet-footer__wechat-qr { cursor: zoom-in; }
+.copy-able__text { user-select: text; }
+.copy-able__hint { font-size: 11px; color: #656565; }
+.copy-able:focus-visible .copy-able__hint { opacity: 1; transform: none; }
+@media (hover: none) {
+  .copy-able__hint { opacity: 1; transform: none; }
+  .copy-able { min-height: 40px; }
+}
+
+.accent-picker {
+  position: fixed;
+  right: var(--padding);
+  bottom: max(var(--padding), env(safe-area-inset-bottom));
+  z-index: 20;
+}
+.accent-trigger, .accent-options {
+  color: #272727;
+  border-radius: 3rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0000000c, 0 4px 18px #0001;
+}
+.accent-trigger, .accent-options button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.accent-trigger { background: color-mix(in srgb, var(--portfolio-accent, white) 48%, white); }
+.accent-options {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0;
+}
+.accent-options span {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+}
+.accent-options button[aria-pressed=true] span {
+  outline: 1.5px solid #2c2c2c;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accent-options { animation: picker-in 180ms ease-out; }
+  @keyframes picker-in { from { opacity: 0; transform: translateY(6px); } }
+  .accent-trigger, .accent-options span { transition: transform 150ms ease; }
+  .accent-trigger:hover, .accent-options button:hover span { transform: scale(1.09); }
+  .accent-trigger:active, .accent-options button:active span { transform: scale(.94); }
+}
+@media (min-width: 1025px) {
+  .meet-footer__bar { padding-right: 60px; }
+}
+@media (max-width: 1024px), (max-height: 330px) {
+  .accent-picker { position: relative; right: auto; bottom: auto; }
+  .accent-options { flex-direction: row; padding: 0 3px; left: 50%; right: auto; translate: -50% 0; }
+}

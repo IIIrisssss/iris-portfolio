@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prepare:posters": "node scripts/cache-cover-posters.mjs",
+    "prepare:media": "node scripts/prepare-portfolio-media.mjs && node scripts/prepare-sticker-media.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
