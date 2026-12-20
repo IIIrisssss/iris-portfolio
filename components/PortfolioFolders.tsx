@@ -4,11 +4,13 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { FolderImage } from "./FolderImage";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { foldersData, type FolderData } from "@/lib/data";
 import { creativeProjectsSection } from "@/lib/i18n";
 import { useLanguage } from "./LanguageProvider";
+import { BoardCards, BoardSticker } from "./BoardFolderArt";
 import { RevealMask } from "./RevealMask";
 import { SectionTitleMark } from "./SectionTitleMark";
 import "./PortfolioFolders.css";
@@ -17,6 +19,7 @@ import "./PortfolioFolders.osechi.css";
 import "./PortfolioFolders.mava.css";
 import "./PortfolioFolders.early-creations.css";
 import "./PortfolioFolders.manekineko-meme.css";
+import "./PortfolioFolders.upcoming.css";
 import "./PortfolioFolders.mobile.css";
 
 /** Panel-Folder-Back — Figma 441.472 × 333.559 (path normalized to viewBox origin) */
@@ -24,6 +27,17 @@ const FOLDER_BACK_PATH =
   "M441.472 31.969C441.472 14.313 427.159 0 409.503 0H295.956C291.038 0 286.186 1.135 281.777 3.316L221.348 33.219C216.94 35.401 212.088 36.536 207.169 36.536H32.969C15.313 36.536 1 50.849 1 68.505V301.59C1 319.246 15.313 333.558 32.969 333.558H409.503C427.159 333.558 441.472 319.246 441.472 301.59V31.969Z";
 
 const FolderLink = motion.create(Link);
+
+// Only the home grid borrows artwork. Navigation and detail pages use the original project.
+const coverSources: Partial<Record<FolderData["id"], FolderData["id"]>> = {
+  "manekineko-meme": "project-06",
+  "project-06": "manekineko-meme",
+};
+
+const homeFolders = foldersData.map((project) => ({
+  project,
+  cover: foldersData.find(({ id }) => id === coverSources[project.id]) ?? project,
+}));
 
 function NavigationFeedback() {
   const { pending } = useLinkStatus();
@@ -36,6 +50,13 @@ export function PortfolioFolders() {
 
   const reducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<FolderData["id"] | null>(null);
+
+  useEffect(() => {
+    // Returning to a cached home page can append its original fragment twice.
+    if (/^(#portfolio-folders){2,}$/.test(window.location.hash)) {
+      window.history.replaceState(null, "", "#portfolio-folders");
+    }
+  }, []);
 
   return (
     <section
@@ -59,16 +80,17 @@ export function PortfolioFolders() {
       </header>
 
       <div className="portfolio-folders-grid" onMouseLeave={() => setHoveredId(null)}>
-        {foldersData.map((folder, index) => (
+        {homeFolders.map(({ project, cover }, index) => (
           <FolderCard
-            key={folder.id}
-            data={folder}
-            shiftUp={index < 3}
-            isHovered={hoveredId === folder.id}
-            isDimmed={hoveredId !== null && hoveredId !== folder.id}
+            key={project.id}
+            project={project}
+            cover={cover}
+            position={index + 1}
+            isHovered={hoveredId === project.id}
+            isDimmed={hoveredId !== null && hoveredId !== project.id}
             reducedMotion={!!reducedMotion}
-            onHoverStart={() => setHoveredId(folder.id)}
-            onHoverEnd={() => setHoveredId((current) => (current === folder.id ? null : current))}
+            onHoverStart={() => setHoveredId(project.id)}
+            onHoverEnd={() => setHoveredId((current) => (current === project.id ? null : current))}
           />
         ))}
       </div>
@@ -77,16 +99,18 @@ export function PortfolioFolders() {
 }
 
 function FolderCard({
-  data,
-  shiftUp,
+  project,
+  cover,
+  position,
   isHovered,
   isDimmed,
   reducedMotion,
   onHoverStart,
   onHoverEnd,
 }: {
-  data: FolderData;
-  shiftUp: boolean;
+  project: FolderData;
+  cover: FolderData;
+  position: number;
   isHovered: boolean;
   isDimmed: boolean;
   reducedMotion: boolean;
@@ -120,19 +144,19 @@ function FolderCard({
 
   const scale = isHovered ? 1.045 : isDimmed ? 0.98 : 1;
   const style = {
-    ...(data.frontColor
+    ...(cover.frontColor
       ? ({
-          "--folder-front-color": data.frontColor,
-          "--folder-back-color": data.backColor ?? data.frontColor,
+          "--folder-front-color": cover.frontColor,
+          "--folder-back-color": cover.backColor ?? cover.frontColor,
         } as CSSProperties)
       : {}),
   } as CSSProperties;
 
-  const isWorldcup = data.id === "worldcup-campaign";
-  const isOsechi = data.id === "new-year-osechi";
-  const isMava = data.id === "mava-social-media";
-  const isEarlyCreations = data.id === "early-creations";
-  const isManekinekoMeme = data.id === "manekineko-meme";
+  const isWorldcup = cover.id === "worldcup-campaign";
+  const isOsechi = cover.id === "new-year-osechi";
+  const isMava = cover.id === "mava-social-media";
+  const isEarlyCreations = cover.id === "early-creations";
+  const isManekinekoMeme = cover.id === "manekineko-meme";
   const assetBase = isWorldcup
     ? "/folders/worldcup"
     : isOsechi
@@ -147,15 +171,15 @@ function FolderCard({
 
   return (
     <FolderLink
-      href={`/creative/${data.slug}`}
+      href={`/creative/${project.slug}`}
       prefetch={isHovered ? null : false}
       className={[
         "portfolio-folder-button",
-        shiftUp ? "portfolio-folder-button--shift-up" : "",
+        position <= 3 ? "portfolio-folder-button--shift-up" : "",
       ]
         .filter(Boolean)
         .join(" ")}
-      aria-label={`Open ${data.title1} ${data.title2}`}
+      aria-label={`Open ${project.title1} ${project.title2}`}
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
       onFocus={onHoverStart}
@@ -165,18 +189,21 @@ function FolderCard({
       transition={{ type: "spring", stiffness: 330, damping: 32, mass: 0.8 }}
       style={{ ...style, zIndex: isHovered ? 20 : isDimmed ? 1 : 2 }}
     >
-      <span className="sr-only">{`${data.title1} ${data.title2}`}</span>
+      <span className="sr-only">{`${project.title1} ${project.title2}`}</span>
 
       <span
         ref={card}
         className={[
           "portfolio-folder-wrapper",
+          cover.previewArt ? "portfolio-folder-wrapper--upcoming" : "",
+          cover.boardSet ? "portfolio-folder-wrapper--boards" : "",
+          cover.boardSet ? `portfolio-folder-wrapper--${cover.boardSet}` : "",
           isWorldcup ? "portfolio-folder-wrapper--worldcup" : "",
           isOsechi ? "portfolio-folder-wrapper--osechi" : "",
-          data.id === "spring-dango-points" ? "portfolio-folder-wrapper--spring-dango" : "",
+          cover.id === "spring-dango-points" ? "portfolio-folder-wrapper--spring-dango" : "",
           isMava ? "portfolio-folder-wrapper--mava" : "",
-          data.id === "mava-social-media" ? "portfolio-folder-wrapper--mava-social-media" : "",
-          data.id === "early-creations" ? "portfolio-folder-wrapper--early-creations" : "",
+          isMava ? "portfolio-folder-wrapper--mava-social-media" : "",
+          isEarlyCreations ? "portfolio-folder-wrapper--early-creations" : "",
           isManekinekoMeme ? "portfolio-folder-wrapper--manekineko-meme" : "",
         ]
           .filter(Boolean)
@@ -197,44 +224,59 @@ function FolderCard({
               </svg>
             </span>
 
-            <span className="folder-layer folder-asset-kong">
-              <FolderImage cardWidth={width} src={`${assetBase}/kong.png`} />
-            </span>
-
-            {isOsechi ? (
-              <span className="folder-layer folder-asset-paperclip folder-asset-paperclip--osechi-back">
-                <FolderImage cardWidth={width} src={`${assetBase}/paperclip.png`} />
+            {cover.boardSet ? (
+              <BoardCards series={cover.boardSet} />
+            ) : cover.previewArt ? (
+              <span className="folder-sheets" aria-hidden="true">
+                <span className="folder-sheet folder-sheet--back" />
+                <span className="folder-sheet folder-sheet--front">
+                  {String(position).padStart(2, "0")}
+                </span>
               </span>
-            ) : null}
+            ) : (
+              <>
+                <span className="folder-layer folder-asset-kong">
+                  <FolderImage cardWidth={width} src={`${assetBase}/kong.png`} />
+                </span>
 
-            <span className="folder-layer folder-asset-horse">
-              <FolderImage cardWidth={width} src={`${assetBase}/horse-rider.png`} />
-            </span>
+                {isOsechi ? (
+                  <span className="folder-layer folder-asset-paperclip folder-asset-paperclip--osechi-back">
+                    <FolderImage cardWidth={width} src={`${assetBase}/paperclip.png`} />
+                  </span>
+                ) : null}
 
-            <span className="folder-layer folder-asset-cats">
-              <FolderImage cardWidth={width} src={`${assetBase}/cat-stickers.png`} />
-            </span>
+                <span className="folder-layer folder-asset-horse">
+                  <FolderImage cardWidth={width} src={`${assetBase}/horse-rider.png`} />
+                </span>
+
+                <span className="folder-layer folder-asset-cats">
+                  <FolderImage cardWidth={width} src={`${assetBase}/cat-stickers.png`} />
+                </span>
+              </>
+            )}
           </span>
 
           <span className="folder-layer portfolio-folder-front-frost" aria-hidden="true">
             <span className="portfolio-folder-front-frost__block" aria-hidden="true" />
-            <span className="portfolio-folder-front-frost__scene">
-              <span className="folder-layer folder-asset-cats folder-asset-cats--frost">
-                <FolderImage cardWidth={width} src={`${assetBase}/cat-stickers.png`} />
+            {!cover.previewArt && !cover.boardSet && (
+              <span className="portfolio-folder-front-frost__scene">
+                <span className="folder-layer folder-asset-cats folder-asset-cats--frost">
+                  <FolderImage cardWidth={width} src={`${assetBase}/cat-stickers.png`} />
+                </span>
+                <span className="folder-layer folder-asset-horse folder-asset-horse--frost">
+                  <FolderImage cardWidth={width} src={`${assetBase}/horse-rider.png`} />
+                </span>
               </span>
-              <span className="folder-layer folder-asset-horse folder-asset-horse--frost">
-                <FolderImage cardWidth={width} src={`${assetBase}/horse-rider.png`} />
-              </span>
-            </span>
+            )}
             <span className="portfolio-folder-front-frost__tint" aria-hidden="true" />
           </span>
 
           <span className="folder-layer portfolio-folder-front-glass">
             <span className="portfolio-folder-titles">
-              <span className="folder-text-subtitle1">{data.subtitle1 ?? "#2026"}</span>
-              <span className="folder-text-title1">{data.title1}</span>
-              <span className="folder-text-title2">{data.title2}</span>
-              <span className="folder-text-subtitle2">{data.subtitle2 ?? "#TikTok Lite"}</span>
+              <span className="folder-text-subtitle1">{project.subtitle1 ?? "#2026"}</span>
+              <span className="folder-text-title1">{project.title1}</span>
+              <span className="folder-text-title2">{project.title2}</span>
+              <span className="folder-text-subtitle2">{project.subtitle2 ?? "#TikTok Lite"}</span>
             </span>
 
             <span className="portfolio-folder-logo">
@@ -242,19 +284,21 @@ function FolderCard({
               <img src="/folders/figma-assets/folder-logo.svg" alt="" aria-hidden="true" />
             </span>
 
-            {data.id !== "mava-social-media" && !isOsechi ? (
+            {!isMava && !isOsechi && cover.boardSet !== "looppp" ? (
               <span className="folder-asset-paperclip">
                 <FolderImage cardWidth={width}
                   src={
                     isWorldcup || isOsechi || isEarlyCreations
                       ? `${assetBase}/paperclip.png`
-                      : isManekinekoMeme
+                      : isManekinekoMeme || cover.previewArt || cover.boardSet === "appliance-monsters"
                         ? "/folders/early-creations/paperclip.png"
                         : "/folders/paperclip.png?v=3"
                   }
                 />
               </span>
             ) : null}
+
+            {cover.boardSet && <BoardSticker series={cover.boardSet} />}
 
             {isEarlyCreations ? (
               <span className="folder-layer folder-asset-peanut folder-asset-peanut--front">
@@ -263,7 +307,11 @@ function FolderCard({
             ) : null}
           </span>
 
-          {isMava ? (
+          {cover.previewArt ? (
+            <span className="folder-layer folder-preview-mark">
+              <Image src={cover.previewArt} width={180} height={180} unoptimized alt="" draggable={false} />
+            </span>
+          ) : isMava ? (
             <span className="folder-layer folder-sakura-branch" aria-hidden="true">
               <FolderImage cardWidth={width} className="folder-sakura-buds" src={`${assetBase}/crowned-cat-default.png`} />
               <FolderImage cardWidth={width} className="folder-sakura-upper-buds" src={`${assetBase}/crowned-cat-default.png`} />
@@ -273,7 +321,7 @@ function FolderCard({
                 </span>
               ))}
             </span>
-          ) : !isEarlyCreations && !isManekinekoMeme ? (
+          ) : !isEarlyCreations && !isManekinekoMeme && !cover.boardSet ? (
             <span className="folder-layer folder-asset-crowned-cat">
               <FolderImage cardWidth={width}
                 className="folder-crowned-cat-default"
@@ -292,7 +340,7 @@ function FolderCard({
             </span>
           ) : null}
 
-          {!isEarlyCreations ? (
+          {!isEarlyCreations && !cover.previewArt && !cover.boardSet ? (
             <span className="folder-layer folder-asset-peanut">
               {isWorldcup || isManekinekoMeme ? (
                 <>

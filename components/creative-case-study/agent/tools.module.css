@@ -53,3 +53,4 @@
   .menu button svg:nth-child(2){display:none}.content{padding:11px}.card{padding:15px}.crops{gap:9px;padding:10px}
 }
 @media(max-width:420px){.menu button svg {display:none}.footer {gap:3px}.row button {font-size:12px;padding:7px 10px}}
+

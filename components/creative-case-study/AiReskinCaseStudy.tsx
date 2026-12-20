@@ -1,11 +1,13 @@
 import { canUseLocalWorkbench } from "@/lib/local-workbench";
 import { AiReskinWorkflow } from "./AiReskinWorkflow";
+import { ReskinSkill } from "./ReskinSkill";
 import { CreativeCaseStudyBack } from "./CreativeCaseStudyBack";
 import { CreativeCaseStudyNav } from "./CreativeCaseStudyNav";
 import { TurntableWorkbenchEmbed } from "./TurntableWorkbenchEmbed";
 
 import "./CreativeCaseStudy.css";
 import styles from "./AiReskinCaseStudy.module.css";
+import metrics from "./MaterialWorkflowCaseStudy.module.css";
 
 export async function AiReskinCaseStudy() {
   const showWorkbench = await canUseLocalWorkbench();
@@ -60,7 +62,23 @@ export async function AiReskinCaseStudy() {
           </section>
         </div>
 
+        <section className={metrics.results} aria-labelledby="reskin-efficiency">
+          <h3 id="reskin-efficiency">转盘与扫码换肤，预计能省多少制作时间？</h3>
+          <p>以日本感恩祭和巴西圣诞季为例，设计师确认主视觉后，平台按各玩法的尺寸和版式批量生成素材，自动填入对应位置。验收时，设计师可以单独重做有问题的素材，保留已通过的部分。</p>
+          <dl>
+            <div><dt>转盘 · 预计制作效率</dt><dd>4.2 倍</dd><dd>5 个工作日 → 约 9.6 小时</dd></div>
+            <div><dt>扫码 · 预计制作效率</dt><dd>3.2 倍</dd><dd>2 个工作日 → 约 5 小时</dd></div>
+            <div><dt>预计耗时降幅</dt><dd>69%–76%</dd><dd>扫码约 69% · 转盘约 76%</dd></div>
+          </dl>
+          <details>
+            <summary>查看工时估算方法与适用范围</summary>
+            <p>按每天 8 小时、同一玩法交付范围相当估算。转盘从 40 小时缩短至约 9.6 小时，节省约 30.4 小时。扫码从 16 小时缩短至约 5 小时，节省约 11 小时。</p>
+            <p>效率倍数用原工时除以新工时，耗时降幅用节省的工时除以原工时。69%–76% 表示两个案例各自的降幅范围，未按任务量加权。</p>
+          </details>
+        </section>
+
         {showWorkbench && <TurntableWorkbenchEmbed />}
+        <ReskinSkill local={showWorkbench} />
         <AiReskinWorkflow />
       </article>
     </main>

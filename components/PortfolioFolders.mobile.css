@@ -19,3 +19,12 @@
     opacity: 0 !important;
   }
 }
+
+/* Keep a single final folder at the same size in a two-column grid. */
+@media (max-width: 1023px) {
+  .portfolio-folder-button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, var(--portfolio-folder-max));
+  }
+}

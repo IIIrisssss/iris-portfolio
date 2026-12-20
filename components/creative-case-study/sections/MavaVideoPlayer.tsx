@@ -40,11 +40,12 @@ export function MavaVideoPlayer({ src, poster }: MavaVideoPlayerProps) {
   }
 
   return (
-    <div className="mava-video-player">
+    <div id="video-design" className="mava-video-player">
       <div className="mava-video-player__surface">
         <video
           ref={videoRef}
           className="mava-video-player__video"
+          aria-label="Spring Sakura Collection"
           src={src}
           poster={poster}
           playsInline

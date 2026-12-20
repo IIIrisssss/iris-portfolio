@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="在线预览、调整和批量导出 Feed Banner 素材。">
+<meta name="theme-color" content="#ffffff">
+<title>Feed Banner Studio</title>
+<link rel="stylesheet" href="./studio.css?v=solid-stop-ring">
+<script type="module" src="./studio.js?v=stop-selection"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon" data-icon="brand"></div><h1>Feed Banner Studio</h1></div>
+  <button class="export-button" id="open-export"><span data-icon="download"></span>批量导出</button>
+</header>
+<main class="layout">
+  <aside class="panel library" aria-label="素材库">
+    <div class="panel-heading"><span class="heading-icon" data-icon="layers"></span><h2>素材库</h2><span class="count" id="asset-count">0</span></div>
+    <div class="drop-area" id="library-drop" tabindex="0" role="button" aria-label="选取文件，或拖入素材、文件夹与 ZIP">
+      <span class="upload-icon" data-icon="upload"></span><strong>拖入素材、文件夹或 ZIP</strong>
+      <div class="import-actions"><button id="choose-files" type="button">选文件 / ZIP</button><button id="choose-folder" type="button">选文件夹</button></div>
+    </div>
+    <div class="import-progress" id="import-progress" hidden></div>
+    <div class="library-label"><span>素材列表</span></div>
+    <div class="asset-list" id="asset-list"></div>
+    <button class="text-button library-clear" id="clear-assets" type="button" hidden><span data-icon="trash"></span>清空导入素材</button>
+  </aside>
+  <section class="stage" aria-label="实时预览">
+    <div class="stage-toolbar">
+      <div class="stage-title"><span data-icon="phone"></span><h2>实时预览</h2></div>
+      <div class="preview-options">
+        <div class="segment-control" id="layout-switch" data-selection="slotted" role="group" aria-label="预览模板">
+          <button type="button" data-layout="slotted" aria-pressed="true">有插槽</button>
+          <button type="button" data-layout="slotless" aria-pressed="false">无插槽</button>
+        </div>
+        <div class="segment-control" id="theme-switch" data-selection="dark" role="group" aria-label="预览配色模式">
+          <button type="button" data-theme="dark" aria-pressed="true">深色</button>
+          <button type="button" data-theme="light" aria-pressed="false">浅色</button>
+        </div>
+        <button id="frame-toggle" class="icon-button is-on" title="切换设备外框" aria-label="切换设备外框" aria-pressed="true"><span data-icon="frame"></span></button>
+      </div>
+    </div>
+    <div id="stage-body" class="stage-body">
+      <figure class="device-pane" data-screen="phone">
+        <figcaption><span>手机</span><span>390 × 844</span></figcaption>
+        <div class="device-viewport">
+          <div class="device-frame" role="button" tabindex="0" aria-pressed="false" aria-label="放大手机预览"><div class="device-screen">
+            <canvas id="preview" width="780" height="1688" role="img" aria-label="Feed Banner 手机实时预览"></canvas>
+            <canvas class="preview-outgoing" aria-hidden="true" hidden></canvas>
+          </div></div>
+        </div>
+      </figure>
+      <figure class="device-pane" data-screen="tablet">
+        <figcaption><span>平板</span><span>1366 × 1024</span></figcaption>
+        <div class="device-viewport">
+          <div class="device-frame" role="button" tabindex="0" aria-pressed="false" aria-label="放大平板预览"><div class="device-screen">
+            <canvas id="tablet-preview" width="1366" height="1024" role="img" aria-label="Feed Banner 平板实时预览"></canvas>
+            <canvas class="preview-outgoing" aria-hidden="true" hidden></canvas>
+          </div></div>
+        </div>
+      </figure>
+    </div>
+    <div class="stage-footer">
+      <div class="preview-info"><span id="active-name">示例素材</span><span id="media-index" hidden></span></div>
+      <div class="navigation">
+        <button class="icon-button" id="previous" title="上一项" aria-label="上一项"><span data-icon="left"></span></button>
+        <button class="icon-button" id="next" title="下一项" aria-label="下一项"><span data-icon="right"></span></button>
+      </div>
+      <span class="preview-warning" id="preview-warning" role="status" hidden></span>
+      <div class="playback" id="playback" hidden>
+        <button id="play" class="icon-button" aria-label="暂停"></button>
+        <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="视频进度">
+        <span id="video-time">0:00</span>
+        <div id="alpha-mode" class="segment-control" role="group" aria-label="视频通道模式" data-selection="packed">
+          <button type="button" data-mode="packed" aria-pressed="true">左 Alpha · 右画面</button>
+          <button type="button" data-mode="normal" aria-pressed="false">普通视频</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside class="panel settings" aria-label="编辑参数">
+    <div class="panel-heading"><span class="heading-icon" data-icon="settings"></span><h2>参数面板</h2><button class="icon-button reset-button" id="reset" title="恢复默认参数" aria-label="恢复默认参数"><span data-icon="reset"></span></button></div>
+    <section class="accent-panel" aria-labelledby="accent-heading">
+      <div class="accent-header">
+        <h3 id="accent-heading" title="用于主按钮与金额高亮">主题色</h3>
+        <button id="auto-accent" class="auto-accent" type="button" aria-pressed="true" title="根据当前图片选择主题色"><span data-icon="sparkle"></span>自动选色</button>
+      </div>
+      <div class="preset-swatches" id="preset-swatches" role="group" aria-label="主题预设色"></div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="参数分类"><button id="content-tab" role="tab" aria-controls="content-pane" aria-selected="true">内容</button><button id="colors-tab" role="tab" aria-controls="colors-pane" aria-selected="false">配色</button></div>
+    <div class="palette-actions" id="palette-actions" role="group" aria-label="复制配置" hidden>
+      <button id="copy-palette" class="compact-button" type="button"><span data-icon="copy"></span>复制所有配色</button>
+      <button id="copy-full-config" class="compact-button" type="button"><span data-icon="copy"></span>复制配色与文案</button>
+    </div>
+    <div class="settings-scroll">
+      <div id="content-pane" role="tabpanel" aria-labelledby="content-tab">
+        <details class="form-section" open><summary><span>视觉素材</span><span data-icon="chevron"></span></summary><div class="visual-fields" id="visual-fields"></div></details>
+        <details class="form-section" open><summary><span>文案设置</span><span data-icon="chevron"></span></summary><div class="copy-fields" id="copy-fields"></div></details>
+      </div>
+      <div id="colors-pane" role="tabpanel" aria-labelledby="colors-tab" hidden>
+        <div class="color-fields" id="color-fields"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+<input id="files" type="file" multiple hidden>
+<input id="folder" type="file" webkitdirectory multiple hidden>
+<input id="slot-file" type="file" hidden>
+<dialog id="export-dialog" class="export-dialog">
+  <form method="dialog" id="export-form">
+    <div class="dialog-heading"><div><h2>导出预览</h2><p>按当前参数导出手机预览，尺寸为 780 × 1688。</p></div><button class="icon-button" id="close-export" type="button" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <label>导出范围<select id="export-scope"><option value="all">全部导入素材</option><option value="current">当前预览素材</option></select></label>
+    <label>导出格式<select id="export-format"><option value="auto">图片和视频按素材类型导出</option><option value="png">全部导出 PNG</option><option value="video">全部导出视频</option></select></label>
+    <label class="export-overview"><input id="export-overview" type="checkbox" checked> <span>同时导出合规总览</span><small>（仅支持图片）</small></label>
+    <p class="export-note" id="export-note"></p>
+    <div id="export-progress" hidden><progress id="progress-bar" max="1" value="0"></progress><p id="progress-label" aria-live="polite"></p></div>
+    <div class="dialog-actions"><button type="button" id="cancel-export">取消</button><button class="export-button" type="submit" id="run-export"><span data-icon="download"></span>开始导出</button></div>
+  </form>
+</dialog>
+<dialog id="palette-copy-dialog" class="export-dialog">
+  <form method="dialog">
+    <div class="dialog-heading"><div><h2>复制配色</h2><p>配色已选中，可用键盘复制。</p></div><button class="icon-button" aria-label="关闭"><span data-icon="close"></span></button></div>
+    <textarea id="palette-copy-text" aria-label="全部配色" rows="10" readonly></textarea>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

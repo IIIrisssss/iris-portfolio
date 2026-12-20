@@ -1,0 +1,78 @@
+.portfolio-folder-wrapper--upcoming .portfolio-folder-front-frost__block {
+  background:
+    radial-gradient(ellipse at 90% 0%, #ffffff73, transparent 65%),
+    linear-gradient(155deg, var(--folder-front-color), var(--folder-back-color));
+}
+
+.portfolio-folder-wrapper--upcoming .portfolio-folder-logo {
+  left: 4.76%;
+}
+
+.portfolio-folder-wrapper--upcoming .portfolio-folder-front-glass .folder-asset-paperclip {
+  left: 26%;
+  top: -24%;
+  width: 15%;
+  height: 42%;
+  transform: none;
+}
+
+.folder-sheet {
+  position: absolute;
+  border-radius: 3.5cqw;
+  box-shadow: 0 1cqw 5cqw #0002;
+  transform-origin: center 80%;
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
+}
+
+.folder-sheet--back {
+  z-index: 2;
+  width: 53%;
+  height: 77%;
+  left: 14%;
+  top: 4%;
+  transform: rotate(-16deg);
+  background:
+    url("/folders/figma-assets/folder-logo.svg") 18% 14% / 58% auto no-repeat,
+    repeating-linear-gradient(-45deg, transparent 0 1.2cqw, #ffffff18 1.2cqw 2.4cqw),
+    var(--folder-back-color);
+}
+
+.folder-sheet--front {
+  z-index: 3;
+  width: 55%;
+  height: 76%;
+  top: -2%;
+  right: 10%;
+  padding: 0.6cqw 4cqw;
+  background:
+    radial-gradient(circle, #0002 0.28cqw, transparent 0.32cqw) 0 0 / 2cqw 2cqw,
+    #fffcf3;
+  font: 400 22cqw/1 "Zen Dots", sans-serif;
+  letter-spacing: -0.08em;
+  color: var(--folder-back-color);
+  transform: rotate(13deg);
+}
+
+.folder-preview-mark {
+  z-index: 12;
+  width: 46%;
+  height: 61.33%;
+  left: 61%;
+  top: 41%;
+  filter: drop-shadow(0 1.5cqw 1.8cqw #0002);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-folder-button:is(:hover, :focus-visible) .folder-sheet--back {
+    transform: translate(-5%, calc(-9% - var(--card-lift))) rotate(-21deg);
+  }
+
+  .portfolio-folder-button:is(:hover, :focus-visible) .folder-sheet--front {
+    transform: translate(11%, calc(-5% - var(--card-lift))) rotate(15deg);
+    transition-delay: 55ms;
+  }
+
+  .portfolio-folder-button:is(:hover, :focus-visible) .folder-preview-mark {
+    transform: translate(7%, -7%) rotate(9deg);
+  }
+}

@@ -17,7 +17,7 @@ const CUSTOM_CONFIG_BY_SLUG: Partial<Record<string, CaseStudyConfig>> = {
   "spring-dango-points": springDangoCaseStudy,
   "new-year-osechi": osechiCaseStudy,
   "mava-social-media": mavaSocialMediaCaseStudy,
-  "manekineko-meme": manekinekoMemeCaseStudy,
+  [manekinekoMemeCaseStudy.slug]: manekinekoMemeCaseStudy,
 };
 
 function getFolderColor(slug: string) {

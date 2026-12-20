@@ -7,8 +7,15 @@
 
 /* ── Mava / Spring Sakura — Section 6 video design ── */
 
+/* Open the video link in place, without scrolling past every storyboard. */
+html:has(#video-design:target) {
+  scroll-behavior: auto;
+}
+
 .mava-s6 .wc-scaled-canvas__inner {
-  background: #94e1ff;
+  display: grid;
+  place-items: center;
+  background: #fff;
 }
 
 .mava-s6__bg {
@@ -20,26 +27,46 @@
   object-fit: fill;
 }
 
-.mava-video-player,
-.mava-video-player__surface {
-  width: 100%;
-  height: 100%;
-}
-
-.mava-video-player__surface {
+.mava-video-player {
+  --video-width: calc(1325 / var(--wc-design-w) * 100cqw);
   position: relative;
-  overflow: hidden;
-  border-radius: calc(30 / var(--wc-design-w) * 100cqw);
-  background: transparent;
-  cursor: pointer;
+  width: var(--video-width);
+  aspect-ratio: 16 / 9;
+  scroll-margin-top: max(64px, 50svh - var(--video-width) * 9 / 32);
+  /* The artwork includes a blue rectangle. Cover its corners and subpixel edges. */
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff;
 }
 
-.mava-video-player__video {
+@container (max-width: 540px) {
+  .mava-video-player {
+    --video-width: 85cqw;
+    top: 3.5cqw;
+  }
+}
+
+.mava-video-player__surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: max(10px, calc(30 / var(--wc-design-w) * 100cqw));
+  isolation: isolate;
+}
+
+/* Let the surface alone clip the corners. A small bleed hides subpixel seams
+   when the poster and the video round to different display pixels. */
+.mava-video-player__video:not(:fullscreen) {
+  position: absolute;
+  inset: -2px;
   display: block;
-  width: 100%;
-  height: 100%;
+  max-width: none;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   object-fit: cover;
-  border-radius: inherit;
+}
+
+.mava-video-player__video:fullscreen {
+  object-fit: contain;
 }
 
 .mava-video-player__play {
@@ -53,17 +80,18 @@
   border: 0;
   background: rgba(0, 0, 0, 0.18);
   cursor: pointer;
-  transition: opacity 0.2s ease, background 0.2s ease;
 }
 
-.mava-video-player__play:hover {
-  background: rgba(0, 0, 0, 0.28);
+.mava-video-player__video:focus-visible,
+.mava-video-player__play:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
 }
 
 .mava-video-player__play-icon {
   position: relative;
-  width: calc(96 / var(--wc-design-w) * 100cqw);
-  height: calc(96 / var(--wc-design-w) * 100cqw);
+  width: max(44px, 5cqw);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
@@ -75,9 +103,20 @@
   left: 54%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 0;
-  height: 0;
-  border-top: calc(18 / var(--wc-design-w) * 100cqw) solid transparent;
-  border-bottom: calc(18 / var(--wc-design-w) * 100cqw) solid transparent;
-  border-left: calc(28 / var(--wc-design-w) * 100cqw) solid #2b2b2b;
+  width: 29%;
+  height: 37.5%;
+  background: #2b2b2b;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mava-video-player__play-icon {
+    transition: transform 160ms ease;
+  }
+  .mava-video-player__play:is(:hover, :focus-visible) .mava-video-player__play-icon {
+    transform: scale(1.06);
+  }
+  .mava-video-player__play:active .mava-video-player__play-icon {
+    transform: scale(0.96);
+  }
 }

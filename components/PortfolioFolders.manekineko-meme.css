@@ -1,4 +1,4 @@
-/* AI WORKFLOW folder — Figma 68:1846 (default) / 73:1952 (hover)
+/* Piggy bank cover — Figma 68:1846 (default) / 73:1952 (hover)
    Positions use pre-rotation inner boxes, origin X0=216 Y0=411.44 W=441.472 H=333.559 */
 
 /* Logo — left-align with titles */
@@ -12,7 +12,7 @@
 
 .portfolio-folder-wrapper--manekineko-meme .folder-asset-kong {
   left: -1.07%;
-  top: -6.04%;
+  top: -1%;
   width: 64.21%;
   height: 84.98%;
   z-index: 2;
@@ -28,12 +28,12 @@
 }
 
 .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-kong {
-  transform: translate(-6.56%, -17.69%) rotate(-17.65deg);
+  transform: translate(-6.56%, calc(-5% - var(--card-lift))) rotate(-17.65deg);
 }
 
 .portfolio-folder-wrapper--manekineko-meme .folder-asset-cats {
   left: 36.14%;
-  top: -17.19%;
+  top: -8.5%;
   width: 43.72%;
   height: 92.04%;
   z-index: 3;
@@ -50,7 +50,7 @@
 
 .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-cats,
 .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-cats--frost {
-  transform: translate(3.62%, -29.08%) rotate(9.73deg);
+  transform: translate(3.62%, calc(-8% - var(--card-lift))) rotate(9.73deg);
 }
 
 .portfolio-folder-wrapper--manekineko-meme .folder-asset-horse {
@@ -74,7 +74,7 @@
 
 .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-horse,
 .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-horse--frost {
-  transform: translate(3.62%, -15.58%) rotate(25.15deg);
+  transform: translate(3.62%, calc(-5% - var(--card-lift))) rotate(25.15deg);
 }
 
 .portfolio-folder-wrapper--manekineko-meme .portfolio-folder-front-glass .folder-asset-paperclip {

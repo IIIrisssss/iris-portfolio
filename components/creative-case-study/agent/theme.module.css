@@ -43,3 +43,4 @@
 @media(max-width:1030px){.options button{flex-direction:column;gap:0;padding:7px 0}.columns{gap:14px}.palette i{width:16px}.rows div{font-size:13px;gap:5px}.layout{padding-inline:16px}}
 @media(max-width:820px){.container{max-width:610px}.columns {grid-template-columns:1fr}.title{margin-bottom:14px}.options button{flex-direction:row;gap:4px}.options button small{font-size:10px}}
 @media(max-width:470px){.layout{padding:14px 9px 44px}.column,.output{padding:16px}.stories{gap:5px}.stories strong{font-size:12px}.options button small{display:none}.palette i{width:13px}.actions button{padding:8px 10px}}
+

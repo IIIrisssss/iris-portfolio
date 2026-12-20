@@ -1,0 +1,300 @@
+.portfolio-folder-wrapper--boards .portfolio-folder-logo {
+  left: 4.76%;
+}
+
+.portfolio-folder-wrapper--looppp .folder-text-title2 {
+  font-size: 7.85cqw;
+}
+
+.portfolio-folder-wrapper--appliance-monsters .portfolio-folder-front-glass .folder-asset-paperclip {
+  left: 25%;
+  top: -24%;
+  width: 15%;
+  height: 42%;
+  transform: none;
+}
+
+.portfolio-folder-wrapper--boards .portfolio-folder-front-frost__tint {
+  display: none;
+}
+
+/* Diffuse the moving cards through a single-colour sleeve. Keep the
+   bottom edge opaque so the board colour and white lettering stay crisp. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .portfolio-folder-wrapper--boards .portfolio-folder-front-frost {
+    --board-frost: blur(clamp(12px, 6cqw, 20px)) grayscale(1) contrast(1.18) brightness(1.1);
+    -webkit-backdrop-filter: var(--board-frost);
+    backdrop-filter: var(--board-frost);
+  }
+
+  .portfolio-folder-wrapper--boards .portfolio-folder-front-frost__block {
+    --sleeve-mask: linear-gradient(to bottom, rgb(0 0 0 / 45%), rgb(0 0 0 / 69%) 38%, black 85%);
+    -webkit-mask-image: var(--sleeve-mask);
+    mask-image: var(--sleeve-mask);
+  }
+}
+
+/* Pivot near the pocket so the pieces fan out from the base. */
+.board-card {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  transform-origin: 50% 80%;
+  transform: rotate(var(--tilt));
+  filter: drop-shadow(0 1.1cqw 1.45cqw #211b202b);
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
+}
+
+.board-card img { display: block; width: 100%; height: auto; }
+
+/* The two die-cuts sit in front of the rectangular certificate. */
+.portfolio-folder-wrapper--looppp .board-card--left,
+.portfolio-folder-wrapper--looppp .board-card--right {
+  z-index: 3;
+  filter: drop-shadow(0 5.072px 16.907px rgb(0 0 0 / 25%));
+}
+
+.portfolio-folder-wrapper--looppp .board-card--left {
+  width: 51.5%;
+  left: -3.94%;
+  top: 6.1cqw;
+  --tilt: -14deg;
+  --open: translate(-7.18cqw, -10.89cqw) rotate(-16deg);
+}
+
+.portfolio-folder-wrapper--looppp .board-card--middle {
+  width: 73.9%;
+  left: 12.98%;
+  top: -3.45cqw;
+  overflow: hidden;
+  border-radius: min(10px, 3.5cqw);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  filter: none;
+  --tilt: 8deg;
+  --open: translate(4.6cqw, -10.4cqw) rotate(9deg);
+}
+
+.portfolio-folder-wrapper--looppp .board-card--right {
+  width: 42.6%;
+  left: 58.24%;
+  top: -4.87cqw;
+  --tilt: 25deg;
+  --open: translate(6.55cqw, -7.21cqw) rotate(27deg);
+}
+
+.board-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board-paper ~ img {
+  position: relative;
+}
+
+.portfolio-folder-front-glass .board-sticker {
+  position: absolute;
+  z-index: 12;
+  transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
+}
+
+.board-sticker img { height: auto; }
+
+.portfolio-folder-wrapper--looppp .board-sticker {
+  left: 51.45cqw;
+  width: 54cqw;
+  top: 10.29cqw;
+  --tilt: 6.5deg;
+  --open: translate(7.69cqw, -4.36cqw) rotate(12.5deg);
+  transform: rotate(var(--tilt));
+  filter: drop-shadow(0 1.2cqw 1.7cqw #182b3040);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-folder-button:is(:hover,:focus-visible) .board-card {
+    transform: var(--open);
+  }
+  .portfolio-folder-button:is(:hover,:focus-visible) .board-card--left {
+    transition-delay: 55ms;
+  }
+  .portfolio-folder-button:is(:hover,:focus-visible) .board-card--right {
+    transition-delay: 115ms;
+  }
+  .portfolio-folder-button:is(:hover,:focus-visible) .board-sticker {
+    transform: var(--open);
+  }
+}
+
+/* Night film. Position both layers in folder units, then scale each print's
+   details with its own width, as in the layout editor. */
+.appliance-reel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  filter: drop-shadow(0 1.2cqw 2.7cqw #32190d50);
+}
+
+.appliance-film,
+.portfolio-folder-front-glass .appliance-print {
+  position: absolute;
+  container-type: inline-size;
+  pointer-events: auto;
+}
+
+.appliance-film {
+  width: 102.87%;
+  aspect-ratio: 1 / .42;
+  left: -4.17%;
+  top: 3.86cqw;
+  transform: rotate(-8.5deg);
+}
+
+.appliance-film__strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1.4cqw;
+  padding: 4.4cqw 1.8cqw;
+  overflow: hidden;
+  background: #241b17;
+  border-radius: 1.4cqw;
+  box-shadow: 0 1.2cqw 3.6cqw #32190d52;
+  mask: url("/folders/appliance-monsters/film-mask.svg") center / 100% 100% no-repeat;
+}
+
+.appliance-film__frame {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border: .24cqw solid #956639;
+  border-radius: .6cqw;
+}
+
+.appliance-film__frame i {
+  position: absolute;
+  bottom: .5cqw;
+  left: 1cqw;
+  font: 600 2cqw monospace;
+  color: #ffbf70;
+}
+
+.appliance-film__image {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: brightness(.73);
+}
+
+.appliance-film__image--left {
+  background-image: url("/folders/appliance-monsters/left.webp");
+  background-position: center 25%;
+}
+
+.appliance-film__image--middle,
+.appliance-film__image--right {
+  background: #100909;
+}
+
+.appliance-film__image--middle::before,
+.appliance-film__image--right::before {
+  content: "";
+  position: absolute;
+  background: center top / 100% auto no-repeat;
+}
+
+.appliance-film__image--middle::before {
+  inset: 1% 13% 0;
+  background-image: url("/folders/appliance-monsters/middle.webp");
+  mask-image: linear-gradient(90deg, transparent, black 9% 91%, transparent);
+}
+
+.appliance-film__image--right::before {
+  inset: 4% 1% 0 5%;
+  background-image: url("/folders/appliance-monsters/right.webp");
+  mask-image: linear-gradient(90deg, transparent, black 6% 97%, transparent);
+}
+
+/* Feather the source board's annotation in the upper-right margin. */
+.appliance-film__image--right::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 39% 83%;
+  background: linear-gradient(90deg, transparent, #100909 31%);
+  mask-image: linear-gradient(black 85%, transparent);
+}
+
+.portfolio-folder-front-glass .appliance-print {
+  z-index: 12;
+  width: 38.36cqw;
+  aspect-ratio: 1 / 1.12;
+  left: 62.89cqw;
+  top: 5.08cqw;
+  transform: rotate(7deg);
+}
+
+.appliance-print__paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3.981cqw;
+  background: #fff6e2;
+  box-shadow: 0 2.342cqw 9.368cqw #2c100c5e, inset 0 0 0 .703cqw #ffd7a7;
+}
+
+.appliance-print__image {
+  position: absolute;
+  inset: 4.684cqw 4.684cqw 16.393cqw;
+  background: url("/folders/appliance-monsters/front.webp") center / cover no-repeat;
+  border-radius: 1.522cqw;
+  filter: brightness(1.06);
+}
+
+.appliance-print__paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(130deg, #fff1c030 8%, transparent 43%);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .appliance-film {
+    transition: transform .72s cubic-bezier(.21,.77,.22,1);
+  }
+
+  .appliance-print {
+    transition: transform .66s var(--folder-motion-ease);
+  }
+
+  .appliance-film__image {
+    transition: filter .72s;
+  }
+
+  .appliance-film__strip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(104deg, transparent 12%, #f8964326 38%, #fff2b14f 48%, #ee8f4026 57%, transparent 78%);
+    transform: translateX(-100%);
+  }
+
+  .portfolio-folder-button:is(:hover,:focus-visible) .appliance-film {
+    transform: translate(-3cqw, -9.04cqw) rotate(-11deg);
+  }
+
+  .portfolio-folder-button:is(:hover,:focus-visible) .appliance-print {
+    transform: translate(.03cqw, 1.12cqw) rotate(13deg);
+  }
+
+  .portfolio-folder-button:is(:hover,:focus-visible) .appliance-film__image {
+    filter: brightness(1.17);
+  }
+
+  .portfolio-folder-button:is(:hover,:focus-visible) .appliance-film__strip::after {
+    transform: translateX(100%);
+    transition: transform 1.35s .06s;
+  }
+}

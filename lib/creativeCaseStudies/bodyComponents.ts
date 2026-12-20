@@ -14,7 +14,7 @@ const CUSTOM_BODY_BY_SLUG: Partial<Record<string, ComponentType>> = {
   "spring-dango-points": SpringDangoBody,
   "new-year-osechi": OsechiBody,
   "mava-social-media": MavaSocialMediaBody,
-  "manekineko-meme": ManekinekoMemeBody,
+  "project-06": ManekinekoMemeBody,
 };
 
 export function resolveCaseStudyBody(slug: string): ComponentType {

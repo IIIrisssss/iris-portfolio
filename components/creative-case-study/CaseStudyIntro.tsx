@@ -11,7 +11,7 @@ const labels = {
   zh: { playing: "暂停动效", paused: "继续播放", ended: "重播动效" },
 };
 
-export function CaseStudyIntro({ src }: { src: string }) {
+export function CaseStudyIntro({ src, compact = false }: { src: string; compact?: boolean }) {
   const { locale } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByUser = useRef(false);
@@ -48,8 +48,10 @@ export function CaseStudyIntro({ src }: { src: string }) {
       }
       if (pausedByUser.current || video.ended) return;
       if (!video.hasAttribute("src")) {
-        const small = window.matchMedia("(max-width: 767px)").matches ||
-          connection?.effectiveType?.includes("2g") || connection?.effectiveType === "3g";
+        // Internet speed estimates don't describe media served by the local preview.
+        const localPreview = compact && ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+        const slowNetwork = connection?.effectiveType?.includes("2g") || connection?.effectiveType === "3g";
+        const small = window.matchMedia("(max-width: 767px)").matches || (!localPreview && slowNetwork);
         video.muted = true;
         video.src = src + (small ? "-1080.mp4" : "-1920.mp4");
       }
@@ -86,7 +88,7 @@ export function CaseStudyIntro({ src }: { src: string }) {
         video.load();
       }
     };
-  }, [src, unavailable]);
+  }, [src, unavailable, compact]);
 
   if (unavailable) return null;
 
@@ -106,15 +108,23 @@ export function CaseStudyIntro({ src }: { src: string }) {
     }
   }
 
+  // On zoomable covers only the corner control should intercept a click.
+  const Surface = compact ? "div" : "button";
+  const Control = compact ? "button" : "span";
+  const action = {
+    type: "button" as const,
+    disabled: state === "pending",
+    "aria-label": state === "pending" ? undefined : labels[locale][state],
+    onClick: toggle,
+  };
+
   return (
-    <button
-      type="button"
+    <Surface
+      {...(compact ? {} : action)}
       className={styles.intro}
       style={{ "--opening-frame": `url("${src}-start.webp")` } as CSSProperties}
       data-playback={state}
-      disabled={state === "pending"}
-      aria-label={state === "pending" ? undefined : labels[locale][state]}
-      onClick={toggle}
+      data-compact={compact || undefined}
     >
       <video
         ref={videoRef}
@@ -127,8 +137,8 @@ export function CaseStudyIntro({ src }: { src: string }) {
         onEnded={() => setState("ended")}
         onError={() => setState("unavailable")}
       />
-      <span className={styles.control} aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <Control className={styles.control} {...(compact ? action : {})}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
           {state === "ended" ? (
             <path d="M3 4v6h6M3.5 9a9 9 0 1 1 .1 6" stroke="currentColor"
               strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -138,7 +148,7 @@ export function CaseStudyIntro({ src }: { src: string }) {
             <path d="M5.5 4h4.5v16H5.5zM14 4h4.5v16H14z" />
           )}
         </svg>
-      </span>
-    </button>
+      </Control>
+    </Surface>
   );
 }

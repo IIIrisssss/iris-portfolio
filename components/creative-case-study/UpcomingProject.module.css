@@ -1,0 +1,30 @@
+.cover {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 1rem;
+  color: #191919;
+}
+
+.cover img {
+  width: clamp(8rem, min(42vw, 29svh), 16rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+
+.cover h1 {
+  font-family: "Zen Dots", var(--font-headline), sans-serif;
+  font-size: clamp(1.6rem, 6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.cover p {
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: #6a6a6a;
+}

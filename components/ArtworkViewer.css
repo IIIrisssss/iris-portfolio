@@ -64,3 +64,42 @@ html:has(.art-viewer[open]) { overflow: hidden; scroll-behavior: auto; overflow-
   .art-viewer[open] .art-viewer-art { animation: art-reveal .22s ease-out; }
   @keyframes art-reveal { from { opacity: 0; transform: scale(.96); } }
 }
+
+/* Landscape boards use the available screen area, with a second tap for small type. */
+.art-viewer[data-wide=true] .art-viewer-window {
+  width: 97vw;
+  height: calc(100dvh - 150px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: safe center;
+}
+.art-viewer[data-wide=true] .art-viewer-sheet {
+  display: block;
+  height: auto;
+  width: min(97vw, (100dvh - 150px) * 1.74);
+  border-radius: 0;
+  cursor: zoom-in;
+  transform: none;
+  background: none;
+}
+.art-viewer[data-wide=true] .art-viewer-art {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+.art-viewer[data-zoomed=true] { touch-action: pan-x pan-y pinch-zoom; }
+.art-viewer[data-zoomed=true] .art-viewer-sheet {
+  width: clamp(1680px, 175vw, 4096px);
+  cursor: zoom-out;
+}
+.art-viewer[data-zoomed=true] .art-viewer-art { animation: none; }
+@media (max-height: 560px) {
+  .art-viewer[data-wide=true] .art-viewer-window {
+    width: calc(100vw - 156px);
+    height: 98dvh;
+  }
+  .art-viewer[data-wide=true][data-zoomed=false] .art-viewer-sheet {
+    width: min(100vw - 156px, 170dvh);
+  }
+}

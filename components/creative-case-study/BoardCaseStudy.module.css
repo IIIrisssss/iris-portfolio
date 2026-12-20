@@ -1,0 +1,66 @@
+.study .boards {
+  background: white;
+}
+
+.cover {
+  position: relative;
+  flex: none;
+}
+
+.cover:hover {
+  --intro-control-opacity: 1;
+}
+
+.board {
+  display: block;
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.board:focus-visible {
+  z-index: 1;
+  outline: 3px solid #189bff;
+  outline-offset: -3px;
+}
+
+/* Keep the animation above the focused artwork and its focus ring visible. */
+.cover .board:focus-visible {
+  z-index: auto;
+}
+
+.cover:has(.board:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 3px solid #189bff;
+}
+
+.board img {
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Preserve the original frame offsets while retaining the entire source for zoom. */
+.board:is([data-frame="32"], [data-frame="33"]) img {
+  object-position: center bottom;
+}
+
+.board[data-frame="27"] img {
+  transform-origin: left top;
+  transform: scale(1.004167);
+}
+
+.board[data-frame="30"] img {
+  transform-origin: right top;
+  transform: scale(1.00306);
+}
+
+.board[data-frame="28"] img {
+  object-fit: contain;
+  object-position: left center;
+}

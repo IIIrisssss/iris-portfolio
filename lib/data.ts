@@ -1,3 +1,5 @@
+import type { BoardSet } from "./creativeCaseStudies/boardSets";
+
 export const profile = {
   name: "Spencer Gabor",
   role: ["Illustrator,", "designer", "&", "animator"],
@@ -111,6 +113,8 @@ export type FolderData = {
   subtitle2?: string;
   frontColor?: string;
   backColor?: string;
+  previewArt?: string;
+  boardSet?: BoardSet;
 };
 
 /** Creative Projects folder cards — Figma folder stack on home. */
@@ -157,6 +161,15 @@ export const foldersData: FolderData[] = [
     backColor: "#A5D82D",
   },
   {
+    id: "project-06",
+    slug: "project-06",
+    title1: "AIGC",
+    title2: "WORKFLOW",
+    frontColor: "#7952F5",
+    backColor: "#5132DC",
+    previewArt: "/hero-media/cover-layers/letter-star.webp",
+  },
+  {
     id: "early-creations",
     slug: "early-creations",
     title1: "MAVA BRAND",
@@ -165,6 +178,26 @@ export const foldersData: FolderData[] = [
     subtitle2: "#Layout Template Design",
     frontColor: "#CDCDCD",
     backColor: "#B2B2B2",
+  },
+  {
+    id: "project-08",
+    slug: "project-08",
+    boardSet: "looppp",
+    title1: "LOOPPP",
+    title2: "FOOD DESIGN",
+    subtitle1: "#BIO DESIGN",
+    subtitle2: "#SPECULATIVE DESIGN",
+    frontColor: "#00C7B9",
+  },
+  {
+    id: "project-09",
+    slug: "project-09",
+    boardSet: "appliance-monsters",
+    title1: "APPLIANCE",
+    title2: "MONSTERS",
+    subtitle1: "#3D DESIGN",
+    subtitle2: "#VIRTUAL DESIGN",
+    frontColor: "#EC540D",
   },
 ];
 

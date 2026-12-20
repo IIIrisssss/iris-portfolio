@@ -20,19 +20,19 @@
 }
 
 /* Keep the original cover visible without JavaScript or with reduced motion. */
-.intro:disabled {
+.intro[data-playback="pending"] {
   visibility: hidden;
   pointer-events: none;
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .intro:disabled {
+  .intro[data-playback="pending"] {
     visibility: visible;
     background: var(--opening-frame) center / 100% 100% no-repeat;
   }
 }
 
-.intro:disabled video,
+.intro[data-playback="pending"] video,
 .intro[data-playback="ended"] video {
   opacity: 0;
 }
@@ -52,7 +52,7 @@
   border-radius: 50%;
   background: rgb(18 18 20 / 60%);
   backdrop-filter: blur(10px);
-  opacity: 0;
+  opacity: var(--intro-control-opacity, 0);
   transition: opacity 150ms ease, transform 150ms ease;
 }
 
@@ -66,6 +66,32 @@
 }
 
 .intro:active .control { transform: scale(.92); }
+
+.intro[data-compact] {
+  pointer-events: none;
+}
+
+.intro[data-compact] .control:disabled {
+  visibility: hidden;
+}
+
+.intro[data-compact] .control:enabled {
+  pointer-events: auto;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+
+@media (hover: none) {
+  .intro[data-compact] .control:enabled { opacity: 1; }
+}
+
+.intro[data-compact] .control:focus-visible {
+  opacity: 1;
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }

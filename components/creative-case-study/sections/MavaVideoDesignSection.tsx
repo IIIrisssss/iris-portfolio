@@ -1,4 +1,3 @@
-import { FigmaPlacement } from "../FigmaPlacement";
 import { ScaledCanvas } from "../ScaledCanvas";
 
 import { MavaVideoPlayer } from "./MavaVideoPlayer";
@@ -10,12 +9,6 @@ const VIDEO_POSTER = "/creative/mava-social-media/video-poster.webp";
 
 const DESIGN_W = 1920;
 const DESIGN_H = 1456;
-
-/** Figma node 20:8706 — 视频位置 placeholder (video overlays this rect). */
-const VIDEO_X = 297;
-const VIDEO_Y = 355;
-const VIDEO_W = 1325;
-const VIDEO_H = 745.3125;
 
 export function MavaVideoDesignSection() {
   return (
@@ -33,16 +26,7 @@ export function MavaVideoDesignSection() {
         decoding="async"
       />
 
-      <FigmaPlacement
-        designWidth={DESIGN_W}
-        designHeight={DESIGN_H}
-        x={VIDEO_X}
-        y={VIDEO_Y}
-        w={VIDEO_W}
-        h={VIDEO_H}
-      >
-        <MavaVideoPlayer src={VIDEO_SRC} poster={VIDEO_POSTER} />
-      </FigmaPlacement>
+      <MavaVideoPlayer src={VIDEO_SRC} poster={VIDEO_POSTER} />
     </ScaledCanvas>
   );
 }

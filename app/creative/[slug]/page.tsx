@@ -2,11 +2,14 @@ import { notFound } from "next/navigation";
 
 import { CreativeCaseStudy } from "@/components/creative-case-study/CreativeCaseStudy";
 import { AiReskinCaseStudy } from "@/components/creative-case-study/AiReskinCaseStudy";
-import { creativeProjectDetails } from "@/lib/data";
+import { BoardCaseStudy } from "@/components/creative-case-study/BoardCaseStudy";
+import { MaterialWorkflowCaseStudy } from "@/components/creative-case-study/MaterialWorkflowCaseStudy";
+import { UpcomingProject } from "@/components/creative-case-study/UpcomingProject";
+import { foldersData } from "@/lib/data";
 import { getCaseStudyConfig } from "@/lib/creativeCaseStudies";
 
 export function generateStaticParams() {
-  return Object.keys(creativeProjectDetails).map((slug) => ({ slug }));
+  return foldersData.map(({ slug }) => ({ slug }));
 }
 
 type CreativePageProps = {
@@ -15,19 +18,27 @@ type CreativePageProps = {
 
 export default async function CreativeProjectPage({ params }: CreativePageProps) {
   const { slug } = await params;
+  const folder = foldersData.find((item) => item.slug === slug);
+  if (!folder) notFound();
+
+  if (folder.boardSet) {
+    return <BoardCaseStudy slug={slug} series={folder.boardSet} title={`${folder.title1} ${folder.title2}`} />;
+  }
+
   if (slug === "manekineko-meme") {
     return <AiReskinCaseStudy />;
   }
 
-  const project = creativeProjectDetails[slug];
-
-  if (!project) {
-    notFound();
+  if (slug === "project-06") {
+    return <MaterialWorkflowCaseStudy />;
   }
 
   const config = getCaseStudyConfig(slug);
 
   if (!config) {
+    if (folder.previewArt) {
+      return <UpcomingProject slug={slug} number={folder.title2} art={folder.previewArt} />;
+    }
     notFound();
   }
 

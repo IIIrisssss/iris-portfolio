@@ -1,37 +1,29 @@
-import { creativeProjectDetails, foldersData } from "@/lib/data";
+import { foldersData } from "@/lib/data";
 
 export type CreativeProjectNeighbor = {
   slug: string;
   title: string;
 };
 
-/** Portfolio folder order — only slugs with a /creative/[slug] page. */
-export const creativeProjectSlugs = foldersData
-  .map((folder) => folder.slug)
-  .filter((slug) => slug in creativeProjectDetails);
+// Keep the project pager in the same order as the folders, including previews.
+const projects = foldersData.map(({ slug, title1, title2 }) => ({
+  slug,
+  title: `${title1} ${title2}`,
+}));
 
 export function getCreativeProjectNeighbors(slug: string): {
   prev: CreativeProjectNeighbor | null;
   next: CreativeProjectNeighbor | null;
 } {
-  const slugs = creativeProjectSlugs;
-  const index = slugs.indexOf(slug);
+  const index = projects.findIndex((project) => project.slug === slug);
+  const count = projects.length;
 
-  if (index === -1 || slugs.length <= 1) {
+  if (index === -1 || count <= 1) {
     return { prev: null, next: null };
   }
 
-  const prevSlug = slugs[(index - 1 + slugs.length) % slugs.length];
-  const nextSlug = slugs[(index + 1) % slugs.length];
-
   return {
-    prev: {
-      slug: prevSlug,
-      title: creativeProjectDetails[prevSlug].title,
-    },
-    next: {
-      slug: nextSlug,
-      title: creativeProjectDetails[nextSlug].title,
-    },
+    prev: projects[(index - 1 + count) % count],
+    next: projects[(index + 1) % count],
   };
 }
