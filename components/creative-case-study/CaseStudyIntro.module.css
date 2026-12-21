@@ -96,3 +96,5 @@
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
 }
+
+.intro[data-playback="ended"] { --intro-control-opacity: 1; }

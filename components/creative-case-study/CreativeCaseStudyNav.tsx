@@ -27,6 +27,7 @@ export function CreativeCaseStudyNav({ slug }: CreativeCaseStudyNavProps) {
       </button>
       {prev ? (
         <Link
+          prefetch={false}
           href={`/creative/${prev.slug}`}
           className="creative-case-study__pager-btn creative-case-study__pager-btn--prev"
           aria-label={`${t("上一个项目", "Previous project")} · ${prev.title}`}
@@ -39,6 +40,7 @@ export function CreativeCaseStudyNav({ slug }: CreativeCaseStudyNavProps) {
       ) : null}
       {next ? (
         <Link
+          prefetch={false}
           href={`/creative/${next.slug}`}
           className="creative-case-study__pager-btn creative-case-study__pager-btn--next"
           aria-label={`${t("下一个项目", "Next project")} · ${next.title}`}

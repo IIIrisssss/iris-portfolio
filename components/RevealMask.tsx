@@ -22,7 +22,7 @@ export function RevealMask({
 }: RevealMaskProps) {
   const reduceMotion = useReducedMotion();
 
-  if (reduceMotion || disabled) {
+  if (disabled) {
     return <div className={className}>{children}</div>;
   }
 
@@ -33,9 +33,9 @@ export function RevealMask({
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         transition={{
-          duration: 0.85,
+          duration: reduceMotion ? 0 : 0.85,
           ease: easeOutExpo,
-          delay,
+          delay: reduceMotion ? 0 : delay,
         }}
       >
         {children}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { introMode, markPlayed } from "../folderMotion";
 import styles from "./CaseStudyIntro.module.css";
 
 type Playback = "pending" | "playing" | "paused" | "ended" | "unavailable";
@@ -14,6 +15,7 @@ const labels = {
 export function CaseStudyIntro({ src, compact = false }: { src: string; compact?: boolean }) {
   const { locale } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const resume = useRef<(() => void) | null>(null);
   const pausedByUser = useRef(false);
   const [state, setState] = useState<Playback>("pending");
   const unavailable = state === "unavailable";
@@ -23,6 +25,7 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
     if (!video || unavailable) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let showStill = introMode() === "still";
     const connection = (navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     }).connection;
@@ -46,6 +49,12 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         video.pause();
         return;
       }
+      if (showStill) {
+        showStill = false;
+        pausedByUser.current = true;
+        setState("ended");
+        return;
+      }
       if (pausedByUser.current || video.ended) return;
       if (!video.hasAttribute("src")) {
         // Internet speed estimates don't describe media served by the local preview.
@@ -54,6 +63,11 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         const small = window.matchMedia("(max-width: 767px)").matches || (!localPreview && slowNetwork);
         video.muted = true;
         video.src = src + (small ? "-1080.mp4" : "-1920.mp4");
+      }
+      // During the folder transition buffer the film, but keep frame zero.
+      if (introMode() === "hold") {
+        video.preload = "auto";
+        return;
       }
       video.play().catch((error) => {
         if (error.name !== "AbortError") fallback();
@@ -64,6 +78,8 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
       visible = entry.isIntersecting;
       sync();
     });
+    resume.current = sync;
+    document.addEventListener("iris:land", sync);
     video.addEventListener("waiting", watch);
     video.addEventListener("play", watch);
     video.addEventListener("playing", clearTimer);
@@ -74,6 +90,8 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
 
     return () => {
       disposed = true;
+      resume.current = null;
+      document.removeEventListener("iris:land", sync);
       clearTimer();
       observer.disconnect();
       reduce.removeEventListener("change", sync);
@@ -102,9 +120,7 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
     } else {
       pausedByUser.current = false;
       if (video.ended) video.currentTime = 0;
-      video.play().catch((error) => {
-        if (error.name !== "AbortError") setState("unavailable");
-      });
+      resume.current?.();
     }
   }
 
@@ -133,7 +149,7 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         muted
         playsInline
         disablePictureInPicture
-        onPlaying={() => setState("playing")}
+        onPlaying={() => { markPlayed(); setState("playing"); }}
         onEnded={() => setState("ended")}
         onError={() => setState("unavailable")}
       />

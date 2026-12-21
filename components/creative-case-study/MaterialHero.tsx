@@ -2,6 +2,7 @@
 
 import { useCaseText } from "./useCaseText";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { introMode, markPlayed } from "../folderMotion";
 import styles from "./MaterialHero.module.css";
 
 const folder = "/creative/project-06/hero/";
@@ -23,9 +24,14 @@ function Film({ src, description }: { src: string; description: string }) {
   useEffect(() => {
     const el = video.current!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (introMode() === "still") requested.current = false;
     let visible = false;
     const sync = () => {
       if (visible && !document.hidden && (requested.current ?? !motion.matches)) {
+        if (introMode() === "hold") {
+          el.preload = "auto";
+          return;
+        }
         el.play().catch(() => setPlaying(false));
       } else {
         el.pause();
@@ -36,10 +42,12 @@ function Film({ src, description }: { src: string; description: string }) {
       sync();
     });
     observer.observe(el);
+    document.addEventListener("iris:land", sync);
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
       observer.disconnect();
+      document.removeEventListener("iris:land", sync);
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
       el.pause();
@@ -60,7 +68,7 @@ function Film({ src, description }: { src: string; description: string }) {
         muted playsInline loop preload="none"
         src={src + ".mp4?v=4"} poster={src + ".webp?v=4"}
         aria-label={description}
-        onPlaying={() => setPlaying(true)}
+        onPlaying={() => { markPlayed(); setPlaying(true); }}
         onPause={() => setPlaying(false)}
       />
       <button type="button" className={styles.control} onClick={toggle}

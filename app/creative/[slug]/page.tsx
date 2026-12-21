@@ -65,7 +65,7 @@ export default async function CreativeProjectPage({ params }: CreativePageProps)
 
   if (folder.id === "manekineko-meme") {
     const showWorkbench = await canUseLocalWorkbench();
-    const agentUrl = showWorkbench ? await localAgentUrl() : undefined;
+    const agentUrl = showWorkbench ? localAgentUrl() : undefined;
     return <AiReskinCaseStudy showWorkbench={showWorkbench} agentUrl={agentUrl} />;
   }
 

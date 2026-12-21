@@ -14,3 +14,11 @@
 .reveal-mask__inner {
   will-change: transform;
 }
+
+/* Keep the same markup on first render and expose the title immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-mask__inner {
+    transform: none !important;
+    will-change: auto;
+  }
+}

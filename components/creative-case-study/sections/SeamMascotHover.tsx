@@ -11,23 +11,10 @@ type SeamMascotHoverProps = {
 export function SeamMascotHover({ src }: SeamMascotHoverProps) {
   const reduceMotion = useReducedMotion();
 
-  if (reduceMotion) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={src}
-        alt=""
-        className="wc-section-seam__mascot"
-        loading="lazy"
-        decoding="async"
-      />
-    );
-  }
-
   return (
     <motion.div
       className="wc-section-seam__motion"
-      whileHover={{
+      whileHover={reduceMotion ? undefined : {
         scale: 1.06,
         rotate: 10,
         transition: moreWorkHoverSpring,

@@ -14,7 +14,7 @@ import "./CreativeCaseStudy.css";
 import styles from "./AiReskinCaseStudy.module.css";
 import metrics from "./MaterialWorkflowCaseStudy.module.css";
 
-type Props = { showWorkbench: boolean; agentUrl?: string };
+type Props = { showWorkbench: boolean; agentUrl?: Promise<string | undefined> };
 
 export function AiReskinCaseStudy({ showWorkbench, agentUrl }: Props) {
   const t = useCaseText();

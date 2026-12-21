@@ -55,7 +55,7 @@ export function ScrollRevealMask({
     { scope: wrapRef, dependencies: [delay, disabled, reduceMotion] },
   );
 
-  if (reduceMotion || disabled) {
+  if (disabled) {
     return <div className={className}>{children}</div>;
   }
 

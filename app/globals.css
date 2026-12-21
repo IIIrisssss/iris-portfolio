@@ -238,3 +238,60 @@ a {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* A lightweight sheet bridges the home grid and the native case route. */
+.folder-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: hidden;
+  isolation: isolate;
+  animation: folder-paper-backdrop 300ms 40ms ease-out forwards;
+}
+.folder-flight.has-case { animation: none; background: white; }
+@keyframes folder-paper-backdrop {
+  0%, 12% { background-color: transparent; }
+  100% { background-color: white; }
+}
+.folder-flight__paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  z-index: 50;
+  overflow: hidden;
+}
+.folder-flight__paper img { width: 100%; height: 100%; }
+.folder-flight__paper[data-project="project-06"] { border-radius: clamp(.875rem, 1.6vw, 1.25rem); }
+.folder-flight__paper[data-project="manekineko-meme"] {
+  border-radius: 1.25rem;
+  background: radial-gradient(#0000000c 1px, transparent 1px) center / 16px 16px,
+    url("/creative/manekineko-meme/workbench-background.svg") center / 100% 100% no-repeat;
+}
+.folder-flight__paper[data-project="manekineko-meme"] img {
+  object-fit: contain;
+  height: 82%;
+  margin: 0 auto;
+  position: relative;
+  top: 9%;
+}
+.folder-flight.is-loading::after {
+  content: "";
+  position: absolute;
+  z-index: 51;
+  top: 1.25rem;
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 20px;
+  border: 2px solid #bbb;
+  border-top-color: #212121;
+  border-radius: 50%;
+  animation: folder-loading .7s linear infinite;
+}
+@keyframes folder-loading { to { transform: rotate(360deg); } }
+html.folder-return::view-transition-group(root),
+html.folder-return::view-transition-old(root),
+html.folder-return::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.folder-return::view-transition-old(root) { z-index: 1; }
+html.folder-return::view-transition-new(root) { animation: folder-reveal .36s ease-in-out both; }
+@keyframes folder-reveal { from { opacity: 0; } to { opacity: 1; } }

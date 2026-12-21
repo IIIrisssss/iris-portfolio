@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { liftFolder, mountFolders, warmFolder } from "./folderMotion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { FolderImage } from "./FolderImage";
 import Image from "next/image";
@@ -48,6 +49,7 @@ export function PortfolioFolders() {
   const { locale } = useLanguage();
   const copy = creativeProjectsSection[locale];
 
+  useLayoutEffect(mountFolders, []);
   const reducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<FolderData["id"] | null>(null);
 
@@ -118,6 +120,11 @@ function FolderCard({
   onHoverEnd: () => void;
 }) {
   const card = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!isHovered || window !== window.top) return;
+    const timer = window.setTimeout(() => warmFolder(project), 110);
+    return () => clearTimeout(timer);
+  }, [isHovered, project]);
   const nearby = useInView(card, { once: true, margin: "110px 0px" });
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -173,6 +180,10 @@ function FolderCard({
     <FolderLink
       href={`/creative/${project.slug}`}
       prefetch={isHovered ? null : false}
+      onNavigate={() => {
+        const link = card.current?.closest("a");
+        if (link) liftFolder(link, project);
+      }}
       className={[
         "portfolio-folder-button",
         position <= 3 ? "portfolio-folder-button--shift-up" : "",

@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { Suspense, use, useState } from "react";
 import { useCaseText } from "./useCaseText";
 import s from "./AiReskinCaseStudy.module.css";
 
-export function ReskinAgentPreview({ agentUrl }: { agentUrl?: string }) {
+export function ReskinAgentPreview({ agentUrl }: { agentUrl?: Promise<string | undefined> }) {
   const t = useCaseText();
   const [market, setMarket] = useState<"BR" | "JP">("BR");
   const examples = {
@@ -39,9 +39,9 @@ export function ReskinAgentPreview({ agentUrl }: { agentUrl?: string }) {
           <h3>{current.question}</h3>
           <p>{current.answer}</p>
         </div>
-        {agentUrl && <a href={`${agentUrl}?lab=theme&country=${market}&gameplay=turn_table`} target="_blank" rel="noreferrer">
-          {t("体验主题顾问原型", "Open the local prototype")} <span aria-hidden="true">↗</span>
-        </a>}
+        {agentUrl && <Suspense fallback={null}>
+          <PrototypeLink url={agentUrl} market={market} />
+        </Suspense>}
       </div>
       <div className={s.directions}>
         {["theme", "carrier", "outfit"].map((kind,i) => <figure key={kind}>
@@ -51,4 +51,13 @@ export function ReskinAgentPreview({ agentUrl }: { agentUrl?: string }) {
       </div>
     </div>
   </section>;
+}
+
+// Only this local-only action depends on the optional prototype server.
+function PrototypeLink({ url, market }: { url: Promise<string | undefined>; market: string }) {
+  const t = useCaseText();
+  const href = use(url);
+  return href ? <a href={`${href}?lab=theme&country=${market}&gameplay=turn_table`} target="_blank" rel="noreferrer">
+    {t("体验主题顾问原型", "Open the local prototype")} <span aria-hidden="true">↗</span>
+  </a> : null;
 }

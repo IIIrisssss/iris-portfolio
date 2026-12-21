@@ -189,7 +189,9 @@ function SwipeHand({ active }: { active: boolean }) {
 export function MaterialRotation() {
   const t = useCaseText();
   const area = useRef<HTMLElement>(null);
-  const nearby = useInView(area, { once: true, margin: "500px 0px" });
+  // Do not fetch four secondary videos in competition with the opening
+  // film. Start decoding just before the comparison can start playing.
+  const nearby = useInView(area, { once: true, amount: 0.22 });
   const inView = useInView(area, { amount: 0.35 });
   const reduced = useReducedMotion();
   const [layers, setLayers] = useState<Layers | null>(null);

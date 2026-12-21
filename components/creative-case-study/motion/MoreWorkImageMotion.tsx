@@ -31,24 +31,11 @@ export function MoreWorkImageMotion({
   const reduceMotion = useReducedMotion();
   const motionProps = scrollEntrance ? hoverOnlyMotion : moreWorkImageMotion;
 
-  if (reduceMotion) {
-    return (
-      <div
-        className={["wc-more-work-image-motion", className]
-          .filter(Boolean)
-          .join(" ")}
-        data-wc-parallax={dataWcParallax}
-      >
-        {children}
-      </div>
-    );
-  }
-
   const motionNode = (
     <motion.div
       className={["wc-more-work-image-motion", className].filter(Boolean).join(" ")}
       data-wc-more-work-entrance={scrollEntrance ? "" : undefined}
-      {...motionProps}
+      {...(reduceMotion ? {} : motionProps)}
     >
       {children as ReactNode}
     </motion.div>
