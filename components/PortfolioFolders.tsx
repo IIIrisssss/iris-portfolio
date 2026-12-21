@@ -50,6 +50,13 @@ export function PortfolioFolders() {
   const copy = creativeProjectsSection[locale];
 
   useLayoutEffect(mountFolders, []);
+  const grid = useRef<HTMLDivElement>(null);
+  const inRange = useInView(grid, { once: true });
+  useEffect(() => {
+    if (!inRange || !canWarmFolder()) return;
+    // Start the shared renderer alongside route discovery on cold connections.
+    void import("./creative-case-study/renderers").catch(() => {});
+  }, [inRange]);
   const reducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<FolderData["id"] | null>(null);
 
@@ -81,7 +88,7 @@ export function PortfolioFolders() {
         </RevealMask>
       </header>
 
-      <div className="portfolio-folders-grid" onMouseLeave={() => setHoveredId(null)}>
+      <div ref={grid} className="portfolio-folders-grid" onMouseLeave={() => setHoveredId(null)}>
         {homeFolders.map(({ project, cover }, index) => (
           <FolderCard
             key={project.id}
@@ -238,7 +245,7 @@ function FolderCard({
             </span>
 
             {cover.boardSet ? (
-              <BoardCards series={cover.boardSet} />
+              nearby && <BoardCards series={cover.boardSet} />
             ) : cover.previewArt ? (
               <span className="folder-sheets" aria-hidden="true">
                 <span className="folder-sheet folder-sheet--back" />
@@ -311,7 +318,7 @@ function FolderCard({
               </span>
             ) : null}
 
-            {cover.boardSet && <BoardSticker series={cover.boardSet} />}
+            {nearby && cover.boardSet && <BoardSticker series={cover.boardSet} />}
 
             {isEarlyCreations ? (
               <span className="folder-layer folder-asset-peanut folder-asset-peanut--front">

@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import { caseNotes } from "@/lib/caseNotes";
 import { notFound } from "next/navigation";
 
-import { CreativeCaseStudy } from "@/components/creative-case-study/CreativeCaseStudy";
-import { AiReskinCaseStudy } from "@/components/creative-case-study/AiReskinCaseStudy";
-import { BoardCaseStudy } from "@/components/creative-case-study/BoardCaseStudy";
-import { MaterialWorkflowCaseStudy } from "@/components/creative-case-study/MaterialWorkflowCaseStudy";
-import { UpcomingProject } from "@/components/creative-case-study/UpcomingProject";
+import {
+  AiReskinCaseStudy,
+  BoardCaseStudy,
+  CreativeCaseStudy,
+  MaterialWorkflowCaseStudy,
+  UpcomingProject,
+} from "@/components/creative-case-study/renderers";
 import { foldersData } from "@/lib/data";
 import { getCaseStudyConfig } from "@/lib/creativeCaseStudies";
 

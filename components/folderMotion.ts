@@ -150,11 +150,20 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
   const target = estimatedCover(project);
   const animation = paper.animate(measure(target), { duration, fill: "both" });
   const started = performance.now();
-  const timeout = window.setTimeout(cancel, 4500);
+  // A cold connection can still be fetching page code at the old timeout.
+  // Keep the sheet over the grid while Next reports a pending navigation.
+  let timeout = window.setTimeout(checkPending, 4500);
+  function checkPending() {
+    if (link.isConnected && link.querySelector(".folder-progress") && performance.now() - started < 20000) {
+      timeout = window.setTimeout(checkPending, 1000);
+    } else cancel();
+  }
+  window.addEventListener("popstate", cancel, { once: true });
   const slow = window.setTimeout(() => layer.classList.add("is-loading"), 850);
   function cancel() {
     clearTimeout(timeout);
     clearTimeout(slow);
+    window.removeEventListener("popstate", cancel);
     layer.remove();
     if (opening?.cancel !== cancel) return;
     opening = undefined;
@@ -162,6 +171,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
   }
 
   function arrive(hero: Element) {
+    clearTimeout(timeout);
     clearTimeout(slow);
     layer.classList.remove("is-loading");
     // Layout effects precede Next's normal scroll reset. Measure from the
