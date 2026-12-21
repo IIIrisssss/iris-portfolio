@@ -29,7 +29,7 @@ export default async function CreativeProjectPage({ params }: CreativePageProps)
     return <AiReskinCaseStudy />;
   }
 
-  if (slug === "project-06") {
+  if (folder.id === "project-06") {
     return <MaterialWorkflowCaseStudy />;
   }
 

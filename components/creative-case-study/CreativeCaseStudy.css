@@ -168,3 +168,19 @@
   .creative-case-study__back { left: 8px; }
   .creative-case-study__pager { right: 8px; }
 }
+
+.case-language { font-size: .75rem; white-space: nowrap; cursor: pointer; }
+@media (min-width: 1401px) {
+  .creative-case-study__pager:has(.case-language) { gap: .18rem; }
+  .creative-case-study__pager:has(.case-language) .creative-case-study__pager-btn { padding: 0 .3rem; }
+}
+@media (min-width: 1401px) and (max-width: 1600px) {
+  .creative-case-study__pager:has(.case-language) { right: 12px; gap: 0; }
+  .creative-case-study__pager:has(.case-language) .creative-case-study__pager-btn { font-size: .78rem; padding-inline: 4px; }
+}
+@media (max-width: 767px) {
+  .creative-case-study__pager:has(.case-language) { gap: .15rem; }
+}
+@media (max-width: 370px) {
+  .creative-case-study__pager:has(.case-language) .creative-case-study__pager-btn { gap: .2em; padding-inline: .32rem; }
+}

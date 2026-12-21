@@ -1,6 +1,8 @@
 "use client";
 
+import { useCaseText } from "./useCaseText";
 import Image from "next/image";
+import { MaterialDots } from "./MaterialDots";
 import { useInView, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, type CSSProperties, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { createSlottedPhoneLayers } from "@/public/creative/project-06/feed-banner-studio/banner.js";
@@ -11,13 +13,13 @@ import styles from "./MaterialRotation.module.css";
 const folder = "/creative/project-06/rotation/";
 const fixed = "br-rock-06";
 const slides = [
-  { wheel: "br-rock-08", label: "第 1 次刷到转盘" },
+  { wheel: "br-rock-08", label: "第 1 次刷到转盘", english: "First appearance" },
   { clip: "feed-1545", author: "vida.de.gato", caption: "Só mais cinco minutinhos 😸", likes: "32,4 mil", comments: "352", shares: "967" },
   { clip: "feed-51506", author: "mar.azul", caption: "Só o som das ondas. #mar", likes: "16,2 mil", comments: "104", shares: "531" },
-  { wheel: "br-rock-05", label: "第 2 次刷到转盘" },
+  { wheel: "br-rock-05", label: "第 2 次刷到转盘", english: "Second appearance" },
   { clip: "feed-41865", author: "cafezinho", caption: "Pra começar bem o dia ☕", likes: "8.416", comments: "98", shares: "124" },
   { clip: "feed-49878", author: "luzes.da.rua", caption: "A cidade vista de cima.", likes: "51,8 mil", comments: "608", shares: "1.023" },
-  { wheel: "br-rock-07", label: "第 3 次刷到转盘" },
+  { wheel: "br-rock-07", label: "第 3 次刷到转盘", english: "Third appearance" },
   { clip: "feed-12171", author: "na.cozinha", caption: "Capricha no queijo!", likes: "19,3 mil", comments: "237", shares: "560" },
   { clip: "feed-10428", author: "minha.rotina", caption: "Suco de laranja na hora.", likes: "7.219", comments: "86", shares: "107" },
 ] as const;
@@ -185,6 +187,7 @@ function SwipeHand({ active }: { active: boolean }) {
 }
 
 export function MaterialRotation() {
+  const t = useCaseText();
   const area = useRef<HTMLElement>(null);
   const nearby = useInView(area, { once: true, margin: "500px 0px" });
   const inView = useInView(area, { amount: 0.35 });
@@ -257,13 +260,14 @@ export function MaterialRotation() {
 
   return (
     <figure className={styles.demo} ref={area} style={{ "--slide": slideTime + "ms" } as CSSProperties}>
+      <MaterialDots />
       <div className={styles.pair}>
-        {["单条重复投放", "多条轮换投放"].map((label, side) => (
+        {[t("单条重复投放", "Repeated creative"), t("多条轮换投放", "Rotating creative")].map((label, side) => (
           <div className={styles.column} key={label}>
             <h3>{label}</h3>
             <div className={styles.device}>
               <div className={styles.screen} tabIndex={0} role="group"
-                aria-label={label + "，上下滑动或使用方向键同步切换两台手机"}
+                aria-label={label + t("，上下滑动或使用方向键同步切换两台手机", ". Swipe or use arrow keys to move both phones together.")}
                 onPointerDown={startDrag}
                 onPointerMove={event => {
                   if (drag.current?.pointer !== event.pointerId) return;
@@ -295,7 +299,7 @@ export function MaterialRotation() {
                   })}
                 </div>
                 {layers && <Layer image={layers.navigation} />}
-                {!layers && <span className={styles.loading}>{failed ? "暂时无法加载预览" : "正在加载动效…"}</span>}
+                {!layers && <span className={styles.loading}>{failed ? t("暂时无法加载预览", "Preview unavailable") : t("正在加载动效…", "Loading motion…")}</span>}
               </div>
               {nearby && !reduced && <SwipeHand active={hand && running && offset === null} />}
             </div>
@@ -314,26 +318,26 @@ export function MaterialRotation() {
       })}
       <div className={styles.controls}>
         <button type="button" disabled={!layers} onClick={() => setPlay(!enabled)}
-          aria-label={enabled ? "暂停双机演示" : "播放双机演示"}>
+          aria-label={enabled ? t("暂停双机演示", "Pause both feeds") : t("播放双机演示", "Play both feeds")}>
           <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
             <path d={enabled ? "M4 3h3.5v12H4zm6.5 0H14v12h-3.5z" : "M5 2.5L15 9 5 15.5Z"} />
           </svg>
         </button>
         <div className={styles.playhead} aria-live={enabled ? "off" : "polite"}>
-          <span>{"wheel" in slide ? slide.label : "日常视频 " + (current % 3) + " / 2"}</span>
+          <span>{"wheel" in slide ? t(slide.label, slide.english) : t("日常视频", "Feed video ") + (current % 3) + " / 2"}</span>
           <div aria-hidden="true">
             {slides.map((post, i) => (
               <i key={i} data-wheel={"wheel" in post} data-current={i === current} />
             ))}
           </div>
         </div>
-        <button type="button" disabled={!layers} onClick={() => move(1, true)} aria-label="两台手机同步上滑">
+        <button type="button" disabled={!layers} onClick={() => move(1, true)} aria-label={t("两台手机同步上滑", "Swipe both feeds up")}>
           <svg viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 9l6-6 6 6M10 3v14" />
           </svg>
         </button>
       </div>
-      <figcaption>巴西摇滚节转盘 · 两次曝光之间穿插两条短视频，播放间隔和互动数据仅作示意。</figcaption>
+      <figcaption>{t("巴西摇滚节转盘 · 两次曝光之间穿插两条短视频，播放间隔和互动数据仅作示意。", "Brazil rock festival wheel · Two clips separate each appearance. Timing and engagement figures are illustrative.")}</figcaption>
     </figure>
   );
 }

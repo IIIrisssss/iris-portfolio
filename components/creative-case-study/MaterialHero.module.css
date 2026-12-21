@@ -1,0 +1,44 @@
+.frame, .poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  background: #050505;
+  overflow: hidden;
+  border-radius: var(--material-radius);
+  isolation: isolate;
+}
+.poster {
+  background: #050505 url("/creative/project-06/hero/v7.webp?v=4") center / cover;
+}
+.frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.frame .control {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #0009;
+  border: 1px solid #ffffff3b;
+  cursor: pointer;
+  opacity: .8;
+  transition: opacity 160ms;
+}
+.frame .control:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (hover: hover) {
+  .frame:not(:hover) .control:not(:focus-visible) { opacity: .46; }
+  .control:hover { opacity: 1; }
+}
+@media (max-width: 680px) {
+  .frame, .poster { aspect-ratio: 4 / 3; }
+  .poster { background-image: url("/creative/project-06/hero/v7-small.webp?v=4"); }
+  .frame .control { bottom: .25rem; right: .25rem; width: 2rem; height: 2rem; }
+}

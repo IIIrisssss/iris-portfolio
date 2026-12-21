@@ -1,0 +1,40 @@
+.dots, .dots::before, .dots::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--dot-color) calc(var(--dot-size) - .45px), transparent var(--dot-size));
+  background-size: 16px 16px;
+  background-position: center;
+}
+
+.dots {
+  z-index: -1;
+  mask-image: var(--dot-mask, none);
+  --dot-color: rgb(0 0 0 / 9%);
+  --dot-size: .85px;
+}
+
+/* Concentric masks keep the dots on one grid as they grow towards the pointer. */
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dots::before, .dots::after {
+    content: "";
+    opacity: 0;
+    mask-image: radial-gradient(circle var(--reach) at var(--dot-x, 50%) var(--dot-y, 50%), #000, transparent);
+    transition: opacity .32s ease;
+  }
+  .dots::before {
+    --reach: 108px;
+    --dot-color: rgb(0 0 0 / 11%);
+    --dot-size: 1.05px;
+  }
+  .dots::after {
+    --reach: 54px;
+    --dot-color: rgb(0 0 0 / 15%);
+    --dot-size: 1.25px;
+  }
+  .dots[data-active]::before, .dots[data-active]::after {
+    opacity: 1;
+    transition-duration: .14s;
+  }
+}

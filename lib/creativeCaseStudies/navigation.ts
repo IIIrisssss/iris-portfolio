@@ -6,16 +6,17 @@ export type CreativeProjectNeighbor = {
 };
 
 // Keep the project pager in the same order as the folders, including previews.
-const projects = foldersData.map(({ slug, title1, title2 }) => ({
+const projects = foldersData.map(({ id, slug, title1, title2 }) => ({
+  id,
   slug,
   title: `${title1} ${title2}`,
 }));
 
-export function getCreativeProjectNeighbors(slug: string): {
+export function getCreativeProjectNeighbors(id: string): {
   prev: CreativeProjectNeighbor | null;
   next: CreativeProjectNeighbor | null;
 } {
-  const index = projects.findIndex((project) => project.slug === slug);
+  const index = projects.findIndex((project) => project.id === id);
   const count = projects.length;
 
   if (index === -1 || count <= 1) {

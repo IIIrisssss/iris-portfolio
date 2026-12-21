@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: "/creative/project-06",
+      destination: "/creative/aigc-asset-workflow",
+      permanent: true,
+    }];
+  },
   allowedDevOrigins: ["127.0.0.1"],
   async headers() {
     if (process.env.NODE_ENV === "development") return [];

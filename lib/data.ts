@@ -162,7 +162,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "project-06",
-    slug: "project-06",
+    slug: "aigc-asset-workflow",
     title1: "AIGC",
     title2: "WORKFLOW",
     frontColor: "#7952F5",
