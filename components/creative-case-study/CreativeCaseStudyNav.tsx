@@ -12,9 +12,7 @@ type CreativeCaseStudyNavProps = {
 
 export function CreativeCaseStudyNav({ slug }: CreativeCaseStudyNavProps) {
   const { locale, setLocale } = useLanguage();
-  const translate = useCaseText();
-  const bilingual = slug === "project-06";
-  const t = bilingual ? translate : (_zh: string, en: string) => en;
+  const t = useCaseText();
   const { prev, next } = getCreativeProjectNeighbors(slug);
 
   if (!prev && !next) {
@@ -23,12 +21,10 @@ export function CreativeCaseStudyNav({ slug }: CreativeCaseStudyNavProps) {
 
   return (
     <nav className="creative-case-study__pager" aria-label={t("相邻项目", "Adjacent projects")}>
-      {bilingual && (
-        <button type="button" className="creative-case-study__pager-btn case-language"
-          aria-label={t("切换至英文", "Switch to Chinese")} onClick={() => setLocale(locale === "zh" ? "en" : "zh")}>
-          {t("EN", "中文")}
-        </button>
-      )}
+      <button type="button" className="creative-case-study__pager-btn case-language"
+        aria-label={t("切换至英文", "Switch to Chinese")} onClick={() => setLocale(locale === "zh" ? "en" : "zh")}>
+        {t("EN", "中文")}
+      </button>
       {prev ? (
         <Link
           href={`/creative/${prev.slug}`}

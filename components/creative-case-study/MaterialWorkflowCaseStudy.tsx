@@ -46,7 +46,7 @@ export function MaterialWorkflowCaseStudy() {
 
   return (
     <main className={`creative-case-study ${layout.page}`}>
-      <CreativeCaseStudyBack label={t("返回", "Back")} />
+      <CreativeCaseStudyBack />
       <CreativeCaseStudyNav slug="project-06" />
 
       <article className={`${layout.caseStudy} ${styles.workflow}`} aria-labelledby="material-workflow-title">

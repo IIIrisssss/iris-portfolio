@@ -1,3 +1,4 @@
+import projectPaths from "./projectPaths.json";
 import type { BoardSet } from "./creativeCaseStudies/boardSets";
 
 export const profile = {
@@ -121,7 +122,7 @@ export type FolderData = {
 export const foldersData: FolderData[] = [
   {
     id: "worldcup-campaign",
-    slug: "worldcup-campaign",
+    slug: projectPaths["worldcup-campaign"],
     title1: "WORLDCUP",
     title2: "CAMPAIGN",
     frontColor: "#004DEE",
@@ -129,7 +130,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "spring-dango-points",
-    slug: "spring-dango-points",
+    slug: projectPaths["spring-dango-points"],
     title1: "MANEKINEKO",
     title2: "MEME",
     frontColor: "#FE6358",
@@ -137,7 +138,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "new-year-osechi",
-    slug: "new-year-osechi",
+    slug: projectPaths["new-year-osechi"],
     title1: "NEW YEAR",
     title2: "OSECHI",
     frontColor: "#FFC743",
@@ -145,7 +146,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "mava-social-media",
-    slug: "mava-social-media",
+    slug: projectPaths["mava-social-media"],
     title1: "SPRING SAKURA",
     title2: "COLLECTION",
     subtitle2: "#TIKTOK",
@@ -154,16 +155,16 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "manekineko-meme",
-    slug: "manekineko-meme",
-    title1: "AI WORKFLOW",
-    title2: "DESIGN",
+    slug: projectPaths["manekineko-meme"],
+    title1: "RESKIN AGENT",
+    title2: "PLATFORM",
     frontColor: "#CFF171",
     backColor: "#A5D82D",
   },
   {
     id: "project-06",
-    slug: "aigc-asset-workflow",
-    title1: "AIGC",
+    slug: projectPaths["project-06"],
+    title1: "AIGC ASSET",
     title2: "WORKFLOW",
     frontColor: "#7952F5",
     backColor: "#5132DC",
@@ -171,7 +172,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "early-creations",
-    slug: "early-creations",
+    slug: projectPaths["early-creations"],
     title1: "MAVA BRAND",
     title2: "SOCIAL",
     subtitle1: "#2025",
@@ -181,7 +182,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "project-08",
-    slug: "project-08",
+    slug: projectPaths["project-08"],
     boardSet: "looppp",
     title1: "LOOPPP",
     title2: "FOOD DESIGN",
@@ -191,7 +192,7 @@ export const foldersData: FolderData[] = [
   },
   {
     id: "project-09",
-    slug: "project-09",
+    slug: projectPaths["project-09"],
     boardSet: "appliance-monsters",
     title1: "APPLIANCE",
     title2: "MONSTERS",

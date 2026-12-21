@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { boardSets, type BoardSet } from "@/lib/creativeCaseStudies/boardSets";
 import { ArtworkViewer } from "@/components/ArtworkViewer";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CaseStudyIntro } from "./CaseStudyIntro";
+import { CaseSummary } from "./CaseSummary";
 import { CreativeCaseStudyBack } from "./CreativeCaseStudyBack";
 import { CreativeCaseStudyNav } from "./CreativeCaseStudyNav";
 import "./CreativeCaseStudy.css";
@@ -62,12 +63,15 @@ export function BoardCaseStudy({ slug, series, title }: BoardCaseStudyProps) {
           if (index !== 0) return artwork;
 
           return (
-            <div key={frame} className={styles.cover}>
-              {artwork}
-              <div hidden={selected !== null}>
-                <CaseStudyIntro src={`/creative/${series}/intro`} compact />
+            <Fragment key={frame}>
+              <div className={styles.cover}>
+                {artwork}
+                <div hidden={selected !== null}>
+                  <CaseStudyIntro src={`/creative/${series}/intro`} compact />
+                </div>
               </div>
-            </div>
+              <CaseSummary id={slug} zoom />
+            </Fragment>
           );
         })}
       </div>

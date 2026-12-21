@@ -21,7 +21,7 @@ const CUSTOM_CONFIG_BY_SLUG: Partial<Record<string, CaseStudyConfig>> = {
 };
 
 function getFolderColor(slug: string) {
-  return foldersData.find((folder) => folder.slug === slug);
+  return foldersData.find((folder) => folder.id === slug);
 }
 
 function buildGenericCaseStudy(slug: string): CaseStudyConfig | null {

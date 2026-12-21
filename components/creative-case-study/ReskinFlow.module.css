@@ -1,0 +1,268 @@
+.arrow {
+  width: 1.35rem;
+  height: .92rem;
+  color: #807e89;
+  flex: none;
+}
+.steps, .fork, .revision {
+  color: #2b2931;
+  font-size: clamp(.87rem, 1.52cqw, 1rem);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.steps ol, .fork ol, .routes ol { list-style: none; padding: 0; margin: 0; }
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: 100%;
+}
+.intro p {
+  font-size: .92rem;
+  color: var(--subtle);
+  line-height: 1.7;
+  margin-top: .65rem;
+  max-width: 41rem;
+  text-wrap: pretty;
+}
+.examples {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem 1rem;
+  flex: 0 0 clamp(13rem, 24cqw, 16rem);
+  align-items: end;
+  text-align: center;
+}
+.examples img { width: 100%; height: auto; }
+.examples figcaption { grid-column: 1/-1; font-size: .75rem; color: var(--subtle); text-wrap: balance; }
+@container (max-width: 42rem) {
+  .intro { flex-direction: column; align-items: start; gap: .9rem; }
+  .examples { flex: none; align-self: center; width: min(75%, 14rem); }
+}
+
+/* Same four stages on both paths. */
+.steps {
+  --axis: clamp(5rem, 10cqw, 7rem);
+  --gap: clamp(1.7rem, 4cqw, 3.25rem);
+  display: grid;
+  gap: .55rem;
+}
+.headings, .lane {
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  padding-right: 1rem;
+  align-items: center;
+}
+.headings, .lane ol {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--gap);
+  text-align: center;
+}
+.headings {
+  margin-left: var(--axis);
+  padding-block: .45rem;
+  font-size: .85rem;
+  font-weight: 550;
+  color: var(--subtle);
+}
+.headings span { color: #706c7b; margin-right: .5rem; font-size: .77rem; font-variant-numeric: tabular-nums; }
+.lane {
+  padding-block: 1.35rem;
+  border-radius: .8rem;
+  background: var(--paper);
+}
+.lane h3 {
+  text-align: center;
+  font-weight: 650;
+  border-right: 1px solid #d6d5de;
+  padding-block: .2rem;
+}
+.lane ol { display: grid; align-items: center; }
+.lane li { position: relative; }
+.lane small { display: none; }
+.lane strong { font-weight: 480; }
+.lane .arrow, .routes .arrow {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--gap) / 2);
+  transform: translate(-50%, -50%);
+}
+.lane:last-child { background: var(--reskin-soft); color: var(--reskin-deep); }
+.lane:last-child h3 { border-color: var(--reskin-edge); }
+.lane:last-child strong { font-weight: 650; }
+.lane:last-child .arrow, .routes > div:last-child .arrow { color: var(--reskin-connector); }
+
+/* Repeated paths and the point where the two layouts diverge. */
+.fork {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .85rem;
+}
+.fork > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  border-radius: .95rem;
+  background: var(--paper);
+  padding: clamp(1rem, 2.7cqw, 1.9rem);
+}
+.fork h3, .routes h3 {
+  font-size: clamp(1rem, 1.8cqw, 1.24rem);
+  font-weight: 630;
+  display: flex;
+  gap: .85rem;
+  align-items: baseline;
+}
+.fork h3 span, .routes h3 span {
+  font-size: .78rem;
+  flex: none;
+  font-weight: 600;
+  color: var(--subtle);
+}
+.duplicates, .branches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: .8rem;
+  text-align: center;
+  flex: 1;
+  font-size: .9rem;
+}
+.duplicates ol { display: grid; grid-template-rows: auto repeat(3, 1fr); }
+.duplicates li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.duplicates li:first-child, .branches strong {
+  padding: .7rem .4rem;
+  background: white;
+  border-radius: .55rem;
+  font-weight: 620;
+}
+.duplicates .arrow { transform: rotate(90deg); margin-block: auto; height: 1rem; }
+.fork > div:last-child { background: var(--reskin-soft); color: var(--reskin-deep); }
+.fork > div:last-child h3 span, .routes > div:last-child h3 span { color: var(--reskin-deep); }
+.branches { grid-template-rows: auto 2rem 1fr auto; column-gap: 0; }
+.branches strong, .branches p, .connector { grid-column: 1/-1; }
+.branches strong { color: white; background: var(--accent); }
+.connector { position: relative; width: 100%; color: var(--reskin-connector); }
+.connector::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 40%;
+  left: 50%;
+  border-left: 1.5px solid;
+}
+.connector::after {
+  content: "";
+  position: absolute;
+  inset: 40% 25% 0;
+  border: 1.5px solid;
+  border-bottom: 0;
+  border-radius: .6rem .6rem 0 0;
+}
+.connector i {
+  position: absolute;
+  bottom: 0;
+  width: .48rem;
+  height: .48rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.connector i:first-child { left: calc(25% + 1px - .24rem); }
+.connector i:last-child { right: calc(25% + 1px - .24rem); }
+.branches figure { margin: auto 0; }
+.branches img { width: min(92%, 8.75rem); height: auto; margin-inline: auto; display: block; }
+.branches figcaption { display: flex; flex-wrap: wrap; gap: 0 .6rem; justify-content: center; color: #514b64; }
+.branches b { font-weight: 660; color: var(--reskin-deep); }
+.branches p { font-size: .83rem; border-top: 1px solid var(--reskin-edge); margin-top: 1rem; padding-top: .75rem; }
+
+/* Example of one change request. */
+.revision {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  overflow: clip;
+}
+.sample {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: .7rem;
+  grid-template-rows: 1fr auto;
+  padding: 1.5rem 1rem;
+  align-items: center;
+  justify-items: center;
+  background: #fff1d5;
+}
+.sample div { text-align: center; font-size: .86rem; color: #543817; font-weight: 600; }
+.sample img { width: 100%; max-width: 12rem; height: auto; margin-bottom: .5rem; }
+.sample figcaption {
+  grid-column: 1/-1;
+  color: #69421d;
+  font-size: .8rem;
+  font-weight: 570;
+  margin-top: .55rem;
+  text-align: center;
+}
+.routes {
+  padding-inline: clamp(1.25rem, 3cqw, 2.25rem);
+  --gap: clamp(1.75rem, 3cqw, 2.4rem);
+}
+.routes > div { padding: clamp(1.25rem, 2.8cqw, 2rem) 0; }
+.routes > div:last-child { border-top: 1px solid var(--line); color: var(--reskin-deep); }
+.routes ol { margin-top: 1rem; display: flex; gap: var(--gap); align-items: center; font-size: clamp(.82rem, 1.42cqw, .96rem); }
+.routes li { position: relative; }
+.routes .arrow { width: 1.02rem; }
+.routes > div:last-child li { font-weight: 580; }
+
+@container (max-width: 51rem) {
+  .steps { display: grid; grid-template-columns: 1fr 1fr; }
+  .headings { display: none; }
+  .lane {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    padding: .9rem clamp(.4rem, 2cqw, 1.5rem) 1.2rem;
+  }
+  .lane h3 { border-right: 0; border-bottom: 1px solid #d6d5de; padding: 0 0 .75rem; margin-bottom: .85rem; }
+  .lane ol { grid-row: span 4; grid-template-columns: 1fr; grid-template-rows: subgrid; row-gap: 2rem; }
+  .lane li { height: 100%; display: grid; align-content: start; }
+  .lane small { display: block; font-size: .72rem; color: var(--subtle); margin-bottom: .12rem; }
+  .lane .arrow { left: 50%; top: calc(100% + 1rem); transform: translate(-50%, -50%) rotate(90deg); width: 1.1rem; }
+  .revision { grid-template-columns: 1fr; }
+  .sample { padding: 1rem; grid-template-columns: repeat(2,minmax(0, 9rem)); justify-content: center; }
+}
+@container (max-width: 42rem) {
+  .fork { grid-template-columns: 1fr; }
+  .duplicates { row-gap: .6rem; grid-template-columns: 1fr; }
+  .duplicates ol {
+    align-items: center;
+    grid-template-columns: .72fr 1.22fr 1fr 1fr;
+    grid-template-rows: auto;
+    font-size: .8rem;
+  }
+  .duplicates li { display: grid; grid-template-columns: 1.55rem 1fr; text-align: center; }
+  .duplicates li:first-child { display: grid; grid-template-columns: auto; padding-inline: .15rem; align-self: stretch; }
+  .duplicates .arrow { transform: none; width: 1rem; margin-inline: auto; }
+}
+@container (max-width: 32rem) {
+  .steps, .duplicates, .branches { font-size: .84rem; }
+  .lane strong { font-size: .83rem; }
+  .routes { padding-inline: .9rem; --gap: 1.25rem; }
+  .routes ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; text-align: center; font-size: .81rem; }
+  .routes .arrow { width: .8rem; }
+  .fork h3, .routes h3 { gap: .5rem; }
+  .fork > div { gap: .85rem; }
+  .duplicates li { grid-template-columns: 1.1rem 1fr; font-size: .78rem; }
+  .duplicates .arrow { width: .74rem; }
+  .branches figcaption { display: grid; gap: .12rem; }
+}

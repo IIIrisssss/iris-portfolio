@@ -1004,7 +1004,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
               setPromptOpen(true);
             }}>本步 Prompt</button>}
             {showPromptConfig && <Link href={`${promptConfigPath}?country=${country}&gameplay=${gameplay}`} target="_blank">Prompt 配置</Link>}
-            {!embedded && <Link href="/creative/manekineko-meme#turntable-workbench-title">返回作品集</Link>}
+            {!embedded && <Link href="/creative/reskin-agent-platform#turntable-workbench-title">返回作品集</Link>}
           </div>
         </details>
       </div>

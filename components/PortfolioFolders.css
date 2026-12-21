@@ -641,3 +641,7 @@
 @media (prefers-reduced-motion: reduce) {
   .folder-progress { animation: none; opacity: 1; }
 }
+
+/* Keep both lines of the Reskin Agent title clear of the star on hover. */
+.portfolio-folder-wrapper--upcoming :is(.folder-text-title1, .folder-text-title2) { font-size: 7.95cqw; }
+.portfolio-folder-wrapper--manekineko-meme .folder-text-title1 { font-size: 7.95cqw; top: 21.8%; }

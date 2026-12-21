@@ -1031,7 +1031,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
               setPromptOpen(true);
             }}>本步 Prompt</button>}
             <button onClick={()=>{if(toolsMenu.current) toolsMenu.current.open=false;go("theme");}}>主题顾问</button>
-            {!embedded && <Link href="/creative/manekineko-meme#turntable-workbench-title">返回作品集</Link>}
+            {!embedded && <Link href="/creative/reskin-agent-platform#turntable-workbench-title">返回作品集</Link>}
           </div>
         </details>
       </div>

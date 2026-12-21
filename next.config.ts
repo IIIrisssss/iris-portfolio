@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
 
+import projectPaths from "./lib/projectPaths.json";
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return [{
-      source: "/creative/project-06",
-      destination: "/creative/aigc-asset-workflow",
-      permanent: true,
-    }];
+    // Exact page paths only. Nested workbench routes and media keep their original IDs.
+    return Object.entries(projectPaths)
+      .filter(([id, path]) => id !== path)
+      .map(([id, path]) => ({
+        source: `/creative/${id}`, destination: `/creative/${path}`, permanent: true,
+      }));
   },
   allowedDevOrigins: ["127.0.0.1"],
   async headers() {

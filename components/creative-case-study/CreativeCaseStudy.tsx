@@ -6,6 +6,7 @@ import { resolveCaseStudyBody } from "@/lib/creativeCaseStudies/bodyComponents";
 import { OptimizedImage } from "@/components/OptimizedImage";
 
 import { CaseStudyIntro } from "./CaseStudyIntro";
+import { CaseSummary } from "./CaseSummary";
 import { CreativeCaseStudyBack } from "./CreativeCaseStudyBack";
 import { CreativeCaseStudyNav } from "./CreativeCaseStudyNav";
 
@@ -56,6 +57,7 @@ export function CreativeCaseStudy({ config }: CreativeCaseStudyProps) {
             <CaseStudyIntro key={config.slug} src={config.hero.intro} />
           )}
         </header>
+        <CaseSummary id={config.slug} />
 
         <div className="creative-case-study__body">
           {createElement(resolveCaseStudyBody(config.slug))}
