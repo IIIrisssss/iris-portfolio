@@ -33,14 +33,20 @@ function posterFor(project: FolderData, repeat: boolean) {
   return base + "/hero.webp";
 }
 
+export function canWarmFolder() {
+  return typeof window !== "undefined" && window === window.top && !saveData();
+}
+
 let warmed: HTMLImageElement | undefined;
-export function warmFolder(project: FolderData) {
+export function warmFolder(project: FolderData, decode: boolean) {
   if (reduce() || saveData() || opening || hasPlayed("/creative/" + project.slug)) return;
   const image = new Image();
   image.fetchPriority = "low";
   image.src = posterFor(project, false);
-  warmed = image;
-  void image.decode().catch(() => {});
+  if (decode) {
+    warmed = image;
+    void image.decode().catch(() => {});
+  }
 }
 
 const heroSelector = ".creative-case-study__hero, [data-frame], #material-hero, .creative-case-study article > div:first-child";
@@ -79,6 +85,32 @@ function liftFrames(from: Pocket, to: DOMRect) {
   });
 }
 
+// Match the first frame before the destination CSS arrives. A slow route
+// should never stretch a portrait cover or snap the paper to a new size.
+const heroRatio: Record<string, number> = {
+  "worldcup-campaign": 3840 / 3674,
+  "spring-dango-points": 3840 / 2912,
+  "new-year-osechi": 3840 / 2560,
+  "mava-social-media": 3832 / 2488,
+  "early-creations": 2800 / 2591,
+};
+function estimatedCover({ id }: FolderData) {
+  const w = innerWidth;
+  const bar = w <= 1400 ? 50 : 0;
+  const gutter = Math.max(16, w * .03);
+  let width = w < 768 ? w - 2 * gutter : Math.min(1200, w * .72);
+  let top = bar;
+  let height = width / (heroRatio[id] ?? 16 / 9);
+  if (id === "project-06" || id === "manekineko-meme") {
+    width = Math.min(1088, w - 2 * Math.min(88, Math.max(16, w * .06)), w > 1400 ? width : w);
+    const compact = id === "project-06" && w <= 1400;
+    top += compact ? Math.max(24, Math.min(w * .026, 36)) :
+      w < 768 ? 24 : Math.max(64, Math.min(w * .06, 88));
+    height = id === "project-06" ? width * (w <= 680 ? .75 : .375) : Math.max(144, Math.min(w * .18, 224));
+  }
+  return new DOMRect((w - width) / 2, top, width, height);
+}
+
 let source: { path: string; scroll: number; keyboard: boolean } | undefined;
 let opening: { path: string; repeat: boolean; arrive: (hero: Element) => void; cancel: () => void } | undefined;
 
@@ -115,10 +147,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
     paper.style.height = box.height + "px";
     return liftFrames(from, box);
   }
-  const ratio = project.boardSet ? 16/9 : project.id === "project-06" ? (innerWidth <= 680 ? 4/3 : 8/3) :
-    project.id === "manekineko-meme" ? 4 : img.naturalWidth / img.naturalHeight || 1.38;
-  const width = innerWidth < 768 ? innerWidth - 2 * Math.max(16, innerWidth * .03) : Math.min(1200, innerWidth * .72);
-  const target = new DOMRect((innerWidth - width)/2, innerWidth <= 1400 ? 50 : 0, width, width/ratio);
+  const target = estimatedCover(project);
   const animation = paper.animate(measure(target), { duration, fill: "both" });
   const started = performance.now();
   const timeout = window.setTimeout(cancel, 4500);

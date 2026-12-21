@@ -64,7 +64,9 @@ export default async function CreativeProjectPage({ params }: CreativePageProps)
   }
 
   if (folder.id === "manekineko-meme") {
-    const showWorkbench = await canUseLocalWorkbench();
+    // The hosted case never embeds a loopback prototype. Avoid reading
+    // request headers on Vercel so the public page can be prerendered.
+    const showWorkbench = process.env.VERCEL !== "1" && await canUseLocalWorkbench();
     const agentUrl = showWorkbench ? localAgentUrl() : undefined;
     return <AiReskinCaseStudy showWorkbench={showWorkbench} agentUrl={agentUrl} />;
   }

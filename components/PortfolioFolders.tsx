@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { liftFolder, mountFolders, warmFolder } from "./folderMotion";
+import { canWarmFolder, liftFolder, mountFolders, warmFolder } from "./folderMotion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { FolderImage } from "./FolderImage";
@@ -120,12 +120,14 @@ function FolderCard({
   onHoverEnd: () => void;
 }) {
   const card = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!isHovered || window !== window.top) return;
-    const timer = window.setTimeout(() => warmFolder(project), 110);
-    return () => clearTimeout(timer);
-  }, [isHovered, project]);
   const nearby = useInView(card, { once: true, margin: "110px 0px" });
+  const visible = useInView(card, { amount: .5 });
+  useEffect(() => {
+    if ((!visible && !isHovered) || !canWarmFolder()) return;
+    // Let the folder artwork finish first. A quick scroll skips the posters.
+    const timer = window.setTimeout(() => warmFolder(project, isHovered), isHovered ? 70 : 360);
+    return () => clearTimeout(timer);
+  }, [isHovered, visible, project]);
   const [width, setWidth] = useState(0);
   useEffect(() => {
     if (!nearby || !card.current) return;
@@ -179,7 +181,7 @@ function FolderCard({
   return (
     <FolderLink
       href={`/creative/${project.slug}`}
-      prefetch={isHovered ? null : false}
+      prefetch={nearby && canWarmFolder()}
       onNavigate={() => {
         const link = card.current?.closest("a");
         if (link) liftFolder(link, project);
