@@ -2,7 +2,8 @@ import type { Locale } from "@/components/LanguageProvider";
 
 export type AboutProject = {
   title: string;
-  highlights: string[];
+  summary?: string;
+  highlights: { label: string; description: string }[];
   skills: string[];
 };
 
@@ -48,7 +49,7 @@ export type AboutPageData = {
 export const aboutAssets = {
   photo: "/about/profile.webp",
   resumeHref: "/about/resume-1224.pdf",
-  resumeDownloadName: "李妍-17876520519-视觉设计师.pdf",
+  resumeDownloadName: "resume_17876520519_liyan_designer.pdf",
 };
 
 const aboutPageData: Record<Locale, AboutPageData> = {
@@ -94,38 +95,68 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           {
             title: "TikTok 激励玩法 AI 换肤平台",
             skills: ["AI 换肤", "视觉策略", "Skill 编写"],
+            summary: "负责 AI 换肤平台 0 到 1 阶段的视觉规则设计，与研发定义配置规范及定制化 AI 生成能力，实现转盘、扫码两大玩法在日本感恩祭落地并拿到正向收益。含改稿与走查的制作周期可从 7 天缩短至 4 天，耗时减少约 43%。",
             highlights: [
-              "负责 AI 换肤平台从 0 到 1 的视觉规则设计，支持日本感恩祭的转盘和扫码玩法上线。含改稿与走查的制作周期可从 7 天缩短至 4 天，耗时减少约 43%。",
-              "平台能力定义：区分跨玩法通用规则与玩法专属配置，定义 AI 改色、视觉参考约束及分步生成等能力，支持后续玩法复用。",
-              "视觉策略与点位 PE 编写：根据玩法目标及各市场的本地化风格需求，编写主视觉与延展 Prompt，明确共用视觉约束和点位差异化规则。",
-              "玩法和组件迭代 Skill：将素材要求和视觉验收规则整理为 Skill，供后续玩法接入与组件迭代使用。",
-              "试点落地与活动表现：平台应用于日本感恩祭转盘和扫码玩法。活动期间 Main 和 Pro 的 DNU 分别提升 11.13% 和 5.97%，整体有效分享点击渗透率分别提升 41% 和 39%。",
+              {
+                label: "平台能力定义",
+                description: "区分跨玩法通用规则与玩法专属配置，定义 AI 改色、视觉参考约束及分步生成等能力，支持后续玩法复用。",
+              },
+              {
+                label: "视觉策略与点位 PE 编写",
+                description: "根据玩法目标及各市场的本地化风格需求，编写主视觉与延展 Prompt，明确共用视觉约束和点位差异化规则。",
+              },
+              {
+                label: "玩法和组件迭代 Skill",
+                description: "将素材要求和视觉验收规则整理为 Skill，供后续玩法接入与组件迭代使用。",
+              },
+              {
+                label: "试点落地与活动表现",
+                description: "平台应用于日本感恩祭转盘和扫码玩法。活动期间 Main 和 Pro 的 DNU 分别提升 11.13% 和 5.97%，整体有效分享点击渗透率分别提升 41% 和 39%。",
+              },
             ],
           },
           {
             title: "TikTok 激励智能素材｜AIGC 生产工作流",
             skills: ["AIGC 工作流", "设计工具开发", "数据驱动迭代"],
+            summary: "为多市场激励玩法搭建 AIGC 素材生产流程，支持同一投放入口批量生成、轮换多套创意。上线表现：韩国扫码 Feed Banner PV CTR +52%；巴西转盘 Feed Banner 触点有效点击率 Main +19.91%、Lite +8.17%。",
             highlights: [
-              "为多市场激励玩法搭建 AIGC 素材生产流程，支持同一入口轮换多套创意。韩国扫码 Feed Banner PV CTR 提升 52%，巴西转盘 Feed Banner 触点有效点击率 Main 提升 19.91%，Lite 提升 8.17%。",
-              "创意生成与数据迭代：将角色一致性、动作变化、玩法识别和入口要求沉淀为提示词模板，批量生成并上线创意，再按市场与玩法分析高 CTR 素材，用于下一轮生成。",
-              "素材评审工作台：设计并搭建评审工具，支持并排比较静态画面和动效、评分和问题标注，并将评审反馈转为可复用的 Skill。",
-              "Feed Banner Studio：设计并搭建批量制作工具，支持集中配置各市场文案、跨设备检查版式及批量导出静态和动态素材。",
+              {
+                label: "创意生成与数据迭代",
+                description: "将角色一致性、动作变化、玩法识别和入口要求沉淀为提示词模板，批量生成并上线创意，再按市场与玩法分析高 CTR 素材，用于下一轮生成。",
+              },
+              {
+                label: "素材评审工作台",
+                description: "设计并搭建评审工具，支持并排比较静态画面和动效、评分和问题标注，并将评审反馈转为可复用的 Skill。",
+              },
+              {
+                label: "Feed Banner Studio",
+                description: "设计并搭建批量制作工具，支持集中配置各市场文案、跨设备检查版式及批量导出静态和动态素材。",
+              },
             ],
           },
           {
             title: "TikTok World Cup Campaign",
             skills: ["日本市场本地化", "玩法换肤", "IP 视觉"],
+            summary: "负责了 6 大核心增长玩法的主题换肤设计，9+ Promotion 设计。视觉换肤显著拉升首周数据，核心玩法的 DNU 最高环比提升 41.97%，留存最高提升 67.99%。",
             highlights: [
-              "负责 6 大核心增长玩法的主题换肤和 9+ Promotion 设计。首周核心玩法 DNU 最高环比提升 41.97%，留存最高提升 67.99%。",
-              "视觉本土化定调：在合规框架内汲取日本热血足球漫画的风格，结合 3D 转 2D 艺术化渲染和激励 IP 的动作与表情设计，增强本地用户对活动的感知。",
+              {
+                label: "视觉本土化定调",
+                description: "在合规框架内汲取日本热血足球漫画的风格，结合 3D 转 2D 艺术化渲染和激励 IP 的动作与表情设计，增强本地用户对活动的感知。",
+              },
             ],
           },
           {
             title: "TikTok Lite 日韩本地化推视觉与 AIGC 创意探索",
             skills: ["日韩本地化", "IP 延展", "AIGC 动效"],
             highlights: [
-              "IP 在本地的「软着陆」：围绕日韩市场接受度较高的核心 IP，延展具有趣味性的视觉元素，通过角色陪伴感增强品牌和激励体验。",
-              "探索 IP 的 AIGC 动态表达：运用 AI 生图与视频工具，独立完成 IP 动态表情包与「樱花季」概念短视频的设计包装。",
+              {
+                label: "IP 在本地的「软着陆」",
+                description: "围绕日韩市场接受度较高的核心 IP，延展具有趣味性的视觉元素，通过角色陪伴感增强品牌和激励体验。",
+              },
+              {
+                label: "探索 IP 的 AIGC 动态表达",
+                description: "运用 AI 生图与视频工具，独立完成 IP 动态表情包与「樱花季」概念短视频的设计包装。",
+              },
             ],
           },
         ],
@@ -139,10 +170,16 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           {
             title: "MAVA 漫玩品牌新媒体视觉升级",
             skills: ["品牌视觉", "跨平台模板", "编辑排版"],
+            summary: "小红书账号平均点赞量提升 126%，爆款笔记产出比例提升 22%；微信公众号维持平均 2.7 万稳定浏览量。",
             highlights: [
-              "小红书账号平均点赞量提升 126%，爆款笔记产出比例提升 22%；微信公众号平均浏览量稳定在 2.7 万。",
-              "全平台运营视觉体系标准化：独立主导小红书等多平台的运营模板视觉重构，建立规范化设计输出规范，驱动流量转化。",
-              "优化公众号版式与阅读体验：重构长图文阵地版式，重新梳理图文视觉动线，优化用户的阅读沉浸感。",
+              {
+                label: "全平台运营视觉体系标准化",
+                description: "独立主导小红书等多平台的运营模板视觉重构，建立规范化设计输出规范，驱动流量转化。",
+              },
+              {
+                label: "优化公众号版式与阅读体验",
+                description: "重构长图文阵地版式，重新梳理图文视觉动线，优化用户的阅读沉浸感。",
+              },
             ],
           },
         ],
@@ -191,30 +228,54 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           {
             title: "TikTok AI Reskin Platform",
             skills: ["AI Reskin", "Visual Strategy", "Skill Authoring"],
+            summary: "Led visual rule design for the AI reskin platform from zero to one and worked with engineering to define configuration standards and custom AI generation capabilities. The wheel and QR Scan pilots delivered positive results during Japan’s Thanksgiving campaign. Production including revisions and QA could drop from seven days to four, a reduction of about 43%.",
             highlights: [
-              "Defined visual rules for the AI reskin platform from the ground up and supported the wheel and QR scan launches for Japan’s Thanksgiving campaign. Production including revisions and QA could drop from seven days to four, a reduction of about 43%.",
-              "Platform capabilities: separated shared rules from gameplay-specific settings and defined AI recoloring, visual reference constraints, and staged generation for reuse.",
-              "Visual strategy and placement prompts: translated gameplay goals and local market needs into prompts for key visuals and extensions, with shared constraints and placement-specific rules.",
-              "Gameplay and component Skills: documented asset requirements and visual acceptance criteria as reusable Skills for future gameplay and component updates.",
-              "Pilot results: during the Japan campaign, daily new users increased by 11.13% on Main and 5.97% on Pro, while effective share-click penetration increased by 41% and 39% respectively.",
+              {
+                label: "Platform capabilities",
+                description: "separated shared rules from gameplay-specific settings and defined AI recoloring, visual reference constraints, and staged generation for reuse.",
+              },
+              {
+                label: "Visual strategy and placement prompts",
+                description: "translated gameplay goals and local market needs into prompts for key visuals and extensions, with shared constraints and placement-specific rules.",
+              },
+              {
+                label: "Gameplay and component Skills",
+                description: "documented asset requirements and visual acceptance criteria as reusable Skills for future gameplay and component updates.",
+              },
+              {
+                label: "Pilot results",
+                description: "during the Japan campaign, daily new users increased by 11.13% on Main and 5.97% on Pro, while effective share-click penetration increased by 41% and 39% respectively.",
+              },
             ],
           },
           {
             title: "TikTok Incentives | AIGC Asset Workflow",
             skills: ["AIGC Workflows", "Design Tool Development", "Data-driven Iteration"],
+            summary: "Built an AIGC workflow that rotates multiple creatives in a single placement across markets. Korea’s QR Scan Feed Banner PV CTR rose 52%. Brazil’s wheel Feed Banner effective click rate rose 19.91% on Main and 8.17% on Lite.",
             highlights: [
-              "Built an AIGC workflow that rotates multiple creatives in a single placement across markets. Korea’s QR Scan Feed Banner PV CTR rose 52%. Brazil’s wheel Feed Banner effective click rate rose 19.91% on Main and 8.17% on Lite.",
-              "Generation and iteration: turned character consistency, pose variation, gameplay cues, and placement requirements into prompt templates. Analyzed high-CTR creatives by market and gameplay to guide the next batch.",
-              "Asset Review Workbench: built a tool for side-by-side still and motion reviews, scoring, annotations, and converting reviewer feedback into reusable Skills.",
-              "Feed Banner Studio: built a batch production tool for managing localized copy, checking layouts across devices, and exporting still and motion assets.",
+              {
+                label: "Generation and iteration",
+                description: "turned character consistency, pose variation, gameplay cues, and placement requirements into prompt templates. Analyzed high-CTR creatives by market and gameplay to guide the next batch.",
+              },
+              {
+                label: "Asset Review Workbench",
+                description: "built a tool for side-by-side still and motion reviews, scoring, annotations, and converting reviewer feedback into reusable Skills.",
+              },
+              {
+                label: "Feed Banner Studio",
+                description: "built a batch production tool for managing localized copy, checking layouts across devices, and exporting still and motion assets.",
+              },
             ],
           },
           {
             title: "TikTok World Cup Campaign",
             skills: ["Japan Localization", "Gameplay Reskins", "IP Art Direction"],
+            summary: "Designed themed reskins for six core growth mechanics and visuals for 9+ promotions. In the first week, daily new users grew by up to 41.97% compared with the previous period, and retention rose by up to 67.99%.",
             highlights: [
-              "Designed themed reskins for six core growth mechanics and visuals for 9+ promotions. In the first week, daily new users grew by up to 41.97% compared with the previous period, and retention rose by up to 67.99%.",
-              "Localized art direction: drew from Japanese football manga within compliance requirements, pairing stylized 3D-to-2D rendering with expressive IP character poses and faces.",
+              {
+                label: "Localized art direction",
+                description: "drew from Japanese football manga within compliance requirements, pairing stylized 3D-to-2D rendering with expressive IP character poses and faces.",
+              },
             ],
           },
           {
@@ -222,8 +283,14 @@ const aboutPageData: Record<Locale, AboutPageData> = {
               "TikTok Lite JP/KR offline campaign visuals & AIGC creative exploration",
             skills: ["JP/KR Localization", "IP Extensions", "AIGC Motion"],
             highlights: [
-              "Localized IP: extended characters familiar to Japanese and Korean audiences into playful visual assets that reinforced the brand and made incentives more engaging.",
-              "AIGC motion: independently packaged animated IP stickers and a Sakura Season concept short using AI image and video tools.",
+              {
+                label: "Localized IP",
+                description: "extended characters familiar to Japanese and Korean audiences into playful visual assets that reinforced the brand and made incentives more engaging.",
+              },
+              {
+                label: "AIGC motion",
+                description: "independently packaged animated IP stickers and a Sakura Season concept short using AI image and video tools.",
+              },
             ],
           },
         ],
@@ -237,10 +304,16 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           {
             title: "MAVA brand social media visual refresh",
             skills: ["Brand Identity", "Cross-platform Templates", "Editorial Layout"],
+            summary: "Average Xiaohongshu likes increased by 126%, and the proportion of breakout posts rose by 22%. WeChat articles maintained an average of 27,000 views.",
             highlights: [
-              "Average Xiaohongshu likes increased by 126%, and the proportion of breakout posts rose by 22%. WeChat articles maintained an average of 27,000 views.",
-              "Cross-platform visual system: independently rebuilt operating templates for Xiaohongshu and other channels, establishing standardized design output to drive conversion.",
-              "WeChat long-form layout refresh: restructured editorial layouts, clarified visual flow, and improved reading immersion across long-form content.",
+              {
+                label: "Cross-platform visual system",
+                description: "independently rebuilt operating templates for Xiaohongshu and other channels, establishing standardized design output to drive conversion.",
+              },
+              {
+                label: "WeChat long-form layout refresh",
+                description: "restructured editorial layouts, clarified visual flow, and improved reading immersion across long-form content.",
+              },
             ],
           },
         ],

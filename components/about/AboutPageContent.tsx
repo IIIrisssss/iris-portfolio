@@ -52,10 +52,11 @@ function ExperienceAccordion({
                       <h3 className="about-experience__project-title">
                         {project.title}
                       </h3>
+                      {project.summary && <p className="about-experience__summary">{project.summary}</p>}
                       <ul className="about-experience__highlights">
                         {project.highlights.map((highlight) => (
-                          <li key={highlight} className="about-experience__highlight">
-                            {highlight}
+                          <li key={highlight.label} className="about-experience__highlight">
+                            <strong>【{highlight.label}】</strong>{highlight.description}
                           </li>
                         ))}
                       </ul>

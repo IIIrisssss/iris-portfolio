@@ -341,13 +341,16 @@
   background-color: #0000000c;
 }
 .floema-meta-row__link.is-active::after { background: var(--portfolio-accent, #241f21); }
+.logo-mark-swap__face { display: none; }
+
 @media (max-width: 620px) {
   .floema-nav-shell { padding-inline: 10px; }
   .floema-nav-bar { grid-template-columns: 40px 1fr 44px; gap: 2px; }
   /* On narrow screens the face from the portfolio wordmark is the home link. */
   .floema-nav-logo { width: 40px; justify-content: center; }
-  .floema-nav-logo__mark.logo-mark-swap { width: 24px; height: 24px; overflow: hidden; }
-  .floema-nav-logo__mark.logo-mark-swap img { max-width: none; width: auto; flex-shrink: 0; transform: translateX(-21px); }
+  .floema-nav-logo__mark.logo-mark-swap { width: 24px; height: 24px; }
+  .floema-nav-logo__mark.logo-mark-swap img { display: none; }
+  .floema-nav-logo__mark .logo-mark-swap__face { display: block; width: 100%; }
   .floema-nav-bar__right { min-width: 44px; }
   .floema-meta-row__link { padding-inline: clamp(5px, 1.65vw, 12px); }
   .floema-lang__btn { min-width: 44px; padding-inline: 4px; }

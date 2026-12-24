@@ -3,7 +3,6 @@
 import { useLanguage } from "@/components/LanguageProvider";
 import { aboutAssets, getAboutPageData } from "@/lib/aboutPage";
 import { Typewriter } from "./printer/Typewriter";
-import { Face } from "./printer/Marks";
 import "./AboutPrinterHero.css";
 
 export function AboutPrinterHero() {
@@ -15,7 +14,7 @@ export function AboutPrinterHero() {
         <Typewriter zh={locale === "zh"} />
       </div>
       <header className="about-print-hero__text">
-        <span className="about-print-hero__role"><Face />{profile.role}</span>
+        <span className="about-print-hero__role">{profile.role}</span>
         <h1>{locale === "zh" ? profile.name : "Li Yan"}</h1>
         <p>{profile.introduction}</p>
         <p>{profile.summary}</p>

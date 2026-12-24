@@ -1,3 +1,5 @@
+import { Face } from "./about/printer/Marks";
+
 type LogoMarkProps = {
   className?: string;
 };
@@ -5,6 +7,7 @@ type LogoMarkProps = {
 export function LogoMark({ className = "" }: LogoMarkProps) {
   return (
     <span className={`logo-mark-swap group relative inline-flex items-center ${className}`.trim()}>
+      <span className="logo-mark-swap__face" aria-hidden="true"><Face /></span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/icon/logo-mark.svg"
