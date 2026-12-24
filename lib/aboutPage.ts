@@ -3,6 +3,7 @@ import type { Locale } from "@/components/LanguageProvider";
 export type AboutProject = {
   title: string;
   highlights: string[];
+  skills: string[];
 };
 
 export type AboutExperience = {
@@ -10,7 +11,6 @@ export type AboutExperience = {
   company: string;
   role: string;
   period: string;
-  skills: string[];
   projects: AboutProject[];
 };
 
@@ -90,37 +90,42 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         company: "字节跳动",
         role: "TikTok-Ug-创意设计师（外包）",
         period: "2025.10-至今",
-        skills: ["跨市场视觉策略", "本地化设计", "AI 视觉工作流", "设计工具开发", "Skill 编写", "数据驱动迭代"],
         projects: [
           {
             title: "TikTok 激励玩法 AI 换肤平台",
+            skills: ["AI 换肤", "视觉策略", "Skill 编写"],
             highlights: [
-              "从 0 到 1 设计视觉规则，与研发定义跨玩法通用约束、玩法专属配置、AI 改色、视觉参考与分步生成能力，并将点位 Prompt、组件要求和验收规则整理为可复用的 Skill。",
-              "支持日本感恩祭转盘与扫码玩法上线。含改稿与走查的制作周期可从 7 天缩短至 4 天，耗时减少约 43%。活动期间 Main 和 Pro 的 DNU 分别提升 11.13% 和 5.97%，有效分享点击渗透率分别提升 41% 和 39%。",
+              "负责 AI 换肤平台从 0 到 1 的视觉规则设计，支持日本感恩祭的转盘和扫码玩法上线。含改稿与走查的制作周期可从 7 天缩短至 4 天，耗时减少约 43%。",
+              "平台能力定义：区分跨玩法通用规则与玩法专属配置，定义 AI 改色、视觉参考约束及分步生成等能力，支持后续玩法复用。",
+              "视觉策略与点位 PE 编写：根据玩法目标及各市场的本地化风格需求，编写主视觉与延展 Prompt，明确共用视觉约束和点位差异化规则。",
+              "玩法和组件迭代 Skill：将素材要求和视觉验收规则整理为 Skill，供后续玩法接入与组件迭代使用。",
+              "试点落地与活动表现：平台应用于日本感恩祭转盘和扫码玩法。活动期间 Main 和 Pro 的 DNU 分别提升 11.13% 和 5.97%，整体有效分享点击渗透率分别提升 41% 和 39%。",
             ],
           },
           {
             title: "TikTok 激励智能素材｜AIGC 生产工作流",
+            skills: ["AIGC 工作流", "设计工具开发", "数据驱动迭代"],
             highlights: [
-              "将角色一致性、动作变化、玩法识别和投放入口要求沉淀为提示词模板，为同一入口批量生成和轮换素材，并用高 CTR 创意的视觉共性指导下一轮生成。",
-              "设计并搭建素材评审工作台与 Feed Banner Studio，支持静态与动效对比、评分标注、将评审反馈转为 Skill，以及多市场文案管理、跨设备版式检查和批量导出。",
-              "上线后，韩国扫码 Feed Banner PV CTR 提升 52%。巴西转盘 Feed Banner 触点有效点击率 Main 提升 19.91%，Lite 提升 8.17%。",
+              "为多市场激励玩法搭建 AIGC 素材生产流程，支持同一入口轮换多套创意。韩国扫码 Feed Banner PV CTR 提升 52%，巴西转盘 Feed Banner 触点有效点击率 Main 提升 19.91%，Lite 提升 8.17%。",
+              "创意生成与数据迭代：将角色一致性、动作变化、玩法识别和入口要求沉淀为提示词模板，批量生成并上线创意，再按市场与玩法分析高 CTR 素材，用于下一轮生成。",
+              "素材评审工作台：设计并搭建评审工具，支持并排比较静态画面和动效、评分和问题标注，并将评审反馈转为可复用的 Skill。",
+              "Feed Banner Studio：设计并搭建批量制作工具，支持集中配置各市场文案、跨设备检查版式及批量导出静态和动态素材。",
             ],
           },
           {
-            title:
-              "TikTok World Cup Campaign（负责 9+ Promotion 设计，6+ 玩法设计）",
+            title: "TikTok World Cup Campaign",
+            skills: ["日本市场本地化", "玩法换肤", "IP 视觉"],
             highlights: [
-              "视觉本地化定调：汲取日本热血足球漫画内核，结合 3D 转 2D 艺术化渲染技术与激励 IP 角色设计，打造极具张力的本土差异化视觉。",
-              "核心玩法换肤与落地：负责 6 大核心增长玩法的换肤设计，精细打磨日文排版；与 RD/QA 团队完成前端多端适配，保障高保真上线。",
-              "首周表现：核心玩法 DNU 最高环比提升 41.97%，留存最高提升 67.99%。",
+              "负责 6 大核心增长玩法的主题换肤和 9+ Promotion 设计。首周核心玩法 DNU 最高环比提升 41.97%，留存最高提升 67.99%。",
+              "视觉本土化定调：在合规框架内汲取日本热血足球漫画的风格，结合 3D 转 2D 艺术化渲染和激励 IP 的动作与表情设计，增强本地用户对活动的感知。",
             ],
           },
           {
             title: "TikTok Lite 日韩本地化推视觉与 AIGC 创意探索",
+            skills: ["日韩本地化", "IP 延展", "AIGC 动效"],
             highlights: [
-              "日韩本地化地推模板：针对日韩线下拉新需求，设计标准化模板，梳理统一品牌视觉规范。",
-              "探索 IP 的 AIGC 动态表达边界：应用 AI 生图与前沿视频生成工具，独立完成 IP 动态表情包及「樱花季」概念短视频的设计包装。",
+              "IP 在本地的「软着陆」：围绕日韩市场接受度较高的核心 IP，延展具有趣味性的视觉元素，通过角色陪伴感增强品牌和激励体验。",
+              "探索 IP 的 AIGC 动态表达：运用 AI 生图与视频工具，独立完成 IP 动态表情包与「樱花季」概念短视频的设计包装。",
             ],
           },
         ],
@@ -130,14 +135,14 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         company: "漫玩集团有限公司",
         role: "品牌设计师",
         period: "2024.4-2025.8",
-        skills: ["品牌视觉", "新媒体运营", "版式系统"],
         projects: [
           {
             title: "MAVA 漫玩品牌新媒体视觉升级",
+            skills: ["品牌视觉", "跨平台模板", "编辑排版"],
             highlights: [
+              "小红书账号平均点赞量提升 126%，爆款笔记产出比例提升 22%；微信公众号平均浏览量稳定在 2.7 万。",
               "全平台运营视觉体系标准化：独立主导小红书等多平台的运营模板视觉重构，建立规范化设计输出规范，驱动流量转化。",
               "优化公众号版式与阅读体验：重构长图文阵地版式，重新梳理图文视觉动线，优化用户的阅读沉浸感。",
-              "小红书账号平均点赞量提升 126%，爆款笔记产出比例提升 22%；微信公众号平均浏览量稳定在 2.7 万。",
             ],
           },
         ],
@@ -182,38 +187,43 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         company: "ByteDance",
         role: "TikTok UG Creative Designer (Contract)",
         period: "Oct 2025 – Present",
-        skills: ["Cross-market Visual Strategy", "Localization", "AI Visual Workflows", "Design Tool Development", "Skill Authoring", "Data-driven Iteration"],
         projects: [
           {
             title: "TikTok AI Reskin Platform",
+            skills: ["AI Reskin", "Visual Strategy", "Skill Authoring"],
             highlights: [
-              "Designed visual rules from the ground up and worked with engineering to define shared and gameplay-specific constraints, AI recoloring, visual references, and staged generation. Documented placement prompts, component requirements, and review criteria as reusable Skills.",
-              "Supported the wheel and QR scan launches for Japan’s Thanksgiving campaign. Production including revisions and QA could drop from seven days to four, a reduction of about 43%. During the campaign, daily new users increased by 11.13% on Main and 5.97% on Pro, while effective share-click penetration increased by 41% and 39% respectively.",
+              "Defined visual rules for the AI reskin platform from the ground up and supported the wheel and QR scan launches for Japan’s Thanksgiving campaign. Production including revisions and QA could drop from seven days to four, a reduction of about 43%.",
+              "Platform capabilities: separated shared rules from gameplay-specific settings and defined AI recoloring, visual reference constraints, and staged generation for reuse.",
+              "Visual strategy and placement prompts: translated gameplay goals and local market needs into prompts for key visuals and extensions, with shared constraints and placement-specific rules.",
+              "Gameplay and component Skills: documented asset requirements and visual acceptance criteria as reusable Skills for future gameplay and component updates.",
+              "Pilot results: during the Japan campaign, daily new users increased by 11.13% on Main and 5.97% on Pro, while effective share-click penetration increased by 41% and 39% respectively.",
             ],
           },
           {
             title: "TikTok Incentives | AIGC Asset Workflow",
+            skills: ["AIGC Workflows", "Design Tool Development", "Data-driven Iteration"],
             highlights: [
-              "Turned character consistency, pose variation, gameplay cues, and placement requirements into prompt templates for batch generation and creative rotation. Used visual patterns from high-CTR assets to guide subsequent iterations.",
-              "Designed and built the Asset Review Workbench and Feed Banner Studio for side-by-side still and motion reviews, scoring, annotations, converting feedback into reusable Skills, localized copy management, device checks, and batch export.",
-              "After launch, Korea’s QR scan Feed Banner PV CTR increased by 52%. Brazil’s wheel Feed Banner effective click rate increased by 19.91% on Main and 8.17% on Lite.",
+              "Built an AIGC workflow that rotates multiple creatives in a single placement across markets. Korea’s QR Scan Feed Banner PV CTR rose 52%. Brazil’s wheel Feed Banner effective click rate rose 19.91% on Main and 8.17% on Lite.",
+              "Generation and iteration: turned character consistency, pose variation, gameplay cues, and placement requirements into prompt templates. Analyzed high-CTR creatives by market and gameplay to guide the next batch.",
+              "Asset Review Workbench: built a tool for side-by-side still and motion reviews, scoring, annotations, and converting reviewer feedback into reusable Skills.",
+              "Feed Banner Studio: built a batch production tool for managing localized copy, checking layouts across devices, and exporting still and motion assets.",
             ],
           },
           {
-            title:
-              "TikTok World Cup Campaign (9+ promotion designs, 6+ gameplay designs)",
+            title: "TikTok World Cup Campaign",
+            skills: ["Japan Localization", "Gameplay Reskins", "IP Art Direction"],
             highlights: [
-              "Visual localization direction: drew from Japanese sports-manga energy, combined 3D-to-2D art direction with incentive IP character design to build high-impact, locally differentiated visuals.",
-              "Core gameplay reskin & launch: led reskin design for six growth playbooks, refined Japanese typography, and partnered with RD/QA for multi-platform front-end adaptation to ensure high-fidelity release.",
-              "First-week results: daily new users rose by up to 41.97% compared with the previous period, and retention rose by up to 67.99% across core gameplay experiences.",
+              "Designed themed reskins for six core growth mechanics and visuals for 9+ promotions. In the first week, daily new users grew by up to 41.97% compared with the previous period, and retention rose by up to 67.99%.",
+              "Localized art direction: drew from Japanese football manga within compliance requirements, pairing stylized 3D-to-2D rendering with expressive IP character poses and faces.",
             ],
           },
           {
             title:
               "TikTok Lite JP/KR offline campaign visuals & AIGC creative exploration",
+            skills: ["JP/KR Localization", "IP Extensions", "AIGC Motion"],
             highlights: [
-              "JP/KR offline acquisition templates: designed standardized templates for on-the-ground user acquisition and unified brand visual guidelines.",
-              "Exploring AIGC motion for IP: used AI image and video tools to independently deliver IP sticker packs and a Sakura Season concept short-form video package.",
+              "Localized IP: extended characters familiar to Japanese and Korean audiences into playful visual assets that reinforced the brand and made incentives more engaging.",
+              "AIGC motion: independently packaged animated IP stickers and a Sakura Season concept short using AI image and video tools.",
             ],
           },
         ],
@@ -223,14 +233,14 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         company: "Manwan Group Co., Ltd.",
         role: "Brand Designer",
         period: "Apr 2024 – Aug 2025",
-        skills: ["Brand Visual", "Social Media", "Layout Systems"],
         projects: [
           {
             title: "MAVA brand social media visual refresh",
+            skills: ["Brand Identity", "Cross-platform Templates", "Editorial Layout"],
             highlights: [
+              "Average Xiaohongshu likes increased by 126%, and the proportion of breakout posts rose by 22%. WeChat articles maintained an average of 27,000 views.",
               "Cross-platform visual system: independently rebuilt operating templates for Xiaohongshu and other channels, establishing standardized design output to drive conversion.",
               "WeChat long-form layout refresh: restructured editorial layouts, clarified visual flow, and improved reading immersion across long-form content.",
-              "Average Xiaohongshu likes increased by 126%, and the proportion of breakout posts rose by 22%. WeChat articles maintained an average of 27,000 views.",
             ],
           },
         ],
