@@ -1,0 +1,39 @@
+html:has(.intro-run){overflow:hidden}
+.intro-run{position:fixed;inset:0;z-index:8999;isolation:isolate;outline:none;cursor:default}
+.intro-run>.cue{position:absolute;inset:0}
+.cue{display:grid;place-items:center;container-type:size;isolation:isolate;color:#0a0a0c;--jump:cubic-bezier(.21,.89,.3,1.24);--ease:cubic-bezier(.27,.74,.28,1)}
+.study-thumb .cue{position:absolute;inset:0;background:#fafaf8}
+.study-thumb .cue *{animation:none!important}
+.cue>*{grid-area:1 / 1}
+.cue svg{display:block}
+.intro-skip {display:flex;align-items:center;gap:8px;position:absolute;right:clamp(20px,3vw,54px);bottom:max(3vh,20px);font:500 12px var(--font-body);color:#55565e;cursor:pointer;padding:9px}
+.intro-skip svg{transition:translate .25s}
+.intro-skip:hover svg{translate:4px}
+.intro-run[data-in] .intro-skip{opacity:0;transition:opacity .2s}
+@media(scripting:enabled){
+  body:has(.intro-run:not([data-in])) :is(.floema-nav-header,.hero-slider,.portfolio-folders-section,.more-work,footer){opacity:0}
+  body:has(.intro-run) .hero-slider{z-index:7}
+  body:has(.intro-run) :is(.hero-slider,.hero-cover-stage){overflow:visible}
+  body:has(.intro-run) .hero-cover-stage [data-layer]{transition:none;transform-origin:50% 50%}
+  body:has(.intro-run:not([data-in])) .hero-pagination{opacity:0}
+}
+@media(scripting:none){.intro-run{display:none}html:has(.intro-run){overflow:auto}}
+.cue-f{--selection:#004dee;grid-template-columns:100%;grid-template-rows:100%}
+.cue-select{position:relative;border:1.35px solid var(--selection);padding:10px;width:clamp(152px,22cqmin,192px)}
+.cue-select img{display:block;width:100%}
+.cue-select i{position:absolute;background:white;width:8px;height:8px;border:1.35px solid var(--selection);top:-4.5px;left:-4.5px}
+.cue-select i:nth-of-type(2n){left:auto;right:-4.5px}.cue-select i:nth-of-type(n+3){top:auto;bottom:-4.5px}
+.cue-select b{display:block;position:absolute;right:-4.5px;top:calc(50% - 4px);width:8px;height:8px;background:var(--selection);opacity:0}
+body:has(.intro-run[data-cue="f"]) .hero-cover-stage [data-kind="letter"]{z-index:2}
+.cue-pointer{position:absolute;left:calc(100% - 1.5px);top:calc(100% - 1.5px);width:clamp(19px,2.6cqmin,24px);transform-origin:6% 6%;filter:drop-shadow(0 1px 2px #13132338)}
+.intro-run:not([data-in]) .cue-pointer{animation:take-corner .61s cubic-bezier(.26,.78,.29,1) both}
+.intro-run[data-cue="f"]:not([data-in]) .cue-select{animation:select-inside .32s cubic-bezier(.23,.8,.26,1) both}
+.intro-run[data-cue="f"] .cue-select{will-change:width,height}
+@keyframes select-inside{from{opacity:0;scale:.95}to{opacity:1;scale:1}}
+@keyframes take-corner{0%{opacity:0;transform:translate(53px,34px) rotate(-14deg)}25%{opacity:1}78%{transform:translate(0,0) scale(1)}100%{transform:scale(.82)}}
+body:has(.intro-run[data-cue="f"]) .custom-cursor{visibility:hidden!important}
+
+.study-thumb .cue-friend{width:19cqmin}.study-thumb .cue-select{width:54cqmin;padding:5px}.study-thumb .cue-pointer{width:16px;right:-14px;bottom:-17px}.study-thumb .cue-pocket{width:32cqmin}.study-thumb .cue-prints{width:39cqmin}.study-thumb .cue-dial{width:30cqmin}
+@media(prefers-reduced-motion:reduce){.cue *{animation:none!important}}
+body:has(.intro-run) .hero-cover-stage [data-layer^="ribbon"]{transform-origin:center bottom!important}
+body:has(.intro-run:not([data-in])) .hero-nav{opacity:0}
