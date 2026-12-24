@@ -3,6 +3,7 @@ import type { Locale } from "@/components/LanguageProvider";
 export type AboutProject = {
   title: string;
   summary?: string;
+  caseSlug?: string;
   highlights: { label: string; description: string }[];
   skills: string[];
 };
@@ -94,6 +95,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         projects: [
           {
             title: "TikTok 激励玩法 AI 换肤平台",
+            caseSlug: "reskin-agent-platform",
             skills: ["AI 换肤", "视觉策略", "Skill 编写"],
             summary: "负责 AI 换肤平台 0 到 1 阶段的视觉规则设计，与研发定义配置规范及定制化 AI 生成能力，实现转盘、扫码两大玩法在日本感恩祭落地并拿到正向收益。含改稿与走查的制作周期可从 7 天缩短至 4 天，耗时减少约 43%。",
             highlights: [
@@ -117,6 +119,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           },
           {
             title: "TikTok 激励智能素材｜AIGC 生产工作流",
+            caseSlug: "aigc-asset-workflow",
             skills: ["AIGC 工作流", "设计工具开发", "数据驱动迭代"],
             summary: "为多市场激励玩法搭建 AIGC 素材生产流程，支持同一投放入口批量生成、轮换多套创意。上线表现：韩国扫码 Feed Banner PV CTR +52%；巴西转盘 Feed Banner 触点有效点击率 Main +19.91%、Lite +8.17%。",
             highlights: [
@@ -136,6 +139,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           },
           {
             title: "TikTok World Cup Campaign",
+            caseSlug: "worldcup-campaign",
             skills: ["日本市场本地化", "玩法换肤", "IP 视觉"],
             summary: "负责了 6 大核心增长玩法的主题换肤设计，9+ Promotion 设计。视觉换肤显著拉升首周数据，核心玩法的 DNU 最高环比提升 41.97%，留存最高提升 67.99%。",
             highlights: [
@@ -227,6 +231,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         projects: [
           {
             title: "TikTok AI Reskin Platform",
+            caseSlug: "reskin-agent-platform",
             skills: ["AI Reskin", "Visual Strategy", "Skill Authoring"],
             summary: "Led visual rule design for the AI reskin platform from zero to one and worked with engineering to define configuration standards and custom AI generation capabilities. The wheel and QR Scan pilots delivered positive results during Japan’s Thanksgiving campaign. Production including revisions and QA could drop from seven days to four, a reduction of about 43%.",
             highlights: [
@@ -250,6 +255,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           },
           {
             title: "TikTok Incentives | AIGC Asset Workflow",
+            caseSlug: "aigc-asset-workflow",
             skills: ["AIGC Workflows", "Design Tool Development", "Data-driven Iteration"],
             summary: "Built an AIGC workflow that rotates multiple creatives in a single placement across markets. Korea’s QR Scan Feed Banner PV CTR rose 52%. Brazil’s wheel Feed Banner effective click rate rose 19.91% on Main and 8.17% on Lite.",
             highlights: [
@@ -269,6 +275,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           },
           {
             title: "TikTok World Cup Campaign",
+            caseSlug: "worldcup-campaign",
             skills: ["Japan Localization", "Gameplay Reskins", "IP Art Direction"],
             summary: "Designed themed reskins for six core growth mechanics and visuals for 9+ promotions. In the first week, daily new users grew by up to 41.97% compared with the previous period, and retention rose by up to 67.99%.",
             highlights: [

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { aboutAssets, getAboutPageData, type AboutExperience } from "@/lib/aboutPage";
@@ -11,9 +12,11 @@ import "./AboutPage.css";
 function ExperienceAccordion({
   experience,
   skillsAriaLabel,
+  caseLinkLabel,
 }: {
   experience: AboutExperience[];
   skillsAriaLabel: string;
+  caseLinkLabel: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -60,6 +63,13 @@ function ExperienceAccordion({
                         ))}
                       </div>
                       {project.summary && <p className="about-experience__summary">{project.summary}</p>}
+                      {project.caseSlug && (
+                        <Link className="about-experience__case-link" href={`/creative/${project.caseSlug}`}
+                          prefetch={false} tabIndex={isOpen ? undefined : -1}
+                          aria-label={`${caseLinkLabel} · ${project.title}`}>
+                          {caseLinkLabel} <span aria-hidden="true">↗</span>
+                        </Link>
+                      )}
                       <ul className="about-experience__highlights">
                         {project.highlights.map((highlight) => (
                           <li key={highlight.label} className="about-experience__highlight">
@@ -158,6 +168,7 @@ export function AboutPageContent({ detailsOnly = false }: { detailsOnly?: boolea
           <ExperienceAccordion
             experience={experience}
             skillsAriaLabel={copy.skillsAriaLabel}
+            caseLinkLabel={locale === "zh" ? "查看案例" : "View case study"}
           />
         </section>
 

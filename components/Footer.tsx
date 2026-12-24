@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { getAboutPageData } from "@/lib/aboutPage";
 import { ColorPicker } from "./ColorPicker";
 import { ArtworkViewer } from "./ArtworkViewer";
 import { useLanguage } from "./LanguageProvider";
@@ -11,8 +12,6 @@ import "./Footer.css";
 const footerCopy = {
   en: {
     aboutTitle: "ABOUT ME",
-    aboutBody:
-      "As a creative visual designer, I excel in graphic design and the end-to-end AIGC workflow, driving concepts into dynamic visual executions. With expertise in localized and global design strategies, I have a proven track record of delivering cross-border projects. I leverage strong English and cross-functional collaboration skills to ensure precise project delivery, constantly pushing the boundaries of design and cutting-edge technology.",
     expertiseTitle: "EXPERTISE & STATUS",
     coreSkillsLabel: "CORE SKILLS",
     coreSkillsValue: "Global Visuals / AIGC Creative",
@@ -32,8 +31,6 @@ const footerCopy = {
   },
   zh: {
     aboutTitle: "个人介绍",
-    aboutBody:
-      "作为创意视觉设计师，我擅长平面设计，并能熟练驾驭从概念设定到动态演绎的 AIGC 全链路。具备本地化与国际化设计逻辑，拥有跨国项目落地经验。依托良好的英语沟通与跨部门协作优势，确保方案精准交付，并始终对前沿技术与设计边界保持强烈好奇。",
     expertiseTitle: "个人信息",
     coreSkillsLabel: "核心技能",
     coreSkillsValue: "国际化视觉/AIGC创意",
@@ -100,6 +97,7 @@ function CopyableContact({
 export function Footer() {
   const { locale } = useLanguage();
   const copy = footerCopy[locale];
+  const { profile } = getAboutPageData(locale);
   const qrSrc = wechatQrSrc;
   const [copiedKey, setCopiedKey] = useState<CopyKey | null>(null);
   const [showQr, setShowQr] = useState(false);
@@ -154,7 +152,8 @@ export function Footer() {
         <div className="meet-footer__grid">
           <section className="meet-footer__column meet-footer__column--about">
             <h2 className="meet-footer__section-title">{copy.aboutTitle}</h2>
-            <p className="meet-footer__about-body">{copy.aboutBody}</p>
+            <p className="meet-footer__about-body">{profile.introduction}</p>
+            <p className="meet-footer__about-body">{profile.summary}</p>
           </section>
 
           <section className="meet-footer__column meet-footer__column--expertise">

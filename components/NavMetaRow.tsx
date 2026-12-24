@@ -140,7 +140,7 @@ export function NavMetaRow() {
         ))}
 
         <NavRollLink
-          href="/#contact-cta"
+          href={pathname === "/about" ? "#contact-cta" : "/#contact-cta"}
           label={labels.contact}
           mark={navMarks.contact}
           section="contact"

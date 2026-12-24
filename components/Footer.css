@@ -458,3 +458,7 @@
   .accent-picker { position: relative; right: auto; bottom: auto; }
   .accent-options { flex-direction: row; padding: 0 3px; left: 50%; right: auto; translate: -50% 0; }
 }
+
+.meet-footer__about-body + .meet-footer__about-body {
+  margin-top: 0.75em;
+}
