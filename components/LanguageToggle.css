@@ -1,0 +1,35 @@
+.language-toggle {
+  --language-cell: 34px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--language-cell));
+  align-items: center;
+  height: 34px;
+  padding: 3px;
+  border-radius: 99px;
+  background: #ededee;
+  color: #535358;
+}
+.language-toggle__thumb {
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: var(--language-cell);
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 1px 3px #16162020;
+  transition: transform 200ms cubic-bezier(.2,.8,.25,1);
+}
+.language-toggle[data-locale="zh"] .language-toggle__thumb { transform: translateX(100%); }
+.language-toggle button {
+  height: 28px;
+  border-radius: inherit;
+  font-size: .75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.language-toggle button[aria-pressed="true"] { color: #17171a; }
+@media (prefers-reduced-motion: reduce) {
+  .language-toggle__thumb { transition: none; }
+}

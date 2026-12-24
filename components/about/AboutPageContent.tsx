@@ -2,23 +2,39 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import { aboutAssets, getAboutPageData, type AboutExperience } from "@/lib/aboutPage";
 import { useLanguage } from "@/components/LanguageProvider";
 
 import "./AboutPage.css";
+import "./AboutActions.css";
 
 function ExperienceAccordion({
   experience,
   skillsAriaLabel,
   caseLinkLabel,
+  draftActions,
 }: {
   experience: AboutExperience[];
   skillsAriaLabel: string;
   caseLinkLabel: string;
+  draftActions: boolean;
 }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(draftActions ? "bytedance" : null);
+
+  useLayoutEffect(() => {
+    if (!draftActions) return;
+    const anchor = location.hash.slice(1);
+    const owner = experience.find(item => item.projects.some(project =>
+      project.caseSlug && anchor === `case-${project.caseSlug}`));
+    if (!owner) return;
+    setOpenId(owner.id);
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(anchor)?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [draftActions, experience]);
 
   return (
     <div className="about-experience__list">
@@ -51,10 +67,26 @@ function ExperienceAccordion({
               <div className="about-experience__panel-inner">
                 <div className="about-experience__panel-content">
                   {item.projects.map((project) => (
-                    <div key={project.title} className="about-experience__project">
-                      <h3 className="about-experience__project-title">
-                        {project.title}
-                      </h3>
+                    <div key={project.title} id={project.caseSlug ? `case-${project.caseSlug}` : undefined}
+                      className="about-experience__project">
+                      <div className="about-experience__project-heading">
+                        <h3 className="about-experience__project-title">
+                          {project.title}
+                        </h3>
+                        {draftActions && project.caseSlug && (
+                          <Link className="draft-case-action" href={`/creative/${project.caseSlug}?from=about&case=${project.caseSlug}`}
+                            prefetch={false} tabIndex={isOpen ? undefined : -1}
+                            aria-label={`${caseLinkLabel} · ${project.title}`}>
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"
+                              stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M7 17 17 7M7 7h10v10" />
+                            </svg>
+                            <span className="draft-case-action__hint" aria-hidden="true">
+                              {caseLinkLabel === "查看案例" ? "点击跳转项目" : "Open project"}
+                            </span>
+                          </Link>
+                        )}
+                      </div>
                       <div className="about-experience__skills" role="group" aria-label={skillsAriaLabel}>
                         {project.skills.map((skill) => (
                           <span key={skill} className="about-experience__skill">
@@ -63,7 +95,7 @@ function ExperienceAccordion({
                         ))}
                       </div>
                       {project.summary && <p className="about-experience__summary">{project.summary}</p>}
-                      {project.caseSlug && (
+                      {!draftActions && project.caseSlug && (
                         <Link className="about-experience__case-link" href={`/creative/${project.caseSlug}`}
                           prefetch={false} tabIndex={isOpen ? undefined : -1}
                           aria-label={`${caseLinkLabel} · ${project.title}`}>
@@ -89,7 +121,7 @@ function ExperienceAccordion({
   );
 }
 
-export function AboutPageContent({ detailsOnly = false }: { detailsOnly?: boolean }) {
+export function AboutPageContent({ detailsOnly = false, draftActions = false }: { detailsOnly?: boolean; draftActions?: boolean }) {
   const { locale } = useLanguage();
   const { copy, profile, education, experience } = getAboutPageData(locale);
   const [photoError, setPhotoError] = useState(false);
@@ -168,6 +200,7 @@ export function AboutPageContent({ detailsOnly = false }: { detailsOnly?: boolea
           <ExperienceAccordion
             experience={experience}
             skillsAriaLabel={copy.skillsAriaLabel}
+            draftActions={draftActions}
             caseLinkLabel={locale === "zh" ? "查看案例" : "View case study"}
           />
         </section>

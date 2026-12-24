@@ -151,6 +151,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           },
           {
             title: "TikTok Lite 日韩本地化推视觉与 AIGC 创意探索",
+            caseSlug: "lucky-cat-meme",
             skills: ["日韩本地化", "IP 延展", "AIGC 动效"],
             highlights: [
               {
@@ -173,6 +174,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         projects: [
           {
             title: "MAVA 漫玩品牌新媒体视觉升级",
+            caseSlug: "mava-brand-social",
             skills: ["品牌视觉", "跨平台模板", "编辑排版"],
             summary: "小红书账号平均点赞量提升 126%，爆款笔记产出比例提升 22%；微信公众号维持平均 2.7 万稳定浏览量。",
             highlights: [
@@ -288,6 +290,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
           {
             title:
               "TikTok Lite JP/KR offline campaign visuals & AIGC creative exploration",
+            caseSlug: "lucky-cat-meme",
             skills: ["JP/KR Localization", "IP Extensions", "AIGC Motion"],
             highlights: [
               {
@@ -310,6 +313,7 @@ const aboutPageData: Record<Locale, AboutPageData> = {
         projects: [
           {
             title: "MAVA brand social media visual refresh",
+            caseSlug: "mava-brand-social",
             skills: ["Brand Identity", "Cross-platform Templates", "Editorial Layout"],
             summary: "Average Xiaohongshu likes increased by 126%, and the proportion of breakout posts rose by 22%. WeChat articles maintained an average of 27,000 views.",
             highlights: [

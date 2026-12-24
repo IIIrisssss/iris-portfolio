@@ -1,0 +1,74 @@
+.about-page .about-experience__project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.about-page .draft-case-action {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #262629;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: #ededee;
+}
+.about-page .draft-case-action:focus-visible,
+.about-draft__switch button:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 3px;
+}
+.about-page .draft-case-action:hover { background: #dedee0; }
+.about-page .draft-case-action:active { background: #d4d4d7; }
+.about-page .about-experience__skill {
+  color: #49494d;
+  background: #efeff0;
+  border: 1px solid transparent;
+  transform: none;
+}
+.about-page .about-experience__skill:hover {
+  color: #202022;
+  background: #e4e4e6;
+  border-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-page :is(.draft-case-action,.about-experience__skill) {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .about-page .draft-case-action svg { transition: transform 150ms ease; }
+  .about-page .draft-case-action:hover svg { transform: translate(1px, -1px); }
+  .about-page .draft-case-action:active svg { transform: scale(.9); }
+}
+
+.about-page .draft-case-action { position: relative; }
+.draft-case-action__hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #303033;
+  color: #fff;
+  font-size: .75rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.draft-case-action:is(:hover, :focus-visible) .draft-case-action__hint {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .draft-case-action__hint { transition: opacity 140ms ease; }
+}
+
+.about-page .about-experience__project { scroll-margin-top: 125px; }
+.about-page .draft-case-action__hint {
+  top: calc(100% + 5px);
+  bottom: auto;
+}

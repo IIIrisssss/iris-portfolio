@@ -94,7 +94,7 @@ function CopyableContact({
   );
 }
 
-export function Footer() {
+export function Footer({ showPalette = true }: { showPalette?: boolean }) {
   const { locale } = useLanguage();
   const copy = footerCopy[locale];
   const { profile } = getAboutPageData(locale);
@@ -226,12 +226,12 @@ export function Footer() {
 
         <div className="meet-footer__bar">
           <span>© LIYAN</span>
-          <ColorPicker />
+          {showPalette && <ColorPicker />}
           <button
             type="button"
             className="meet-footer__back-top"
             onClick={() => {
-              if (location.hash) history.replaceState(null, "", "/");
+              if (location.hash) history.replaceState(null, "", location.pathname + location.search);
               window.scrollTo({ top: 0 });
             }}
           >

@@ -10,7 +10,7 @@ export function CaseSummary({ id, zoom }: { id: string; zoom?: boolean }) {
   if (!note) return null;
   return (
     <aside className="case-summary">
-      <strong>{note.title}</strong>
+      <strong>{locale === "zh" ? note.titleZh : note.title}</strong>
       <p>{note[locale]}</p>
       {zoom && <small>{locale === "zh" ? "轻点展板可放大查看" : "Tap any board to zoom in"}</small>}
     </aside>

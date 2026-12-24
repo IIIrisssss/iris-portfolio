@@ -13,7 +13,7 @@ export default function AboutPage() {
     <>
       <main className="relative z-10 flex flex-col gap-0 bg-[var(--color-primary)] pb-20 md:pb-28">
         <AboutPrinterHero />
-        <AboutPageContent detailsOnly />
+        <AboutPageContent detailsOnly draftActions />
 
         {SHOW_LEGACY_ABOUT_MODULES ? (
           <>
@@ -45,7 +45,7 @@ export default function AboutPage() {
           </>
         ) : null}
       </main>
-      <Footer />
+      <Footer showPalette={false} />
     </>
   );
 }
