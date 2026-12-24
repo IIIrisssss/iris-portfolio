@@ -52,6 +52,13 @@ function ExperienceAccordion({
                       <h3 className="about-experience__project-title">
                         {project.title}
                       </h3>
+                      <div className="about-experience__skills" role="group" aria-label={skillsAriaLabel}>
+                        {project.skills.map((skill) => (
+                          <span key={skill} className="about-experience__skill">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                       {project.summary && <p className="about-experience__summary">{project.summary}</p>}
                       <ul className="about-experience__highlights">
                         {project.highlights.map((highlight) => (
@@ -60,13 +67,6 @@ function ExperienceAccordion({
                           </li>
                         ))}
                       </ul>
-                      <div className="about-experience__skills" role="group" aria-label={skillsAriaLabel}>
-                        {project.skills.map((skill) => (
-                          <span key={skill} className="about-experience__skill">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
                     </div>
                   ))}
                 </div>

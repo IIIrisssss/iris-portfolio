@@ -464,3 +464,24 @@
   font-weight: 700;
   color: var(--color-on-primary);
 }
+
+.about-experience__project > .about-experience__skills {
+  margin-top: -0.4rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about-experience__skill:hover {
+    background: color-mix(in srgb, var(--portfolio-accent, #6744ef) 9%, var(--color-primary));
+    border-color: color-mix(in srgb, var(--portfolio-accent, #6744ef) 40%, transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-experience__skill {
+    transition: transform 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+
+  .about-experience__skill:hover {
+    transform: translateY(-2px);
+  }
+}
