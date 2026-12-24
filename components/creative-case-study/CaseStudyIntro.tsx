@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { introMode, markPlayed } from "../folderMotion";
+import { isFolderOpening } from "../folderMotion";
 import styles from "./CaseStudyIntro.module.css";
 
 type Playback = "pending" | "playing" | "paused" | "ended" | "unavailable";
@@ -25,7 +25,6 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
     if (!video || unavailable) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let showStill = introMode() === "still";
     const connection = (navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     }).connection;
@@ -49,12 +48,6 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         video.pause();
         return;
       }
-      if (showStill) {
-        showStill = false;
-        pausedByUser.current = true;
-        setState("ended");
-        return;
-      }
       if (pausedByUser.current || video.ended) return;
       if (!video.hasAttribute("src")) {
         // Internet speed estimates don't describe media served by the local preview.
@@ -65,7 +58,7 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         video.src = src + (small ? "-1080.mp4" : "-1920.mp4");
       }
       // During the folder transition buffer the film, but keep frame zero.
-      if (introMode() === "hold") {
+      if (isFolderOpening()) {
         video.preload = "auto";
         return;
       }
@@ -149,7 +142,7 @@ export function CaseStudyIntro({ src, compact = false }: { src: string; compact?
         muted
         playsInline
         disablePictureInPicture
-        onPlaying={() => { markPlayed(); setState("playing"); }}
+        onPlaying={() => { setState("playing"); }}
         onEnded={() => setState("ended")}
         onError={() => setState("unavailable")}
       />

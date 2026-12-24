@@ -1,36 +1,20 @@
 import type { FolderData } from "@/lib/data";
-import { boardSets } from "@/lib/creativeCaseStudies/boardSets";
 
-// The first and last frames already belong to each case. Reuse their exact
+// The first frames already belong to each case. Reuse their exact
 // URLs, so the motion layer and the case share one resource.
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-const playKey = (path: string) => "iris:played:" + path;
-
-function hasPlayed(path: string) {
-  try { return sessionStorage.getItem(playKey(path)) === "1"; }
-  catch { return false; }
+export function isFolderOpening() {
+  return opening?.path === location.pathname;
 }
 
-export function markPlayed() {
-  try { sessionStorage.setItem(playKey(location.pathname), "1"); }
-  catch { /* Private browsing may disable storage. */ }
-}
-
-export function introMode() {
-  if (opening?.path === location.pathname) return opening.repeat ? "still" : "hold";
-  return hasPlayed(location.pathname) ? "still" : "play";
-}
-
-function posterFor(project: FolderData, repeat: boolean) {
+function posterFor(project: FolderData) {
   if (project.id === "project-06") {
     return "/creative/project-06/hero/v7" + (innerWidth <= 680 ? "-small" : "") + ".webp?v=4";
   }
   if (project.id === "manekineko-meme") return "/creative/manekineko-meme/workbench-emblem.svg";
   const base = "/creative/" + (project.boardSet ?? project.id);
-  if (!repeat) return base + "/intro-start.webp";
-  if (project.boardSet) return base + "/frame-" + boardSets[project.boardSet][0].frame + ".jpg";
-  return base + "/hero.webp";
+  return base + "/intro-start.webp";
 }
 
 export function canWarmFolder() {
@@ -39,10 +23,10 @@ export function canWarmFolder() {
 
 let warmed: HTMLImageElement | undefined;
 export function warmFolder(project: FolderData, decode: boolean) {
-  if (reduce() || saveData() || opening || hasPlayed("/creative/" + project.slug)) return;
+  if (reduce() || saveData() || opening) return;
   const image = new Image();
   image.fetchPriority = "low";
-  image.src = posterFor(project, false);
+  image.src = posterFor(project);
   if (decode) {
     warmed = image;
     void image.decode().catch(() => {});
@@ -112,7 +96,7 @@ function estimatedCover({ id }: FolderData) {
 }
 
 let source: { path: string; scroll: number; keyboard: boolean } | undefined;
-let opening: { path: string; repeat: boolean; arrive: (hero: Element) => void; cancel: () => void } | undefined;
+let opening: { path: string; arrive: (hero: Element) => void; cancel: () => void } | undefined;
 
 export function liftFolder(link: HTMLElement, project: FolderData) {
   const path = "/creative/" + project.slug;
@@ -123,8 +107,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
   from.lip = Math.max(24, Math.min(innerHeight - 8, from.lip));
   const grid = link.closest<HTMLElement>(".portfolio-folders-section");
   const gridTop = grid?.getBoundingClientRect().top;
-  const repeat = hasPlayed(path);
-  const duration = repeat ? 440 : 640;
+  const duration = 640;
   const layer = document.createElement("div");
   layer.className = "folder-flight";
   layer.setAttribute("aria-hidden", "true");
@@ -132,7 +115,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
   paper.className = "folder-flight__paper";
   paper.dataset.project = project.id;
   if (project.id !== "manekineko-meme") paper.style.backgroundColor = project.frontColor || "#eee";
-  const url = posterFor(project, repeat);
+  const url = posterFor(project);
   const img = warmed?.getAttribute("src") === url ? warmed : new Image();
   warmed = undefined;
   img.alt = "";
@@ -202,7 +185,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
     });
     end.onfinish = cancel;
   }
-  opening = { path, repeat, arrive, cancel };
+  opening = { path, arrive, cancel };
 }
 
 export function mountCase() {

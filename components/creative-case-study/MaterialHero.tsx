@@ -2,7 +2,7 @@
 
 import { useCaseText } from "./useCaseText";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { introMode, markPlayed } from "../folderMotion";
+import { isFolderOpening } from "../folderMotion";
 import styles from "./MaterialHero.module.css";
 
 const folder = "/creative/project-06/hero/";
@@ -24,11 +24,10 @@ function Film({ src, description }: { src: string; description: string }) {
   useEffect(() => {
     const el = video.current!;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (introMode() === "still") requested.current = false;
     let visible = false;
     const sync = () => {
       if (visible && !document.hidden && (requested.current ?? !motion.matches)) {
-        if (introMode() === "hold") {
+        if (isFolderOpening()) {
           el.preload = "auto";
           return;
         }
@@ -68,7 +67,7 @@ function Film({ src, description }: { src: string; description: string }) {
         muted playsInline loop preload="none"
         src={src + ".mp4?v=4"} poster={src + ".webp?v=4"}
         aria-label={description}
-        onPlaying={() => { markPlayed(); setPlaying(true); }}
+        onPlaying={() => { setPlaying(true); }}
         onPause={() => setPlaying(false)}
       />
       <button type="button" className={styles.control} onClick={toggle}
