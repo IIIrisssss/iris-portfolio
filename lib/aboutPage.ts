@@ -47,7 +47,7 @@ export type AboutPageData = {
 
 export const aboutAssets = {
   photo: "/about/profile.webp",
-  resumeHref: "/about/resume.pdf?v=1224",
+  resumeHref: "/about/resume-1224.pdf",
   resumeDownloadName: "李妍-17876520519-视觉设计师.pdf",
 };
 
