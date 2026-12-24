@@ -1,3 +1,4 @@
+import { AboutPrinterHero } from "@/components/about/AboutPrinterHero";
 import { AboutPageContent } from "@/components/about/AboutPageContent";
 import { CollectionsOverview } from "@/components/CollectionsOverview";
 import { ProjectsList } from "@/components/ProjectsList";
@@ -8,8 +9,9 @@ const SHOW_LEGACY_ABOUT_MODULES = false;
 
 export default function AboutPage() {
   return (
-    <main className="relative z-10 flex flex-col gap-20 bg-[var(--color-primary)] pb-20 md:gap-28 md:pb-28">
-      <AboutPageContent />
+    <main className="relative z-10 flex flex-col gap-0 bg-[var(--color-primary)] pb-20 md:pb-28">
+      <AboutPrinterHero />
+      <AboutPageContent detailsOnly />
 
       {SHOW_LEGACY_ABOUT_MODULES ? (
         <>

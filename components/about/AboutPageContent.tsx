@@ -79,7 +79,7 @@ function ExperienceAccordion({
   );
 }
 
-export function AboutPageContent() {
+export function AboutPageContent({ detailsOnly = false }: { detailsOnly?: boolean }) {
   const { locale } = useLanguage();
   const { copy, profile, education, experience } = getAboutPageData(locale);
   const [photoError, setPhotoError] = useState(false);
@@ -87,7 +87,7 @@ export function AboutPageContent() {
   return (
     <div className="about-page">
       <div className="about-page__inner">
-        <section className="about-page__section about-hero" aria-label={copy.heroAriaLabel}>
+        {!detailsOnly && <section className="about-page__section about-hero" aria-label={copy.heroAriaLabel}>
           <div className="about-hero__grid">
             <header className="about-hero__identity">
               <h1 className="about-hero__name">
@@ -145,7 +145,7 @@ export function AboutPageContent() {
               </a>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section
           className="about-page__section"
