@@ -385,6 +385,7 @@
 .studioEmbed a:hover { background: var(--reskin-hover); }
 
 .studioEmbed .studioFrame {
+  height: clamp(44rem, 86svh, 56rem);
   overflow: hidden;
   border-color: #e0e0e0;
   border-radius: clamp(.875rem, 1.6vw, 1.25rem);
@@ -413,6 +414,7 @@
   .caseStudy { max-width: var(--case-content-width); }
 }
 @media (max-width: 767px) {
+  .studioEmbed .studioFrame { height: clamp(35rem, 78svh, 46rem); }
   .caseStudy { padding-top: 1.5rem; }
   .reskin .studioEmbed > header { gap: .5rem; }
 }

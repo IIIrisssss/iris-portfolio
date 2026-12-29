@@ -19,7 +19,7 @@ export function TurntableWorkbenchEmbed({ local = false }: { local?: boolean }) 
 
   const syncFrameWidth = useCallback(() => {
     if (!frame.current || !iframe.current?.contentWindow) return;
-    iframe.current.contentWindow.postMessage({ type: "iris-reskin:frame-size-v1", width: frame.current.clientWidth },
+    iframe.current.contentWindow.postMessage({ type: "iris-reskin:frame-size-v1", width: frame.current.clientWidth, height: frame.current.clientHeight },
       new URL(href, window.location.href).origin);
   }, [href]);
 
