@@ -67,7 +67,7 @@ export function AiReskinCaseStudy({ showWorkbench, agentUrl }: Props) {
           </section>
         </ReskinComparison>
 
-        {showWorkbench && <TurntableWorkbenchEmbed />}
+        <TurntableWorkbenchEmbed local={showWorkbench} />
         <ReskinSkill key={t("zh", "en")} local={showWorkbench} />
         <ReskinAgentPreview agentUrl={agentUrl} />
         <AiReskinWorkflow />

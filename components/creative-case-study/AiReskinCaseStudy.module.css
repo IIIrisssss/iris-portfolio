@@ -384,13 +384,29 @@
 
 .studioEmbed a:hover { background: var(--reskin-hover); }
 
+.studioEmbed .studioFrame {
+  overflow: hidden;
+  border-color: #e0e0e0;
+  border-radius: clamp(.875rem, 1.6vw, 1.25rem);
+  background: #f9f9f9;
+}
+
 .studioEmbed iframe {
   display: block;
   width: 100%;
-  height: 42rem;
-  border: 1px solid var(--reskin-line);
-  border-radius: .875rem;
+  height: 100%;
+  border: 0;
   background: white;
+}
+
+.studioLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #666;
+  font-size: .85rem;
+  background: #f9f9f9;
 }
 
 @media (min-width: 1401px) {
