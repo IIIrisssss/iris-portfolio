@@ -4,13 +4,13 @@ import type { SceneEdit } from "./TurntableSceneEdit";
 import { Artwork, assetSource, type Asset } from "./TurntableWorkbenchAssets";
 import { paint } from "./TurntablePackageColors";
 import { colorChannels } from "./TurntableTrials";
-import { motionUrl, recordMotion } from "./TurntableMotion";
+import { motionUrl, recordMotion, type MotionImageReviews } from "./TurntableMotion";
 import styles from "./TurntableWorkbench.module.css";
 
 type Target =
   | { kind: "image"; asset: Asset; apply: (file: File) => Promise<boolean> }
   | { kind: "color"; field: PackageColor; apply: (color: PaletteChanges[string]) => void }
-  | { kind: "motion"; scene: ReviewScene; original?: ReviewScene; version: number; edit?: SceneEdit; apply: (video: string, version:number) => void };
+  | { kind: "motion"; scene: ReviewScene; inputs: NonNullable<ReturnType<MotionImageReviews["get"]>>["inputs"]; original?: ReviewScene; version: number; edit?: SceneEdit; apply: (video: string, version:number) => void };
 
 export type RetryTarget = Target;
 
@@ -84,7 +84,7 @@ export function RegenerateDialog({ target, close }: {target: Target; close: ()=>
       }
       if (target.kind === "motion") {
         const next = target.version + version + 1;
-        const url = await recordMotion(target.original ?? target.scene,target.edit,next);
+        const url = await recordMotion(target.original ?? target.scene,target.edit,next,target.inputs);
         return {url,commit:async()=>{target.apply(url,next);return true;}};
       }
       const url = colorVariant(target.field,version);

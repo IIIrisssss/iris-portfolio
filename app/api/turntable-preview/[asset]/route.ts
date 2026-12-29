@@ -36,13 +36,14 @@ export async function GET(request: Request, context: { params: Promise<{ asset: 
   const { asset } = await context.params;
   const reviewImage = /^review-(page|image)-[a-z0-9-]+\.webp$/.test(asset);
   const translationImage = /^translation-page-\d{1,2}\.webp$/.test(asset);
-  const reviewMotion = /^review-motion-[a-z0-9-]+\.mp4$/.test(asset);
-  if (!previewAssets.has(asset) && !reviewImage && !translationImage && !reviewMotion) return new Response(null, { status: 404 });
+  const reviewMotion = /^review-motion-[a-z0-9-]+\.(?:mp4|webm)$/.test(asset);
+  const motionArchive = /^review-motion-(?:jp-wheel-cold[123]-replacement|br-spin-wheel-ip|br-(?:cold3|feed|scan-feed)-current)\.zip$/.test(asset);
+  if (!previewAssets.has(asset) && !reviewImage && !translationImage && !reviewMotion && !motionArchive) return new Response(null, { status: 404 });
 
   try {
     const data = new Uint8Array(await readFile(join(process.cwd(), ".turntable-preview", asset)));
     const headers = new Headers({
-      "Content-Type": reviewMotion ? "video/mp4" : "image/webp",
+      "Content-Type": reviewMotion ? (asset.endsWith(".webm") ? "video/webm" : "video/mp4") : motionArchive ? "application/zip" : "image/webp",
       "Cache-Control": "private, no-cache",
     });
     if (reviewMotion) return serveVideo(data, request.headers.get("range"), headers);

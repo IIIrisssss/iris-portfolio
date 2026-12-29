@@ -62,7 +62,7 @@ export function candidateIssue(candidates: string[]) {
   return "";
 }
 
-function luminance(channels: number[]) {
+export function luminance(channels: number[]) {
   return channels.slice(0, 3).reduce((value, channel, i) => {
     const scaled = channel / 255;
     return value + [0.2126, 0.7152, 0.0722][i] * (scaled <= 0.04045 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4);

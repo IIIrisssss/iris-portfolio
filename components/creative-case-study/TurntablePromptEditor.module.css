@@ -36,6 +36,7 @@
   gap: 0.5rem;
 }
 
+.links {display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap;}
 .titleRow { justify-content: space-between; margin-bottom: .65rem; }
 .titleRow a, .dialog a {
   color: var(--prompt-muted);
@@ -65,10 +66,11 @@
   font-weight: 650;
   text-decoration: none;
 }
-.gameplayStrip a:hover { background: var(--studio-soft); color: var(--prompt-ink); }
+.gameplayStrip a:hover { background: var(--studio-hover); color: var(--studio-selected-ink); }
 .gameplayStrip a[aria-current="page"] {
-  border-bottom-color: var(--prompt-ink);
-  color: var(--prompt-ink);
+  border-bottom-color: transparent;
+  background: var(--studio-selected);
+  color: var(--studio-selected-ink);
 }
 
 .layout {
@@ -142,8 +144,12 @@
 
 .page :where(button:not(:disabled, [aria-pressed="true"])):hover,
 .dialog :where(button:not(:disabled, [aria-pressed="true"])):hover {
-  background: var(--studio-soft);
+  background: var(--studio-hover);
+  color: var(--studio-selected-ink);
 }
+.gameplayStrip a:active,
+.page :where(button:enabled:not(.primary)):active,
+.dialog :where(button:enabled:not(.primary)):active { background: var(--studio-pressed); color: var(--studio-selected-ink); }
 
 .items button { text-align: start; }
 .items button[aria-pressed="true"] {
@@ -182,6 +188,8 @@
   outline-offset: -2px;
 }
 
+.page select:focus-visible, .dialog select:focus-visible { outline-color: var(--studio-option-focus); }
+
 .page .primary {
   border-color: var(--prompt-accent);
   font-weight: 700;
@@ -191,8 +199,8 @@
 .editor [role="alert"],
 .editor [role="status"] { margin-top: 0.75rem; }
 
-.success { color: #21684c; }
-.error { color: #a72638; }
+.success { color: var(--studio-success-ink); }
+.error { color: var(--studio-error-ink); }
 
 .dialog {
   position: fixed;

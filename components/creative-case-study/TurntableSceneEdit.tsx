@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
-import { Artwork, assetUrl, defaultEdit } from "./TurntableWorkbenchAssets";
+import { Artwork, assetSource, defaultEdit } from "./TurntableWorkbenchAssets";
 import type { ArtworkEdit, Asset } from "./TurntableWorkbenchAssets";
 import styles from "./TurntableSceneEdit.module.css";
 import workbench from "./TurntableWorkbench.module.css";
@@ -21,8 +21,22 @@ type Align = "left" | "center" | "right";
 type Font = "system-ui" | "sans-serif" | "serif" | "monospace";
 type TextLayer = Point & { kind: LayerKind; value: string; width: number; size: number; weight: number; font: Font; color: string; align: Align };
 type Logo = Point & { brand: LogoBrand; color: LogoColor; width: number };
+
+const logoPresets: Record<LogoBrand, { filename: string; width: number; height: number }> = {
+  "TikTok": { filename: "tiktok", width: 74.1598, height: 17.334 },
+  "TikTok Lite": { filename: "tiktok-lite", width: 89.4, height: 18 },
+  "TikTok Pro": { filename: "tiktok-pro", width: 86.098, height: 17.3755 },
+};
+
+function logoAsset(logo: Logo, overrides?: LogoFiles) {
+  const upload = overrides?.[`${logo.brand}-${logo.color}`];
+  if (upload) return { src: upload, width: 220, height: 90 };
+  const { filename, width, height } = logoPresets[logo.brand];
+  return { src: `/turntable-logos/${filename}-${logo.color}.svg`, width, height };
+}
+
 type Composition = { language: ReviewLanguage; variants: Partial<Record<ReviewLanguage, TextLayer[]>>; logo?: Logo };
-export type SceneEdit = ArtworkEdit & { paletteChanges?: import("./TurntableReviewData").PaletteChanges; composition?: Composition; sources?: Record<string, ArtworkEdit & { composition?: Composition }>; colorChoices?: Record<string, number>; needsReview?: string[] };
+export type SceneEdit = ArtworkEdit & { rewardMode?:"points"|"cash"|"both"; showLayers?:boolean; states?: Record<string,string>; paletteChanges?: import("./TurntableReviewData").PaletteChanges; composition?: Composition; sources?: Record<string, ArtworkEdit & { composition?: Composition }>; colorChoices?: Record<string, number>; needsReview?: string[] };
 
 const presets: Record<LayerKind, { label: string; y: number; width: number; size: number; weight: number }> = {
   title: { label: "标题", y: 12, width: 78, size: 7, weight: 750 },
@@ -77,8 +91,10 @@ function positioned<T extends Point & { width: number }>(layer: T, dx: number, d
   return { x: clamp(layer.x + dx, 0, 100 - layer.width), y: clamp(layer.y + dy, 0, 96) };
 }
 
-export function SceneArtwork({ asset, edit, logos, mode, selectedLayer, onLayer, onImageMove, onComposition, fillFrame }: {
+export function SceneArtwork({ asset, background, edit, logos, mode, selectedLayer, onLayer, onImageMove, onComposition, fillFrame, children }: {
+  children?: React.ReactNode;
   asset: Asset;
+  background?: string;
   fillFrame?: boolean;
   edit?: SceneEdit;
   logos?: LogoFiles;
@@ -93,13 +109,20 @@ export function SceneArtwork({ asset, edit, logos, mode, selectedLayer, onLayer,
   const base = edit ?? defaultEdit;
   const composition = edit?.composition;
   const logo = composition?.logo;
-  const logoSrc = logo && logos?.[`${logo.brand}-${logo.color}`];
+  const logoImage = logo && logoAsset(logo, logos);
   const [width, height] = asset.size;
   const interactive = mode === "layers" && composition && onComposition;
 
   return (
-    <div ref={frame} className={styles.art} data-fill={fillFrame} style={{ "--art-ratio": width / height } as CSSProperties}>
-      <Artwork asset={asset} edit={edit} />
+    <div ref={frame} className={styles.art} data-fill={fillFrame} data-phone-art={fillFrame || undefined} style={{ "--art-ratio": width / height, background } as CSSProperties}>
+      {asset.id==="review-image-spinwheelimage" && !edit?.replacement && !asset.src ? (
+        <div className={styles.originalRim} style={{transform:`translate(${base.x}%, ${base.y}%) scale(${base.scale/100})`}}>
+          <Artwork asset={asset}/>
+          <span aria-hidden><i style={{backgroundImage:"url("+assetSource(asset)+")"}}/></span>
+        </div>
+      ) : children && !edit?.replacement ? <div style={{width:"100%",height:"100%",transform:`translate(${base.x}%, ${base.y}%) scale(${base.scale/100})`}}>
+        {children}
+      </div> : <Artwork asset={asset} edit={edit} />}
       {mode === "image" && onImageMove && (
         <button type="button" className={styles.imageHit} aria-label="移动图片（也可使用方向键）"
           {...bindDrag((dx, dy) => onImageMove({ x: clamp(base.x + dx, -50, 50), y: clamp(base.y + dy, -50, 50) }))} />
@@ -121,15 +144,15 @@ export function SceneArtwork({ asset, edit, logos, mode, selectedLayer, onLayer,
           </div>
         );
       })}
-      {logo && (logoSrc || interactive) && (
+      {logo && logoImage && (
         <div className={styles.artLogo} data-selected={interactive && selectedLayer === "logo"}
           style={{ left: `${logo.x}%`, top: `${logo.y}%`, width: `${logo.width}%` }}>
           {interactive ? (
             <button type="button" aria-label="移动 Logo 图层" onFocus={() => onLayer?.("logo")} onPointerDownCapture={() => onLayer?.("logo")}
               {...bindDrag((dx, dy) => onComposition({ ...composition, logo: { ...logo, ...positioned(logo, dx, dy) } }))}>
-              {logoSrc ? <Image src={logoSrc} unoptimized alt={logo.brand} width={220} height={90} /> : <span>Logo 占位</span>}
+              <Image {...logoImage} unoptimized alt={logo.brand} />
             </button>
-          ) : logoSrc && <Image src={logoSrc} unoptimized alt={logo.brand} width={220} height={90} />}
+           ) : <Image {...logoImage} unoptimized alt={logo.brand} />}
         </div>
       )}
     </div>
@@ -223,7 +246,7 @@ export function CompositionControls({ scan, value, active, logos, savedCopy, onS
             <option value="white">白色</option><option value="black">黑色</option>
           </select></label>
         </div>
-        <label>{logos[`${logo.brand}-${logo.color}`] ? "替换此版本 Logo" : "上传此版本 Logo"}
+        <label>替换此版本 Logo（可选）
           <input key={`${logo.brand}-${logo.color}`} type="file" accept="image/png,image/webp,image/svg+xml,image/jpeg"
             onChange={async (event) => {
               const file = event.currentTarget.files?.[0];
@@ -270,7 +293,7 @@ export async function normalizedFile(file: File, maxDimension = 2400) {
 
 export async function expandLocalImage(asset: Asset, edit: ArtworkEdit, ratio: number) {
   const image = new window.Image();
-  image.src = edit.replacement ?? assetUrl(asset.id);
+  image.src = edit.replacement ?? assetSource(asset);
   await image.decode();
   const [originalWidth, originalHeight] = asset.size;
   const scale = Math.min(1, 2000 / Math.max(originalWidth, originalHeight));
@@ -285,14 +308,19 @@ export async function expandLocalImage(asset: Asset, edit: ArtworkEdit, ratio: n
     const h = image.naturalHeight * zoom;
     context.drawImage(image, (width - w) / 2 + x, (height - h) / 2 + y, w, h);
   };
-  context.fillStyle = "#17202a";
-  context.fillRect(0, 0, width, height);
-  context.filter = `blur(${Math.max(10, width / 20)}px)`;
-  draw(cover);
-  context.filter = "none";
+  // Extend an opaque backdrop only. A cutout needs transparent space around it.
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const transparent = pixels.some((channel, i) => i % 4 === 3 && channel < 255);
+  context.clearRect(0, 0, width, height);
+  if (!transparent) {
+    context.filter = `blur(${Math.max(10, width / 20)}px)`;
+    draw(cover);
+    context.filter = "none";
+  }
   draw(Math.min(width / image.naturalWidth, height / image.naturalHeight) * edit.scale / 100 / ratio,
     width * edit.x / 100 / ratio, height * edit.y / 100 / ratio);
-  return canvas.toDataURL("image/webp", .9);
+  return transparent ? canvas.toDataURL("image/png") : canvas.toDataURL("image/webp", .9);
 }
 
 export async function paintComposition(context: CanvasRenderingContext2D, composition: Composition, logos: LogoFiles) {
@@ -332,10 +360,9 @@ export async function paintComposition(context: CanvasRenderingContext2D, compos
     lines.forEach((line, index) => context.fillText(line, textX, y + padding + index * leading));
   }
   const logo = composition.logo;
-  const file = logo && logos[`${logo.brand}-${logo.color}`];
-  if (logo && file) {
+  if (logo) {
     const image = new window.Image();
-    image.src = file;
+    image.src = logoAsset(logo, logos).src;
     await image.decode();
     const w = width * logo.width / 100;
     context.drawImage(image, logo.x * width / 100, logo.y * height / 100, w, w * image.naturalHeight / image.naturalWidth);

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { workbenchCase } from "./TurntableCases";
 import { gameplayConfigPath, gameplays, promptGroups, workbenchPath } from "./TurntablePromptData";
 import type { Gameplay, PromptGroup, TurntablePrompt } from "./TurntablePromptData";
 import { savePromptOverride, usePromptOverrides, useTurntablePrompts } from "./useTurntablePrompts";
@@ -107,7 +108,10 @@ export function TurntablePromptEditor({ gameplay, initialGroup, initialKey, init
       <header className={styles.header}>
         <div className={styles.titleRow}>
           <h1>玩法换肤配置</h1>
-          <Link href={workbenchPath}>← 返回工作台</Link>
+          <div className={styles.links}>
+            <Link href={workbenchPath+"/cases"+(country==="KR" ? "" : "?case="+workbenchCase(country,gameplay,"").caseId)}>案例素材库</Link>
+            <Link href={workbenchPath}>← 返回工作台</Link>
+          </div>
         </div>
         <nav className={styles.gameplayStrip} aria-label="选择玩法">
           {(Object.entries(gameplays) as [Gameplay, string][]).map(([id, label]) => (

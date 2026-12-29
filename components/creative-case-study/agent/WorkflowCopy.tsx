@@ -6,7 +6,8 @@ import { hasImages, type Market, type Mode, type Tab, type Patch } from "./catal
 import lab from "./studio.module.css";
 import { RegenerateDialog, estimate, type RetryTarget } from "../TurntableRegenerate";
 import { MotionFiles, readMotion } from "../TurntableMotionFiles";
-import { MotionList, withMotions, motionUrl, recordMotion, type MotionControl, type MotionDraft } from "../TurntableMotion";
+import { bindScenes } from "../TurntableLiveFields";
+import { MotionList, applyMotionImageReview, useMotionImagePreparation, withMotions, motionUrl, recordMotion, type MotionControl, type MotionDraft } from "../TurntableMotion";
 import { localCaseDraft } from "../TurntableLocalDraft";
 import { paint } from "../TurntablePackageColors";
 import Link from "next/link";
@@ -221,20 +222,36 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
   const [uploadingMotion, setUploadingMotion] = useState<string>();
   const [motionNotice, setMotionNotice] = useState<MotionControl["notice"]>();
   const [motionDraft, setMotionDraft] = useState<MotionDraft>({});
+  const motionPreparation = useMotionImagePreparation(setMotionDraft);
   const [recording, setRecording] = useState<string[]>([]);
   const [failed, setFailed] = useState<string[]>([]);
   const batch = useRef(0);
-  const reviewData = withMotions(review?.data, caseId === "jp-wheel", motionDraft);
+  const currentEdits = { ...edits, ...reviewDrafts };
+  const reviewData = bindScenes(withMotions(review?.data, caseId === "jp-wheel", motionDraft), translation, currentEdits.palette?.paletteChanges ?? {}, currentEdits, logos);
+  const imageReviews = applyMotionImageReview(reviewData, motionDraft);
   const previewScenes = reviewData?.groups.flatMap(({ scenes }) => scenes);
   const finalAssets = previewScenes?.map(({ preview }) => preview);
   const motionScenes = previewScenes?.filter(({ motion }) => !!motion && !motion.unavailable) ?? [];
-  const currentEdits = { ...edits, ...reviewDrafts };
   const motionItems = previewScenes?.filter(s=>!!s.motion) ?? [];
   const motionBusy = !!uploadingMotion || recording.length > 0;
   const motions: MotionControl = {
-    uploading: uploadingMotion, notice: motionNotice,
+    uploading: uploadingMotion, notice: motionNotice, imageReviews,
+    imageBusy: assetUploading,
+    preparingImages: motionPreparation.preparing,
+    openImage: setOpenedImage,
+    replaceImage: uploadAsset,
+    regenerateImage(asset) {
+      setRetryTarget({ kind: "image", asset, apply: file => uploadAsset(asset, file) });
+    },
+    confirmImages(id) {
+      const review = imageReviews.get(id);
+      if (!review?.available || motionBusy) return;
+      motionPreparation.prepare(id, review.signature);
+      setMotionNotice(undefined);
+    },
     async upload(scene,file) {
-      if (recording.length || uploadingMotion) return;
+      const imageReview = imageReviews.get(scene.id);
+      if (recording.length || uploadingMotion || !imageReview?.confirmed) return;
       const token = ++batch.current;
       const id = scene.id;
       setUploadingMotion(id);
@@ -243,7 +260,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
       try {
         const video = await readMotion(file);
         if (token !== batch.current) return;
-        setMotionDraft(prev=>({...prev,[id]:{video,name:file.name,approved:false}}));
+        setMotionDraft(prev=>({...prev,[id]:{...prev[id],video,name:file.name,videoImages:imageReview.signature,approved:false}}));
         setFailed(prev=>prev.filter(item=>item!==id));
         setMotionNotice({id,text:"视频已更新，请重新审核。"});
         setAssetNotice(scene.motion?.title+"已上传 · 待审核");
@@ -259,21 +276,26 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
     },
     estimate: motionTime ?? estimate("motion", scan, motionItems.length),
     regenerate(scene) {
-      const original = motionDraft[scene.id]?.name ? scene : review?.data?.groups.flatMap(g=>g.scenes).find(s=>s.id===scene.id);
-      setRetryTarget({kind:"motion",scene,version:motionDraft[scene.id]?.version ?? 0,edit:currentEdits[scene.preview.id],apply:(video:string,version:number)=>{
+      const imageReview = imageReviews.get(scene.id);
+      if (motionBusy || !imageReview?.confirmed) return;
+      const original = motionDraft[scene.id]?.video ? scene : review?.data?.groups.flatMap(g=>g.scenes).find(s=>s.id===scene.id);
+      setRetryTarget({kind:"motion",scene,inputs:imageReview.inputs,version:motionDraft[scene.id]?.version ?? 0,edit:currentEdits[scene.preview.id],apply:(video:string,version:number)=>{
         setMotionNotice(undefined);
-        setMotionDraft(prev=>({...prev,[scene.id]:{video,version,approved:false}}));
+        setMotionDraft(prev=>({...prev,[scene.id]:{...prev[scene.id],video,version,videoImages:imageReview.signature,approved:false}}));
         setAssetNotice(scene.motion?.title + "已更新 · 待审核");
       }, original});
     },
     scenes: motionItems, draft: motionDraft, busy: uploadingMotion ? [uploadingMotion] : recording, failed,
     approve(id,approved) {
+      if (!imageReviews.get(id)?.confirmed || motionItems.find(scene => scene.id === id)?.motion?.unavailable) return;
       setMotionNotice(undefined);
       setAssetNotice("");
       setMotionDraft(prev=>({...prev,[id]:{...prev[id],approved}}));
     },
     async generate(scenes) {
       if (motionBusy) return;
+      scenes = scenes.filter(scene => imageReviews.get(scene.id)?.confirmed);
+      if (!scenes.length) return;
       setMotionTime(estimate("motion", scan, scenes.length, (scenes.length%3-1)*.66));
       const token = ++batch.current;
       const ids = scenes.map(s=>s.id);
@@ -281,8 +303,11 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
       setFailed(prev=>prev.filter(id=>!ids.includes(id)));
       await Promise.all(scenes.map(async scene=>{
         try {
-          const video = await recordMotion(scene, currentEdits[scene.preview.id]);
-          if (token === batch.current) setMotionDraft(prev=>({...prev,[scene.id]:{video}}));
+          const imageReview = imageReviews.get(scene.id)!;
+          const video = await recordMotion(scene, currentEdits[scene.preview.id], 0, imageReview.inputs);
+          if (token === batch.current) setMotionDraft(prev=>({
+            ...prev, [scene.id]: {...prev[scene.id],video,videoImages:imageReview.signature,approved:false},
+          }));
         } catch {
           if (token === batch.current) setFailed(prev=>[...prev,scene.id]);
         } finally {
@@ -580,6 +605,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
     setMotionNotice(undefined);
     setRecording([]);
     setFailed([]);
+    motionPreparation.reset();
     setMotionDraft({});
     translation.update(undefined);
     setDraftStatus("");
@@ -920,7 +946,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
 
   const delivery = <div className={lab.delivery}>
     {index===6 && <button className={lab.link} onClick={()=>go("edit")}>局部改分享图</button>}
-    <TurntableDelivery highlightPublish={index===7 && overview} pendingMotions={motionItems.filter(scene=>!motionDraft[scene.id]?.approved).length} asset={overview ? undefined : deliveryAsset} edit={deliveryAsset && currentEdits[deliveryAsset.id]}
+    <TurntableDelivery copyModel={translation} highlightPublish={index===7 && overview} pendingMotions={motionItems.filter(scene=>!motionDraft[scene.id]?.approved).length} asset={overview ? undefined : deliveryAsset} edit={deliveryAsset && currentEdits[deliveryAsset.id]}
     data={reviewData} extraAssets={extraAssets} saved={currentEdits} translations={previewTranslations} logos={logos} /></div>;
 
   function inspect(id:string) {
@@ -1169,7 +1195,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
           </TurntableStageFrame>
         ) : index === 6 ? (
           <TurntableStageFrame title="设计审核及改图" detail={project} actions={delivery}>
-            {reviewData ? <TurntableReviewStage key={jump} motions={motions} data={reviewData} editorState={reviewEditor} onEditorState={setReviewEditor} initialAssetId={selectedId || reviewAsset?.id || ""} onSelection={setReviewAsset} saved={edits} drafts={reviewDrafts} logos={logos}
+            {reviewData ? <TurntableReviewStage copyModel={translation} key={jump} motions={motions} data={reviewData} editorState={reviewEditor} onEditorState={setReviewEditor} initialAssetId={selectedId || reviewAsset?.id || ""} onSelection={setReviewAsset} saved={edits} drafts={reviewDrafts} logos={logos}
               onLogoFile={(key, image) => setLogos((current) => ({ ...current, [key]: image }))}
               getCopy={(language, scene) => getPreviewTranslations(translation, language)[scene] ?? []}
               onDraft={(id, edit) => setReviewDrafts((current) => ({
@@ -1186,8 +1212,7 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
         ) : (
           <TurntableStageFrame title={overview ? "全局预览" : "整页预览"} detail={project} actions={delivery}>
             {overview && reviewData ? <TurntableOverview data={reviewData} edits={currentEdits} logos={logos}
-              images={[...splitMaterials,...extensionMaterials]} motionDraft={motionDraft} selected={selectedAsset.id}
-              openScene={id=>{setSelectedId(id);setOverview(false);}} back={()=>setOverview(false)}/> : <>
+              back={()=>setOverview(false)}/> : <>
             <div className={studio.stageGrid}>
               <nav className={styles.previewPages} data-stage-pane="list" aria-label="预览页面">
                 <h3>页面列表</h3>

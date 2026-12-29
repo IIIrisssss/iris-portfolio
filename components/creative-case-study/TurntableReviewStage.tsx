@@ -1,10 +1,16 @@
 "use client";
-import { MotionList, type MotionControl } from "./TurntableMotion";
+import { TurntableFieldKey } from "./TurntableFieldKey";
+import { TurntableModeSwitch } from "./TurntableModeSwitch";
+import { MotionList, MotionScenePlayer, type MotionControl } from "./TurntableMotion";
 import type { ExtensionView } from "./TurntableGenerationPreview";
 
-import { ColorInputs, PackageColors, paint } from "./TurntablePackageColors";
+import { ColorInputs, PackageColors, feedBackground, paint } from "./TurntablePackageColors";
+import { VariableWarning } from "./TurntableStagePanels";
+import { writeCopy, regionFor, type CopyModel } from "./TurntableLiveFields";
+import { SceneLayers } from "./TurntableSceneLayers";
+import { feedRole, inactiveFeedSubtitle, isScanReward, layeredTemplate, linkedImageScenes } from "./TurntableSceneLayout";
 import { imageArea } from "./TurntableImageAreas";
-import { ObjectPicker } from "./TurntableObjectPicker";
+import { TurntableFieldSearch } from "./TurntableFieldSearch";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Artwork, assetUrl, concepts, defaultEdit } from "./TurntableWorkbenchAssets";
@@ -12,8 +18,9 @@ import type { ArtworkEdit, Asset } from "./TurntableWorkbenchAssets";
 import { gameplayConfigPath, type Gameplay } from "./TurntablePromptData";
 import type { PackageColor, PaletteChanges, ReviewColor, ReviewPackage, ReviewScene } from "./TurntableReviewData";
 import { usePromptOverrides } from "./useTurntablePrompts";
-import { colorArea, TurntableReviewPreview } from "./TurntableReviewPreview";
+import { colorArea, replayLocationPulse, TurntableReviewPreview } from "./TurntableReviewPreview";
 import { TurntableAssetIcon, TurntableGuideHand } from "./TurntableAssetIcon";
+import { MimiReview } from "./MimiCompanion";
 import studio from "./TurntableStudio.module.css";
 import styles from "./TurntableReviewStage.module.css";
 import workbench from "./TurntableWorkbench.module.css";
@@ -75,24 +82,24 @@ export function ReviewColors({ country, gameplay, colors, focusedKey, onLocate, 
             <details className={styles.color}>
               <summary>
                 <span className={styles.swatch} data-missing={!value}
-                  aria-hidden="true" style={value ? { backgroundColor: paint(value) || undefined } : undefined} />
-                <span><strong>{label}</strong><code>{key}</code></span>
+                  aria-hidden="true" style={value ? { background: paint(value,key) || undefined } : undefined} />
+                <span><strong>{label}</strong><TurntableFieldKey value={key} /></span>
                 <span className={value ? styles.colorValue : styles.reviewBadge}>{value ? colorLabel(value) : "待审核"}</span>
               </summary>
               <div className={styles.rule}>
                 {field && palette && <ColorInputs field={field} change={palette.changes[key]} update={palette.update} />}
-                <p>{mode || "未找到独立颜色规则"}{overrides[promptKey] !== undefined && " · 本地修改"}</p>
+                <p>{mode === "color" ? "素材包色值" : mode === "preset" ? "预设选项" : mode || "未找到独立颜色规则"}{overrides[promptKey] !== undefined && " · 本地修改"}</p>
                 {text && <p className={styles.ruleText}>{text}</p>}
-                {prompt && <Link target="_blank" href={gameplayConfigPath(gameplay,{country,group:"color",key:promptKey})}>编辑取色配置 ↗</Link>}
+                {process.env.NODE_ENV === "development" && prompt && <Link target="_blank" href={gameplayConfigPath(gameplay,{country,group:"color",key:promptKey})}>编辑取色配置 ↗</Link>}
               </div>
             </details>
-            {onLocate && <button type="button" className={workbench.utility} aria-label={`定位 ${label}`}
-              onClick={() => onLocate(key)}><TurntableAssetIcon name="view" /><span>定位</span></button>}
+            {onLocate && <button type="button" className={studio.toolIcon} title="定位颜色" aria-label={`定位 ${label}`}
+              onClick={() => onLocate(key)}><TurntableAssetIcon name="locate" /></button>}
           </li>
         );
       })}
     </ul>
-  ) : <p className={styles.note}>生成任务里没有与这个场景匹配的独立色值。</p>;
+  ) : <p className={styles.note}>当前场景无独立色值。</p>;
 }
 
 export function ReviewProgress({ data, replacements, checking, error, motions, view, onChange }: {
@@ -118,15 +125,18 @@ export function ReviewProgress({ data, replacements, checking, error, motions, v
   const metrics = [
     { label: "图片", online: data?.onlineCompleted?.images, done: [...images.values()].filter(Boolean).length, total: images.size },
     { label: "颜色", online: data?.onlineCompleted?.colors, done: data?.colors.filter(({ value }) => value !== null).length ?? 0, total: data?.colors.length ?? 0 },
-    { label: "动效", done: motions.scenes.filter(s=>!s.motion?.unavailable).length, total: motions.scenes.length },
+    { label: "动效", done: motions.scenes.filter(s=>!s.motion?.unavailable && motions.imageReviews.get(s.id)?.confirmed).length, total: motions.scenes.length },
   ];
   return <section className={styles.progress} aria-label="素材生成进度" aria-live="polite" aria-busy={checking}>
     {metrics.map(({ label, done, total, online }, i) => (
       <button type="button" key={label} data-incomplete={!!data && done < total} aria-pressed={active===i}
-        disabled={!data || checking} onClick={()=>onChange(i===2 ? "motion" : i===1 ? "colors" : view==="focus" ? "focus" : "canvas")}>
-        <span>{label}</span><strong>{data ? online && online > total ? `本地 ${done} 项` : `${done} / ${total}` : "—"}</strong>
-        <small>{checking ? "正在检查素材…" : error ? (data ? "更新失败 · 当前显示上次结果" : "读取失败 · 请重试") : data
-          ? i===2 && total ? motions.uploading ? "正在读取视频…" : motions.busy.length ? "正在生成…" : done < total ? "生成动效 · " + (total-done) + " 项待生成 →" : "已就绪 · " + motions.scenes.filter(s=>motions.draft[s.id]?.approved).length + " 项已通过 →"
+        disabled={!data || checking || (i===1 && data.colorsPending)} onClick={()=>onChange(i===2 ? "motion" : i===1 ? "colors" : view==="focus" ? "focus" : "canvas")}>
+        {active === i && <svg className={styles.progressCheck} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m3.5 8 3 3 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>}
+        <span>{label}</span><strong>{i===1 && data?.colorsPending ? "待提供" : data ? online && online > total ? `本地 ${done} 项` : `${done} / ${total}` : "—"}</strong>
+        <small>{i===1 && data?.colorsPending ? "暂未绑定颜色字段" : checking ? "正在检查素材…" : error ? (data ? "更新失败 · 当前显示上次结果" : "读取失败 · 请重试") : data
+          ? i===2 && total ? motions.uploading ? "正在读取视频…" : motions.busy.length ? "正在生成…" : done < total ? "查看进度 →" : "已就绪"
           : (online && online > total ? `线上已完成 ${online} 项 · 差 ${online - done} 项待核对` : !total ? "本轮未生成" : done < total ? `待补齐 ${total - done} 项` : "已完成") : "正在读取素材…"}</small>
       </button>
     ))}
@@ -142,9 +152,10 @@ export type ReviewEditorState = {
 
 export const defaultReviewEditor: ReviewEditorState = { view: "split", mode: "image", layer: "title", sourceByScene: {} };
 
-export function TurntableReviewStage({ motions, data, initialAssetId, onSelection, saved, drafts, onDraft, onSave, onNext, logos, onLogoFile, getCopy, editorState, onEditorState }: {
+export function TurntableReviewStage({ copyModel, motions, data, initialAssetId, onSelection, saved, drafts, onDraft, onSave, onNext, logos, onLogoFile, getCopy, editorState, onEditorState, onAgentEdit }: {
   motions: MotionControl;
   data: ReviewPackage;
+  copyModel: CopyModel;
   editorState: ReviewEditorState;
   onEditorState: React.Dispatch<React.SetStateAction<ReviewEditorState>>;
   initialAssetId: string;
@@ -153,13 +164,15 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
   drafts: Record<string, SceneEdit>;
   onSave: (id: string, edit: SceneEdit) => void;
   onDraft: (id: string, edit: SceneEdit | ((current: SceneEdit | undefined) => SceneEdit)) => void;
+  onAgentEdit?: (asset: Asset, scene: ReviewScene) => void;
   onNext: (assetId: string) => void;
   logos: LogoFiles;
   onLogoFile: (key: keyof LogoFiles, image: string) => void;
   getCopy: (language: ReviewLanguage, scene: string) => string[];
 }) {
   const [sceneId, setSceneId] = useState(() => data.groups.flatMap(({ scenes }) => scenes).find(({ preview }) => preview.id === initialAssetId)?.id ?? data.groups[0].scenes[0].id);
-  const [tab, setTab] = useState<"images" | "colors" | "motion" | "tools">("images");
+  const [showKeys, setShowKeys] = useState(false);
+  const [tab, setTab] = useState<"images" | "colors" | "copy" | "motion" | "tools">("images");
   const { mode, view, layer } = editorState;
   const setMode = (next: ReviewEditorState["mode"]) => onEditorState((previous) => ({ ...previous, mode: next }));
   const setView = (next: ReviewEditorState["view"]) => onEditorState((previous) => ({ ...previous, view: next }));
@@ -181,18 +194,34 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
   }));
   const source = scene.images.find(({ id }) => id === sourceId)
     ?? (sourceId === "" ? scene.images.find(({ unavailable }) => !unavailable) : undefined);
+  const links = new Map(scene.images.map(image => [image.id, linkedImageScenes(data, image.id)]));
+  const linked = source && links.get(source.id);
+  const scope = source && linked && linked.length > 1 && (
+    <details key={source.id} className={styles.linkedScenes}>
+      <summary>{source.title} · 关联 {linked.length} 个场景</summary>
+      <p>替换、移动或缩放这张图会同步到以下场景。</p>
+      <ul>{linked.map((title, index) => <li key={index}>{title}</li>)}</ul>
+    </details>
+  );
   const asset = scene.preview;
   const imageAsset = source ?? asset;
   const savedEdit = saved[asset.id] ?? defaultEdit;
   const edit = drafts[asset.id] ?? savedEdit;
   const artwork: ArtworkEdit & Pick<SceneEdit, "composition"> = (source ? edit.sources?.[source.id] : edit) ?? defaultEdit;
-  const composition = artwork.composition ?? (data.project ? { ...defaultComposition, language: "ja-JP" as const } : defaultComposition);
+  const composition = artwork.composition ?? (data.project ? { ...defaultComposition, language: asset.id.startsWith("review-page-us-") ? "en" as const : "ja-JP" as const } : defaultComposition);
   const paletteEdit: SceneEdit = drafts.palette ?? saved.palette ?? defaultEdit;
   const dirty = edit !== savedEdit || paletteEdit !== (saved.palette ?? defaultEdit);
+  const texts = scene.regions?.filter(r=>r.index) ?? [];
   const colors = scene.palette ?? data.colors.filter(({ key }) => scene.colors.includes(key)).map((color) => ({
     ...color, field: color.key, generated: !!color.value,
   }));
   const [located, setLocated] = useState("");
+  const [motionView, setMotionView] = useState<"scene" | "motion" | "still">("scene");
+  const sceneMotions = motions.scenes.filter(item => item.id === scene.id && item.motion);
+  const sceneMotion = motions.imageReviews.get(scene.id)?.confirmed ? sceneMotions[0]?.motion : undefined;
+  const playableMotion = tab === "motion" && motionView !== "still" && sceneMotion && !sceneMotion.unavailable
+    ? sceneMotion : undefined;
+  const [playerToolbar, setPlayerToolbar] = useState<HTMLDivElement | null>(null);
   const inspector = useRef<HTMLElement>(null);
 
   function chooseImage(id: string) {
@@ -207,8 +236,12 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
   function locateImage(id: string) {
     chooseImage(id);
     if (view === "asset") setView("split");
-    setLocated(located === id ? "" : id);
-    requestAnimationFrame(() => scenePane.current?.scrollIntoView({ block: "nearest" }));
+    setFocusedColor("");
+    setLocated(id);
+    requestAnimationFrame(() => {
+      scenePane.current?.scrollIntoView({ block: "nearest" });
+      replayLocationPulse(scenePane.current);
+    });
   }
 
   function editImage(id: string) {
@@ -229,11 +262,11 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
       const replacement = await normalizedFile(file);
       onDraft(asset.id, (latest) => {
         const current = latest ?? savedEdit;
-        return { ...current, sources: { ...current.sources, [image.id]: {
+        return { ...current, showLayers:true, sources: { ...current.sources, [image.id]: {
           ...defaultEdit, ...current.sources?.[image.id], replacement,
         } } };
       });
-      setMessage(image.title + " 已替换，可在单图查看");
+      setMessage(image.title + " 已替换，可在场景中核对");
     } catch {
       setMessage("图片读取失败，请检查文件格式和大小。");
     } finally {
@@ -242,14 +275,18 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
     }
   }
 
-  const hasAssetView = view !== "scene";
-  const hasSceneView = view !== "asset";
+  const statusOnly = scene.id === "expired";
+  const hasAssetView = !statusOnly && view !== "scene";
+  const hasSceneView = statusOnly || view !== "asset";
 
   function locateColor(key: string) {
     setLocated("");
-    setFocusedColor(key === focusedColor ? "" : key);
+    setFocusedColor(key);
     if (view === "asset") setView("scene");
-    requestAnimationFrame(() => scenePane.current?.scrollIntoView({ block: "nearest" }));
+    requestAnimationFrame(() => {
+      scenePane.current?.scrollIntoView({ block: "nearest" });
+      replayLocationPulse(scenePane.current);
+    });
   }
   const marked = (edit.needsReview ?? []).includes(imageAsset.id);
   const missingSource = source?.unavailable && !artwork.replacement;
@@ -260,11 +297,12 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
   function needsReview(currentScene: ReviewScene) {
     const state = reviewEdits[currentScene.preview.id];
     return !!state?.needsReview?.length || currentScene.images.some((image) => image.unavailable && !state?.sources?.[image.id]?.replacement)
-      || (!!currentScene.motion && !motions.draft[currentScene.id]?.approved) || currentScene.colors.some((key) => !paletteEdit.paletteChanges?.[key]?.value && data.colors.find((color) => color.key === key)?.value === null);
+      || ((!!currentScene.motion && (currentScene.motion.unavailable || !motions.imageReviews.get(currentScene.id)?.confirmed || !motions.draft[currentScene.id]?.approved))) || currentScene.colors.some((key) => !paletteEdit.paletteChanges?.[key]?.value && data.colors.find((color) => color.key === key)?.value === null);
   }
 
   function selectScene(id: string) {
     setSceneId(id);
+    setMotionView("scene");
     scenePane.current?.closest("[data-stage-pane]")?.scrollTo(0,0);
     setLocated("");
     if (tab === "tools") setTab("images");
@@ -276,11 +314,13 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
   }
 
   function changeImage(update: (current: ArtworkEdit & Pick<SceneEdit, "composition">) => ArtworkEdit & Pick<SceneEdit, "composition">) {
+    setLocated("");
+    setFocusedColor("");
     onDraft(asset.id, (latest) => {
       const current = latest ?? savedEdit;
       const previous = source ? current.sources?.[source.id] ?? defaultEdit : current;
       const next = { ...previous, ...update(previous) };
-      return source ? { ...current, sources: { ...current.sources, [source.id]: next } } : { ...current, ...next };
+      return source ? { ...current, showLayers:true, sources: { ...current.sources, [source.id]: next } } : { ...current, ...next, showLayers:false };
     });
     setOriginal(false);
     setMessage("");
@@ -322,10 +362,10 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
                 {flagged && <span className={styles.reviewBadge}>待审核</span>}
               </>;
               return (
-                <li key={item.id}>
+                <li key={item.id} data-primary={item.id === "main" || undefined}>
                   {item.scenes.length === 1 ? (
                     <button type="button" className={studio.control} aria-pressed={active}
-                      onClick={() => selectScene(item.scenes[0].id)}>{groupLabel}</button>
+                      data-review-scene={item.scenes[0].id} onClick={() => selectScene(item.scenes[0].id)}>{groupLabel}</button>
                   ) : (
                     <details open={active}>
                       <summary className={styles.sceneGroupLabel} data-active={active}>{groupLabel}</summary>
@@ -333,7 +373,7 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
                         {item.scenes.map((child) => (
                           <li key={child.id}>
                             <button type="button" className={studio.control} aria-pressed={scene.id === child.id}
-                              onClick={() => selectScene(child.id)}>
+                              data-review-scene={child.id} onClick={() => selectScene(child.id)}>
                               <span className={styles.sceneName}>{child.title}</span>
                               {needsReview(child) && <span className={styles.reviewBadge}>待审核</span>}
                             </button>
@@ -350,57 +390,80 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
 
         <section className={styles.canvas} data-stage-pane="main" aria-label="审核画布">
           <div className={styles.canvasHeading}>
-            <h3><span>{group.title} / </span>{scene.title}</h3>
-            <label className={styles.layoutSelect}>视图
-              <select aria-label="审核视图" value={view} onChange={(e) => {
-                const next = e.target.value as ReviewEditorState["view"];
+            <MimiReview cue={`${scene.id}:${sourceId}`} />
+            <h3>{group.title !== scene.title && <span>{group.title} / </span>}{scene.title}</h3>
+            <TurntableFieldSearch scenes={data.groups.flatMap(item => item.scenes)} disabled={processing}
+              onSelect={(targetScene, imageId) => {
+                selectScene(targetScene);
+                onEditorState(previous => ({
+                  ...previous, mode: "image", view: previous.view === "scene" ? "split" : previous.view,
+                  sourceByScene: { ...previous.sourceByScene, [targetScene]: imageId },
+                }));
+                setTab("tools");
+              }} />
+            {!statusOnly && <TurntableModeSwitch label="审核视图" value={view}
+              options={[["split", "并排查看"], ["asset", "单图编辑"], ["scene", "场景预览"]]}
+              onChange={next => {
                 setView(next);
                 if (next === "scene" && tab === "tools") setTab("images");
                 if (next === "asset") { setLocated(""); setFocusedColor(""); }
-              }}>
-                <option value="split">并排查看</option>
-                <option value="asset">单图编辑</option>
-                <option value="scene">场景预览</option>
-              </select>
-            </label>
+              }} />}
           </div>
-          <div className={styles.reviewPanes} data-split={view === "split"}>
+          <div className={styles.reviewPanes} data-split={hasAssetView && hasSceneView}>
             {hasAssetView && <section className={styles.assetEditor} aria-label="单图画布">
               <div className={styles.assetEditorBar}>
                 <strong>{imageAsset.title}</strong>
                 {tab==="tools" ? <button type="button" className={workbench.utility} onClick={()=>{setOriginal(false);setTab("images");}}>完成编辑</button> :
-                  <button type="button" className={workbench.utility} onClick={() => editImage(source?.id ?? "scene")}>编辑单图</button>}
+                  <button type="button" className={studio.toolIcon} title="编辑单图" aria-label="编辑单图" onClick={() => editImage(source?.id ?? "scene")}><TurntableAssetIcon name="edit" /></button>}
               </div>
               <div className={styles.preview}>
-                {missingSource ? <p className={styles.note}>此素材待补齐，可上传替换图片。</p> : (
+                {missingSource ? <p className={styles.note}>请上传缺失的素材。</p> : (
                   <SceneArtwork key={imageAsset.id} asset={imageAsset}
+                    background={source && feedRole(source.key) === "background_image"
+                      ? feedBackground(original ? { ...scene, changes: {} } : scene) : undefined}
                     edit={original ? undefined : { ...artwork, composition: mode === "layers" ? composition : artwork.composition }}
                     logos={logos} mode={original || processing ? undefined : tab==="tools" ? mode : "image"} selectedLayer={layer} onLayer={setLayer}
                     onImageMove={(point) => changeImage((current) => ({ ...current, ...point }))}
-                    onComposition={changeComposition} />
+                    onComposition={changeComposition}>
+                    {!source && (!original || layeredTemplate(scene)) && <SceneLayers scene={original?{...scene,currentEdit:undefined,changes:{}}:scene} edit={original?defaultEdit:edit} logos={logos}/>}
+                  </SceneArtwork>
                 )}
               </div>
             </section>}
             {hasSceneView && <section ref={scenePane} className={styles.sceneEditor} aria-label="手机场景预览">
-              <div className={styles.assetEditorBar}><strong>手机场景</strong><span>素材包截图</span></div>
+              <div className={styles.assetEditorBar}><strong>手机场景</strong>{tab === "motion" && sceneMotion && !sceneMotion.unavailable
+                ? <div className={styles.motionViewToolbar}>
+                    <div ref={setPlayerToolbar} />
+                    <TurntableModeSwitch label="动效预览方式" value={motionView}
+                      options={[["scene", "场景动效"], ["motion", "单独动效"], ["still", "静态场景"]]}
+                      onChange={setMotionView} />
+                  </div>
+                : <span>{(isScanReward(scene) || scene.id === "jpNewYearTask") ? "可上下滚动" : "实时合成"}</span>}</div>
               <div className={styles.preview}>
-                <TurntableReviewPreview asset={asset} scene={scene} edit={edit} logos={logos} focusedColor={focusedColor} focusedImage={located} className={styles.reviewPhone} />
+                {playableMotion ? <div className={styles.reviewPhone}><MotionScenePlayer
+                  key={scene.id + motionView + playableMotion.file} motion={playableMotion} controls={playerToolbar}
+                  standalone={motionView === "motion" ? scene.id : undefined} loop>
+                  {motion => <TurntableReviewPreview asset={asset} scene={scene} edit={edit} logos={logos} motion={motion} manualMotion />}
+                </MotionScenePlayer></div>
+                : <TurntableReviewPreview asset={asset} scene={scene} edit={edit} logos={logos}
+                    focusedColor={tab === "tools" ? undefined : focusedColor} focusedImage={tab === "tools" ? undefined : located}
+                    selectedImage={tab==="images" || tab==="tools" ? source?.id ?? "scene" : undefined} className={styles.reviewPhone} />}
               </div>
-              {located && <p className={styles.note} role="status">{source?.title} · {imageArea(scene, located) ? "位置示意" : "暂无精确标注"}</p>}
-              {focusedColor && <p className={styles.note} role="status">{focusedColor} · {colorArea(scene.id, focusedColor) ? "位置示意" : "所属场景已打开，暂无精确标注"}</p>}
-              {source && artwork !== defaultEdit && (scene.id !== "og" || source.key !== "ShareImage") && <p className={styles.note}>该素材的改动可在单图查看，本地截图尚未绑定其合成位置。</p>}
+              {located && <p className={styles.note} role="status">{source?.key || source?.title} · {source?.placement === "instance" ? "组件位置" : imageArea(scene, located) ? "位置示意" : "暂无精确标注"}</p>}
+              {focusedColor && <p className={styles.note} role="status">{focusedColor} · {inactiveFeedSubtitle(scene,focusedColor) ? "仅不带卖点的卡片显示普通副标题" : regionFor(scene,focusedColor) || colorArea(scene.id, focusedColor) ? "位置示意" : "所属场景已打开，暂无精确标注"}</p>}
             </section>}
           </div>
         </section>
 
-        <aside ref={inspector} className={styles.inspector} data-stage-pane="inspector" aria-label={tab === "tools" ? "单图工具" : "场景素材"}>
-          {tab === "tools" ? <>
-            <button type="button" className={styles.back} onClick={() => {setOriginal(false);setTab("images");}}>← 返回图片列表</button>
+        <aside ref={inspector} className={styles.inspector} data-show-keys={showKeys} data-stage-pane="inspector" aria-label={tab === "tools" ? "单图工具" : "场景素材"}>
+          {statusOnly ? <p>仅状态预览</p> : tab === "tools" ? <>
+            <button type="button" className={styles.back} aria-label="返回图片列表" title="返回图片列表" onClick={() => {setOriginal(false);setTab("images");}}><TurntableAssetIcon name="back" /></button>
             <h3>{imageAsset.title}</h3>
-            <div className={styles.editorTabs} role="group" aria-label="单图工具">
-              <button type="button" className={studio.control} aria-pressed={mode === "image"} onClick={() => setMode("image")}>图片调整</button>
-              <button type="button" className={studio.control} aria-pressed={mode === "layers"} onClick={() => { setOriginal(false); setMode("layers"); }}>图层合成</button>
-            </div>
+            {scope}
+            {source && onAgentEdit && <button type="button" className={studio.control} disabled={processing} onClick={() => onAgentEdit(source, scene)}>Agent 局部改图</button>}
+            <TurntableModeSwitch label="单图工具" value={mode}
+              options={[["image", "图片调整"], ["layers", "图层合成"]]}
+              onChange={next => { if (next === "layers") setOriginal(false); setMode(next); }} />
           {mode === "layers" ? (
             <CompositionControls scan={data.groups.some(g=>g.scenes.some(s=>s.id==="tribute"))} value={composition} active={layer} logos={logos}
               savedCopy={getCopy(composition.language, asset.id)} onSelect={setLayer}
@@ -408,7 +471,6 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
               onLogoFile={onLogoFile} report={setMessage} />
           ) : <>
             <div className={editor.fields}>
-              <ObjectPicker scene={scene} selected={source?.id ?? "scene"} disabled={processing} onSelect={chooseImage} />
               <div className={editor.formGrid}>
                 <label>横向位置 %<input type="number" aria-label="横向位置" disabled={processing} min={-50} max={50} step={0.1} value={artwork.x}
                   onChange={(event) => changeImage((current) => ({ ...current, x: Math.min(50, Math.max(-50, Number(event.target.value))) }))} /></label>
@@ -418,8 +480,8 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
               <Range label="图片缩放" disabled={processing} min={50} max={200} value={artwork.scale}
                 onChange={(scale) => changeImage((current) => ({ ...current, scale }))} />
               <div className={editor.presets}>
-                <button type="button" className={workbench.utility} disabled={processing || missingSource} aria-pressed={original} onClick={() => setOriginal(!original)}>{original ? "返回改图" : "查看原图"}</button>
-                <button type="button" className={workbench.utility} disabled={processing} onClick={() => changeImage((current) => ({ ...current, ...defaultEdit }))}>重置位置</button>
+                <button type="button" className={studio.toolIcon} title={original ? "返回改图" : "查看原图"} aria-label={original ? "返回改图" : "查看原图"} disabled={processing || missingSource} aria-pressed={original} onClick={() => setOriginal(!original)}><TurntableAssetIcon name={original ? "edit" : "view"} /></button>
+                <button type="button" className={studio.toolIcon} title="重置位置和缩放" aria-label="重置位置和缩放" disabled={processing} onClick={() => changeImage((current) => ({ ...current, ...defaultEdit }))}><TurntableAssetIcon name="replay" /></button>
                 <button type="button" className={workbench.utility} aria-pressed={marked} onClick={() => onDraft(asset.id, (current) => {
                   const latest = current ?? savedEdit;
                   const items = latest.needsReview ?? [];
@@ -439,9 +501,9 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
                 <button type="button" className={workbench.utility} aria-expanded={showVariants} disabled={processing || missingSource}
                   onClick={() => setShowVariants(!showVariants)}>查看历史版本</button>
               </div>
-              <p className={styles.note}>扩图使用本地边缘延展。历史版本可用于对照或恢复候选。</p>
+              <p className={styles.note}>透明图保留留白，实底图延展边缘。</p>
               {showVariants && <div className={styles.regenerate}>
-                {!source && scene.id === "main" ? (data.concepts ?? concepts).map((item) => (
+                {!source && scene.id === "main" && !isScanReward(scene) ? (data.concepts ?? concepts).map((item) => (
                   <button key={item.id} type="button" className={workbench.utility} onClick={() => {
                     changeImage(() => ({ ...defaultEdit, replacement: assetUrl(item.id) }));
                     setMessage(`已套用历史候选 · ${item.title}`);
@@ -470,22 +532,44 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
           </>}
           </> : <>
             <div className={styles.tabs} role="group" aria-label="素材类型">
-              {([["images", `图片 ${scene.images.length}`], ["colors", `颜色 ${colors.length}`], ["motion", `动效 ${motions.scenes.length}`]] as const).map(([id, label]) => (
-                <button key={id} type="button" className={studio.control} aria-pressed={tab === id} onClick={() => { setTab(id); setLocated(""); setFocusedColor(""); inspector.current?.scrollTo(0,0); }}>{label}</button>
+              {([["images", `图片 ${scene.images.length}`], ["colors", data.colorsPending ? "颜色待提供" : `颜色 ${colors.length}`], ["copy", `文案 ${texts.length}`], ["motion", `动效 ${sceneMotions.length}`]] as const).map(([id, label]) => (
+                <button key={id} type="button" className={studio.control} disabled={id==="colors" && data.colorsPending} aria-pressed={tab === id} onClick={() => { setTab(id); setMotionView("scene"); if (id==="copy" || id==="colors" || id==="motion") setView("scene"); else if (id==="images" && (tab==="colors" || tab==="copy" || tab==="motion")) setView("split"); setLocated(""); setFocusedColor(""); inspector.current?.scrollTo(0,0); }}>{label}</button>
               ))}
+              {tab !== "motion" && <button type="button" className={styles.keyToggle}
+                title={showKeys ? "隐藏字段名" : "显示字段名"} aria-label="显示字段名"
+                aria-pressed={showKeys} onClick={() => setShowKeys(value => !value)}>
+                <TurntableAssetIcon name="code" />
+              </button>}
             </div>
+            {isScanReward(scene) && tab==="images" && <label className={styles.rewardSwitch}>
+              奖励展示
+              <select value={edit.rewardMode??"both"} onChange={event=>{
+                const rewardMode=event.target.value as SceneEdit["rewardMode"];
+                onDraft(asset.id,{...edit,rewardMode});
+                setView("split");setLocated("");setFocusedColor("textHighLightColor");
+              }}>
+                <option value="both">积分和现金</option>
+                <option value="points">仅积分</option>
+                <option value="cash">仅现金</option>
+              </select>
+            </label>}
+            {tab === "images" && sceneMotions.length > 0 && !motions.imageReviews.get(scene.id)?.confirmed &&
+              <button type="button" className={workbench.utility} onClick={() => { setTab("motion"); setView("scene"); }}>
+                确认动效用图
+              </button>}
+            {tab === "images" && scope}
             {tab === "images" && <ul className={styles.images}>{scene.images.map((image) => (
               <li key={image.id} data-current={image.id === source?.id}>
-                <button type="button" aria-label={"编辑 " + image.title} disabled={processing}
+                <button type="button" data-edit-id={image.id} aria-label={"编辑 " + image.title} disabled={processing}
                   onClick={() => editImage(image.id)}>
                   {(!image.unavailable || edit.sources?.[image.id]?.replacement) && <Artwork asset={image} edit={edit.sources?.[image.id]} />}
-                  <span><strong>{image.title}</strong><code>{image.key}</code>
+                  <span><strong>{image.title}</strong><TurntableFieldKey value={image.key} />
                     {edit.sources?.[image.id]?.replacement ? <small>已替换</small> : (image.unavailable || edit.needsReview?.includes(image.id)) && <small>待审核</small>}
                   </span>
                 </button>
-                <button type="button" aria-label={"定位 " + image.title} title="定位到手机场景" aria-pressed={located === image.id}
-                  onClick={() => locateImage(image.id)}><TurntableAssetIcon name="view" /></button>
-                <label className={styles.replace} title={"替换 " + image.title}>
+                <button type="button" aria-label={"定位 " + image.title} title="定位到手机场景"
+                  onClick={() => locateImage(image.id)}><TurntableAssetIcon name="locate" /></button>
+                <label className={styles.replace} title={"替换 " + image.title + ((links.get(image.id)?.length ?? 0) > 1 ? " · 同步到 " + links.get(image.id)?.length + " 个场景" : "")}>
                   <TurntableAssetIcon name="upload" />
                   <input aria-label={"替换 " + image.title} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" disabled={processing}
                     onChange={(event) => {
@@ -496,15 +580,35 @@ export function TurntableReviewStage({ motions, data, initialAssetId, onSelectio
                 </label>
               </li>
             ))}</ul>}
+            {tab === "copy" && <div className={styles.copyFields}>
+              <p>{texts.length ? isScanReward(scene) ? "与翻译同步 · 按页面定位" : "与翻译同步 · 位置为估算" : "暂无可编辑文案。"}</p>
+              {texts.map(r=><label key={r.index}>
+                <strong>{r.label}</strong><TurntableFieldKey value={r.field} />
+                <textarea rows={2} value={r.value??""} aria-label={r.label}
+                  disabled={!copyModel.catalog}
+                  onFocus={()=>{setFocusedColor(r.field!);if(view==="asset")setView("scene");}}
+                  onChange={e=>{writeCopy(copyModel,r.index!,e.target.value);setMessage("文案已同步到本轮翻译和预览");}} />
+                <VariableWarning model={copyModel} index={r.index!} />
+                {r.value!==r.copy&&<button className={studio.control} type="button" onClick={()=>writeCopy(copyModel,r.index!,r.copy??"")}>恢复原文</button>}
+              </label>)}
+            </div>}
             {tab === "colors" && <PackageColors key={scene.id} fields={colors} changes={paletteEdit.paletteChanges ?? {}}
-              selected={focusedColor} locate={locateColor} update={(key, next) => {
+              selected={focusedColor} locate={locateColor} onEdit={() => { setFocusedColor(""); setLocated(""); }} update={(key, next) => {
                 const paletteChanges = { ...paletteEdit.paletteChanges };
+                if (view==="asset") setView("scene");
                 if (next) paletteChanges[key] = next;
                 else delete paletteChanges[key];
                 onDraft("palette", { ...paletteEdit, paletteChanges });
-                setMessage("颜色已更新到本地配置，场景截图保留原色");
+                setLocated("");
+                setFocusedColor("");
+                setMessage(isScanReward(scene) ? "已同步到扫码助力页"
+                  : inactiveFeedSubtitle(scene,key) ? "已暂存 · 当前卡片使用卖点副标题"
+                  : scene.id==="feed" && regionFor(scene,key) ? "已同步到当前异形卡"
+                  : regionFor(scene,key) || colorArea(scene.id,key) ? "已更新预览 · 区域为推测" : "颜色已暂存，该字段尚未绑定位置");
               }} />}
-            {tab === "motion" && <MotionList model={motions} selected={scene.id} onSelect={selectScene} />}
+            {tab === "motion" && (sceneMotions.length
+              ? <MotionList model={{ ...motions, scenes: sceneMotions }} selected={scene.id} inScene />
+              : <p className={styles.note}>当前场景没有动效。</p>)}
           </>}
         </aside>
       </div>

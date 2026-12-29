@@ -1,5 +1,6 @@
 "use client";
 
+import { TurntableModeSwitch } from "./TurntableModeSwitch";
 import Link from "next/link";
 import { useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
@@ -296,10 +297,9 @@ export function StepEditor({ item, original, workflow, country, visual, demo, on
 
         <section className={styles.section} aria-label="生成要求">
           <h3>第 {index + 1} 步生成要求</h3>
-          <div className={styles.buttonRow} role="group" aria-label="Prompt 模式">
-            <button type="button" className={studio.control} aria-pressed={step.mode === "auto"} onClick={() => setStep({ ...step, mode: "auto" })}>AI 自动写</button>
-            <button type="button" className={studio.control} aria-pressed={step.mode === "custom"} onClick={() => setStep({ ...step, mode: "custom" })}>自己写</button>
-          </div>
+          <TurntableModeSwitch label="Prompt 模式" value={step.mode}
+            options={[["auto", "AI 自动写"], ["custom", "自己写"]]}
+            onChange={mode => setStep({ ...step, mode })} />
           {step.mode === "custom" ? (
             <>
               <div className={styles.buttonRow} role="group" aria-label="PE 适用国家">

@@ -1,6 +1,10 @@
+import { fieldManifest, exportBundle } from "./TurntableBundle";
+import { getTranslationFields } from "./TurntableStagePanels";
+import type { CopyModel } from "./TurntableLiveFields";
+import { layeredTemplate } from "./TurntableSceneLayout";
 import { motionUrl } from "./TurntableMotion";
 import { useEffect, useRef, useState } from "react";
-import { assetUrl, defaultEdit } from "./TurntableWorkbenchAssets";
+import { assetSource, defaultEdit } from "./TurntableWorkbenchAssets";
 import type { Asset } from "./TurntableWorkbenchAssets";
 import { paintComposition } from "./TurntableSceneEdit";
 import type { LogoFiles, SceneEdit } from "./TurntableSceneEdit";
@@ -11,11 +15,15 @@ import styles from "./TurntableWorkbench.module.css";
 type PackageDraft = {
   createdAt: string;
   manifest: {
+    fields: ReturnType<typeof fieldManifest>;
+    brief?: string;
+    locale?: string;
     project: string;
     assets: { title: string; file: string }[];
     colors: { key: string; value: string | null; opacity?: number }[];
     replacements: { scene: string; image: string; file: string }[];
     translations: Record<string, string[]>;
+    translationFields: ReturnType<typeof getTranslationFields>;
   };
 };
 
@@ -30,7 +38,7 @@ function download(name: string, contents: string, type: string) {
 
 async function exportToFigma(asset: Asset, logos: LogoFiles, edit: SceneEdit = defaultEdit) {
   const image = new window.Image();
-  image.src = edit.replacement ?? assetUrl(asset.id);
+  image.src = edit.replacement ?? assetSource(asset);
   await image.decode();
   const [width, height] = asset.size;
   const canvas = document.createElement("canvas");
@@ -48,7 +56,9 @@ async function exportToFigma(asset: Asset, logos: LogoFiles, edit: SceneEdit = d
   download(`turntable-${asset.id}.svg`, svg, "image/svg+xml");
 }
 
-export function TurntableDelivery({ asset, edit, data, saved, extraAssets, translations, logos, presentationOnly, highlightPublish, pendingMotions = 0 }: {
+export function TurntableDelivery({ brief, locale, asset, edit, data, saved, extraAssets, translations, copyModel, logos, presentationOnly, highlightPublish, pendingMotions = 0 }: {
+  brief?: string;
+  locale?: string;
   highlightPublish?: boolean;
   pendingMotions?: number;
   presentationOnly?: boolean;
@@ -59,6 +69,7 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
   saved?: Record<string, SceneEdit>;
   extraAssets?: Asset[];
   translations: Record<string, string[]>;
+  copyModel: CopyModel;
 }) {
   const [draft, setDraft] = useState<PackageDraft>();
   const [tab, setTab] = useState<"figma" | "package" | "publish">();
@@ -104,14 +115,14 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
     const palette = saved?.palette?.paletteChanges;
     for (const { scenes } of data.groups) {
       for (const scene of scenes) {
-        assets.set(assetUrl(scene.preview.id), scene.preview.title);
+        if(!layeredTemplate(scene))assets.set(assetSource(scene.preview), scene.preview.title);
         for (const image of scene.images) {
           const file = saved?.[scene.preview.id]?.sources?.[image.id]?.replacement;
           if (file) replacements.push({ scene: scene.id, image: image.id, file });
-          if (file || !image.unavailable) assets.set(file ?? assetUrl(image.id), image.title);
+          if (file || !image.unavailable) assets.set(file ?? assetSource(image), image.title);
         }
         if (scene.motion && !scene.motion.unavailable) {
-          assets.set(motionUrl(scene.motion.file), scene.motion.title);
+          assets.set(motionUrl(scene.motion.archive ?? scene.motion.file), scene.motion.title);
         }
       }
     }
@@ -128,11 +139,12 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
     return {
       createdAt: new Date().toISOString(),
       manifest: {
+        fields: fieldManifest(data), brief, locale,
         project: data.project ?? "巴西万圣节",
         assets: Array.from(assets, ([file, title]) => ({ file, title })),
         colors: Array.from(colors.values()),
         replacements,
-        translations,
+        translations, translationFields: getTranslationFields(copyModel, false),
       },
     };
   }
@@ -142,12 +154,26 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
     setStatus("已创建本地素材清单。");
   }
 
+  async function downloadBundle(){
+    if(!data)return;
+    setExporting(true); setStatus("正在打包本轮素材…");
+    try{
+      const count = await exportBundle(data,saved??{},logos,{brief,locale,translations,translationFields:getTranslationFields(copyModel, false)},extraAssets);
+      setStatus(count ? "已下载，清单内标注了 "+count+" 项待补素材。" : "已下载图片、配置和现有动效。");
+    }catch{ setStatus("有文件读取失败，请检查素材后重试。"); }
+    finally{setExporting(false);}
+  }
+
   async function exportScene() {
     if (!asset) return;
     setExporting(true);
     setStatus("");
     try {
-      await exportToFigma(asset, logos, edit);
+      const scene=data?.groups.flatMap(g=>g.scenes).find(s=>s.preview.id===asset.id);
+      if(scene && layeredTemplate(scene) && !edit?.replacement) {
+        const {sceneSvg}=await import("./TurntableLayerExport");
+        download("turntable-"+asset.id+".svg",await sceneSvg(scene),"image/svg+xml");
+      }else await exportToFigma(asset, logos, edit);
       setStatus("已下载可导入 Figma 的 SVG。");
     } catch {
       setStatus("导出失败，请重试。");
@@ -165,7 +191,7 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
           ["publish", "发布素材包", draft ? "检查素材后导出本地发布记录。" : "创建素材包后可导出本地发布记录。"],
         ] as const).map(([id, label, help]) => (
           id==="figma" && highlightPublish ? null : <span key={id} className={styles.deliveryTipWrap}>
-            <button type="button" className={studio.control} data-next={highlightPublish && id === "publish"} aria-expanded={tab === id} aria-controls="turntable-delivery-panel"
+            <button type="button" className={highlightPublish && id === "publish" ? `${studio.control} ${studio.filled}` : studio.control} data-next={highlightPublish && id === "publish"} aria-expanded={tab === id} aria-controls="turntable-delivery-panel"
               aria-describedby={`turntable-delivery-help-${id}`} onClick={() => toggle(id)}>{label}</button>
             <span id={`turntable-delivery-help-${id}`} className={styles.deliveryTip} role="tooltip">{help}</span>
           </span>
@@ -173,23 +199,24 @@ export function TurntableDelivery({ asset, edit, data, saved, extraAssets, trans
       </div>
       <div className={styles.deliveryPanel} id="turntable-delivery-panel" hidden={!tab}>
         {tab === "figma" && <>
-          <p>{asset ? `当前画面 · ${asset.title}` : "完成主视觉或打开预览后，可导出当前画面。"}</p>
+          <p>{asset ? `当前画面 · ${asset.title}` : "请先完成主视觉或打开预览。"}</p>
           {asset && <button type="button" className={styles.primary} disabled={exporting} onClick={() => void exportScene()}>{exporting ? "正在导出…" : "下载 SVG"}</button>}
         </>}
         {tab === "package" && <>
-          <p>{draft ? `${draft.manifest.assets.length} 个本地文件 · 含图片、颜色与动效` : "创建当前案例的本地素材清单，可下载或更新。"}</p>
+          <p>{draft ? `${draft.manifest.assets.length} 个本地文件 · 含图片、颜色与动效` : "本地清单含图片、颜色与动效。"}</p>
           {draft ? <>
+            <button type="button" className={styles.primary} disabled={exporting||!data} onClick={()=>void downloadBundle()}>下载素材包 ZIP</button>
             <button type="button" className={styles.utility} onClick={() => download("turntable-materials.json", JSON.stringify(collectPackage() ?? draft, null, 2), "application/json")}>下载素材清单</button>
             <button type="button" className={styles.utility} disabled={!data} onClick={createPackage}>更新清单</button>
           </> : <button type="button" className={styles.primary} disabled={!data} onClick={createPackage}>创建素材包</button>}
         </>}
         {tab === "publish" && <>
           <p>本地体验 · 仅导出发布记录，不会提交到线上。</p>
-          {pendingMotions>0 && <p>还有 {pendingMotions} 项动效未通过审核，可返回设计审核继续处理。</p>}
+          {pendingMotions>0 && <p>请返回设计审核，确认剩余 {pendingMotions} 项动效。</p>}
           {!draft && <button type="button" className={styles.primary} disabled={!data} onClick={createPackage}>创建素材包</button>}
           {draft && <>
-          <button type="button" className={styles.primary} disabled={!data} onClick={() => {
-            if (!draft) return;
+          <button type="button" className={styles.primary} disabled={!data || pendingMotions > 0} onClick={() => {
+            if (!draft || pendingMotions > 0) return;
             download("turntable-local-release.json", JSON.stringify({ ...(collectPackage() ?? draft), publishedAt: new Date().toISOString(), scope: "local" }, null, 2), "application/json");
             setStatus("已下载本地发布记录。");
           }}>导出发布记录</button></>}

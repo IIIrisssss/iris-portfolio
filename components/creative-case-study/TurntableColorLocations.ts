@@ -31,13 +31,6 @@ function bannerGradient(banner: 1 | 2, end: boolean) {
 }
 
 export const turntableColorLocations: Record<string, ColorLocation[] | undefined> = {
-  lynx_feed_banner_pictures01_title_color: [at("feed", [10, 90, 87, 5], "底部主标题")],
-  lynx_feed_banner_pictures01_subtitle_color: [at("feed", [10, 95, 68, 3], "主标题下方的副标题")],
-  lynx_feed_banner_pictures01_highlight_title_color: [at("feed", [57, 90, 40, 5], "主标题内的强调文字")],
-  lynx_feed_banner_pictures01_button_content_color: [at("feed", [62, 98, 30, 2], "开始按钮文字")],
-  lynx_feed_banner_pictures01_button_background_color: [at("feed", [55, 97, 43, 3], "开始按钮底色")],
-  lynx_feed_banner_pictures01_not_interest_button_content_color: [at("feed", [13, 98, 33, 2], "不感兴趣按钮文字")],
-  lynx_feed_banner_pictures01_not_interest_button_background_color: [at("feed", [6, 97, 46, 3], "不感兴趣按钮底色")],
   SpinWheelTextColor: [at("main", [16, 51, 78, 34], "转盘扇区内的奖励数值")],
   ParticipationCountTextColor: [at("main", [32, 94, 46, 5], "抽奖按钮下方的剩余次数")],
   SharePanelTitleTextColor: [
@@ -53,7 +46,10 @@ export const turntableColorLocations: Record<string, ColorLocation[] | undefined
     at("success", [19, 52, 68, 6], "助力成功弹窗按钮底色"),
     at("settlement", [18, 56, 64, 7], "结算完成弹窗按钮底色"),
   ],
-  FinishPopupHighlightTextColor: [at("settlement", [25, 44, 50, 9], "结算完成弹窗的奖励数值")],
+  FinishPopupHighlightTextColor: [
+    at("settlement", [25, 44, 50, 9], "结算完成弹窗的奖励数值"),
+    at("success", [69/3.9,487/8.44,252/3.9,48/8.44], "助力成功弹窗的 OK 按钮底色"),
+  ],
   Banner01BgGradientStartColor: bannerGradient(1, false),
   Banner01BgGradientEndColor: bannerGradient(1, true),
   Banner02BgGradientStartColor: bannerGradient(2, false),

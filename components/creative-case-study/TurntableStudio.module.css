@@ -1,29 +1,52 @@
+.feedback {
+  --studio-shadow-control: 0 1px 2px rgb(39 26 73 / 8%);
+  --studio-shadow-menu: 0 4px 16px rgb(39 26 73 / 8%), 0 1px 3px rgb(39 26 73 / 4%);
+  --studio-ring: 0 0 0 3px rgb(128 101 195 / 14%);
+  --studio-success-ink: #46464d;
+  --studio-success-fill: #f0f0f2;
+  --studio-soft: #f3f0fa;
+  --studio-accent-lavender: #ae97f5;
+  --studio-focus: #735bb4;
+  --studio-selected: #eae3ff;
+  --studio-selected-ink: #513b88;
+  --studio-hover: color-mix(in srgb, var(--studio-soft), var(--studio-selected) 60%);
+  --studio-pressed: color-mix(in srgb, var(--studio-selected), var(--studio-accent-lavender) 22%);
+}
+
 .theme {
-  --studio-ink: #262626;
-  --studio-muted: #616161;
-  --studio-secondary: #707070;
-  --studio-line: #e3e3e3;
-  --studio-soft: #f1f1f1;
-  --studio-canvas: #fafafa;
+  composes: feedback;
+  --studio-ink: #272431;
+  --studio-muted: #635f70;
+  --studio-secondary: #726d80;
+  --studio-line: #e5e1ef;
+  --studio-canvas: #f9f8fd;
   --studio-surface: #fff;
   --studio-action: #262626;
-  --studio-focus: #5381c5;
-  --studio-selected: #ebf2ff;
-  --studio-selected-ink: #244d88;
+  --studio-option-focus: #8065c3;
+  --studio-message-fill: color-mix(in srgb, var(--studio-accent-lavender) 23%, white);
+  --studio-message-ink: #493876;
+  --studio-marker-wash: color-mix(in srgb, var(--studio-accent-lavender) 18%, transparent);
+  --studio-pending-ink: var(--studio-muted);
+  --studio-pending-fill: var(--studio-soft);
+  --studio-error-ink: #843b64;
+  --studio-error-fill: #faedf5;
   --studio-radius: 1.1rem;
   --studio-control-radius: .72rem;
+  --studio-icon-radius: .5rem;
+  --studio-icon-size: 2rem;
+  --studio-media-radius: .65rem;
   --studio-label: .875rem;
   --studio-meta: .8125rem;
   --studio-body: .9375rem;
   --studio-title: 1.25rem;
   --studio-ease: cubic-bezier(.2,.78,.22,1);
   --studio-duration: 180ms;
-  --studio-primary-fill: #262626;
-  --studio-primary-hover: #3b3b3b;
-  --studio-primary-active: #181818;
+  --studio-accent-outline: linear-gradient(162deg, var(--studio-accent-lavender) 8%, var(--studio-focus) 49%, #d4cced 86%, var(--studio-accent-lavender) 100%);
+  --studio-field-height: 2.5rem;
+  --studio-color-field-height: 2.15rem;
   --studio-primary-label: #fff;
-  --studio-disabled: #ececec;
-  --studio-disabled-label: #666;
+  --studio-disabled: #eeecf3;
+  --studio-disabled-label: #696475;
   --wb-ink: var(--studio-ink);
   --wb-muted: var(--studio-muted);
   --wb-border: var(--studio-line);
@@ -40,7 +63,8 @@
 
 .theme :where(button:not(:disabled), summary, a, select:not(:disabled)) {
   cursor: pointer;
-  transition: background-color var(--studio-duration) var(--studio-ease),
+  transition: color var(--studio-duration) var(--studio-ease), box-shadow var(--studio-duration) var(--studio-ease),
+    background-color var(--studio-duration) var(--studio-ease),
     border-color var(--studio-duration) var(--studio-ease),
     transform var(--studio-duration) var(--studio-ease);
 }
@@ -50,13 +74,50 @@
   overflow: hidden;
 }
 
-.theme .filled { transition-property: transform; }
-.filled:not(:disabled) {
-  background: var(--studio-primary-fill);
-  color: var(--studio-primary-label);
+@property --studio-rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
-.filled:not(:disabled):hover { background: var(--studio-primary-hover); }
-.filled:not(:disabled):active { background: var(--studio-primary-active); }
+.theme .filled:not(:disabled) {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(ellipse at 22% 95%, #303728, transparent 57%) padding-box,
+    radial-gradient(ellipse at 82% 12%, #353251, #1c1c23 58%) padding-box,
+    conic-gradient(from var(--studio-rim-angle),
+      #1c1c2370 0turn .57turn, #1c1c2340 .68turn, transparent .8turn .88turn,
+      #1c1c2340 .96turn, #1c1c2370 1turn) border-box,
+    linear-gradient(180deg, #a5a9ef, #a9cbd3 50%, #c2d880) border-box;
+  color: var(--studio-primary-label);
+  animation: studioRim 4.8s linear infinite;
+  transition: transform var(--studio-duration) var(--studio-ease);
+}
+.theme .filled:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 70px 31px at var(--press-x, 50%) var(--press-y, 50%),
+    #a5a9ef88, #a2d1e437 45%, #badb781a 70%, transparent);
+  transform-origin: var(--press-x, 50%) var(--press-y, 50%);
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+.theme .filled[data-press-light]:not(:disabled)::after {
+  animation: studioPressLight 680ms ease-out;
+}
+@keyframes studioRim {
+  from { --studio-rim-angle: 0deg; }
+  to { --studio-rim-angle: 360deg; }
+}
+@keyframes studioPressLight {
+  0% { opacity: 0; transform: scale(.55); }
+  22% { opacity: .9; }
+  100% { opacity: 0; transform: scale(3); }
+}
 
 .theme :where(button:not(:disabled), summary):active {
   transform: scale(.98);
@@ -100,6 +161,9 @@
   font-size: var(--studio-meta);
 }
 .stageFrame > .stageHeading {
+  /* Keep the delivery menu above the sticky tabs in the inspector. */
+  position: relative;
+  z-index: 6;
   margin: 0;
   min-height: 3.25rem;
   align-content: center;
@@ -115,8 +179,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme :where(button, summary, a, select), .theme .filled { transition: none; }
+  .theme :where(button, summary, a, select), .theme .filled:not(:disabled) { transition: none; }
   .theme :where(button, summary):active { transform: none; }
+  .theme .filled:not(:disabled), .theme .filled[data-press-light]:not(:disabled)::after { animation: none; }
 }
 
 .stageGrid {
@@ -173,11 +238,12 @@
 .theme button:has(> .guideHand) {
   position: relative;
   overflow: visible;
+  z-index: 8;
 }
 .theme button:has(> .guideHand[data-guide-placement="composer"]) { position: absolute; }
 .guideHand {
   position: absolute;
-  z-index: 2;
+  z-index: 12;
   inset-block-start: calc(100% - .7rem);
   inset-inline-start: calc(100% - .65rem);
   display: grid;
@@ -185,15 +251,37 @@
   height: 2.15rem;
   place-items: center;
   pointer-events: none;
-  color: #252525;
   opacity: 0;
-  animation: guide-appear 180ms 1.3s forwards, guide-tap 650ms 1.5s ease-in-out 2;
+  animation: guide-appear 180ms 1.3s forwards;
 }
-.guideHand svg {
+.guideHandIcon {
   width: 100%;
   height: 100%;
-  transform: rotate(-32deg);
+  background: url("/creative/manekineko-meme/workbench-tap-hand.webp") center / contain no-repeat;
   filter: drop-shadow(0 1px 2px #0004);
+  transform-origin: 13% 10%;
+  animation: guide-tap 6s 1.5s ease-in-out infinite;
+}
+.guideHand::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 13%;
+  inset-block-start: 10%;
+  width: 38%;
+  aspect-ratio: 1;
+  border: 1px solid #676767;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffffffb3;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.55);
+  animation: guide-tap-ripple 6s 1.5s ease-out infinite;
+}
+.guideHand[data-guide-placement="entry"] {
+  inset-block-start: calc(100% - .45rem);
+  inset-inline-start: auto;
+  inset-inline-end: -.65rem;
+  width: 1.65rem;
+  height: 1.65rem;
 }
 .guideHand[data-guide-placement="edge"] { width: 2.85rem; height: 2.85rem; }
 .guideHand[data-guide-placement="icon"] { inset-block-start: .15rem; }
@@ -208,10 +296,17 @@
 }
 @keyframes guide-appear { to { opacity: 1; } }
 @keyframes guide-tap {
-  50% { transform: translate(-3px, -3px); }
+  4%, 15% { transform: scale(.88); }
+  0%, 10%, 21%, 100% { transform: scale(1); }
+}
+@keyframes guide-tap-ripple {
+  0%, 11% { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  4%, 15% { opacity: .8; transform: translate(-50%, -50%) scale(.55); }
+  10%, 21%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .guideHand { opacity: 1; animation: none; }
+  .guideHand { opacity: 1; }
+  .guideHand, .guideHandIcon, .guideHand::before { animation: none; }
 }
 
 /* One continuous swatch, including native color controls in the configuration editor. */
@@ -220,7 +315,8 @@
   display: block;
   width: 100%;
   min-width: 0;
-  height: 2.15rem;
+  height: var(--studio-color-field-height);
+  box-sizing: border-box;
   padding: 0;
   border: none;
   border-radius: .6rem;
@@ -235,4 +331,52 @@
 .theme input[type="color"]::-moz-color-swatch { border: none; border-radius: .6rem; }
 .theme input[type="color"]:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
 
+.theme select:focus-visible { outline-color: var(--studio-option-focus); }
 .theme :is(button,summary,a,select):focus:not(:focus-visible) { outline: none; }
+
+.toolIcon {
+  composes: control;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .4rem;
+  border-radius: var(--studio-icon-radius);
+  background: var(--studio-soft);
+  color: var(--studio-ink);
+}
+.theme .toolIcon:not(:disabled):hover { background: var(--studio-hover); color: var(--studio-selected-ink); }
+.theme .toolIcon[aria-pressed="true"] { background: var(--studio-selected); color: var(--studio-selected-ink); }
+.theme .toolIcon:not(:disabled):active { background: var(--studio-pressed); color: var(--studio-selected-ink); }
+.actionGlyph { display:block; width:1rem; height:1rem; flex:none; }
+
+.locationPulse {
+  position: absolute;
+  pointer-events: none;
+  border-radius: .45rem;
+  box-shadow: 0 0 0 60rem rgb(12 12 14 / .68);
+  animation: locatePulse 1.8s ease both;
+}
+@keyframes locatePulse {
+  0%, 100% { opacity: 0; }
+  13%, 57% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .locationPulse { animation-timing-function: steps(1); }
+}
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .42rem;
+  min-height: 2rem;
+  padding: .28rem .7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--studio-ink);
+  background: var(--studio-soft);
+  font-size: var(--studio-meta);
+  font-weight: 600;
+}
+.backButton:enabled:hover { background: var(--studio-hover); color: var(--studio-selected-ink); }
+.backButton:enabled:active { background: var(--studio-pressed); color: var(--studio-selected-ink); }

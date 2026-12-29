@@ -68,7 +68,7 @@
   font-weight: 700;
 }
 
-.workflow select:focus-visible, .workflow summary:focus-visible { outline: 2px solid var(--studio-focus); }
+.workflow select:focus-visible, .workflow summary:focus-visible { outline: 2px solid var(--studio-option-focus); }
 .workflow summary { cursor: pointer; color: var(--prompt-accent); overflow-wrap: anywhere; }
 .workflow a { color: var(--prompt-accent); text-decoration: underline; text-underline-offset: 0.18em; }
 .workflow pre {
@@ -79,7 +79,7 @@
   overflow-wrap: anywhere;
   font-size: 0.79rem;
 }
-.workflow [role="alert"], .issues { color: #a72638; }
+.workflow [role="alert"], .issues { color: var(--studio-error-ink); }
 
 .inputList {
   display: grid;
@@ -110,7 +110,7 @@
 .comparison h4 { margin-bottom: 0.3rem; }
 .advanced[open] > :not(summary) { margin-top: 0.6rem; }
 .regionPreview { position: relative; }
-.regionPreview > span { position: absolute; border: 1px solid #ffb456; background: #ffb45640; pointer-events: none; }
+.regionPreview > span { position: absolute; border: 1px solid var(--studio-focus); background: var(--studio-marker-wash); pointer-events: none; }
 .trial { background: var(--studio-canvas); }
 .trial > button { justify-self: start; }
 .trialPlan ol, .issues { padding-inline-start: 1.35rem; list-style: decimal; }
@@ -130,11 +130,12 @@
   padding: 0.55rem;
   cursor: pointer;
 }
-.modes input { margin-top: 0.3em; accent-color: var(--studio-action); }
+.modes input { margin-top: 0.3em; accent-color: var(--studio-focus); }
 .modes small { display: block; }
 .palette { display: grid; list-style: decimal; gap: 0.4rem; padding-inline-start: 1.3rem; }
 .palette li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 0.35rem; }
-.palette .picker input { padding: 0; height: 2rem; }
+.palette li :is(input, button) { box-sizing: border-box; height: var(--studio-color-field-height); }
+.palette .picker input { padding: 0; }
 .palette button { padding-inline: 0.45rem; }
 .sampler { display: grid; position: relative; justify-self: start; width: fit-content; overflow: hidden; border-radius: 0.5rem; }
 .sampler img { width: auto; height: auto; max-width: 100%; max-height: 19rem; }

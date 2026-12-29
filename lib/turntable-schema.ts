@@ -146,7 +146,8 @@ export function normalizeSchema(snapshot: SchemaSnapshot, review?: ReviewPackage
   const { slots, policies, main_visual: visual } = snapshot;
   const gameplay = snapshot.gameplay_type ?? "turn_table";
   const isTurntable = gameplay === "turn_table";
-  const retired = new Set(isTurntable ? [] : policies.retired_slot_keys ?? []);
+  const retired = new Set(policies.retired_slot_keys ?? []);
+  const retiredWheel = new Set(["ShareImageTitleColor", "ShareImageTextColor"].map(normalizedSlotKey));
   const region = policies.region_baselines;
   const references = new Map(review?.groups.flatMap(({ scenes }) =>
     scenes.flatMap(({ images }) => images.map(({ key, id }) => [normalizedSlotKey(key), `${id}.webp`] as const))));
@@ -158,7 +159,9 @@ export function normalizeSchema(snapshot: SchemaSnapshot, review?: ReviewPackage
     references.set("bannercardimage", "banner.webp");
   }
   const generated = new Map(review?.colors.map(({ key, value }) => [key, value]));
-  const items: WorkflowItem[] = slots.filter(({ key }) => !retired.has(key)).map((slot) => {
+  const items: WorkflowItem[] = slots.filter(({ key }) =>
+    normalizedSlotKey(key) !== normalizedSlotKey("ReflowBigCardColorScheme")
+    && (isTurntable ? !retiredWheel.has(normalizedSlotKey(key)) : !retired.has(key))).map((slot) => {
     const group = slot.kind === "color" ? "color" : slot.generation_stage === "slice" ? "slice" : "extension";
     const steps = slot.kind === "image" ? [slot, ...slot.extra_steps ?? []].map((step, index) => buildStep(step, slot, index)) : [];
     const original = countryRecord((country) => region[country]?.originals?.[slot.key] ?? region[country]?.originals?.[slot.key.toLowerCase()]);

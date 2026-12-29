@@ -1,0 +1,72 @@
+.scene {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #211319;
+  color: white;
+  font: 600 12px/1.18 Arial, sans-serif;
+  text-align: center;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+.scene .element {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+  box-sizing: border-box;
+}
+.layer { display: block; position: absolute; pointer-events: none; }
+.scene .layer > div {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.scene .layer > div > img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  object-fit: contain;
+}
+.scene .underlay { position:absolute; inset:0; z-index:0; }
+.scene .feedReward img {width:100%;height:100%;object-fit:contain;}
+.scene[data-layer-scene="feed"] > .layer[data-scene-image$="background_image"] > div > img {object-fit:cover;}
+.underlay[data-has-skip] :is([data-right-nav], [data-scene-image^="NaviBar"]:not([data-scene-image="NaviBar1IconImage"])) {display:none;}
+.scene .layer[data-scene-image^="ReflowBigCard"] {border-radius:7.7cqw;overflow:hidden;}
+.scene[data-layer-scene="coldEnd"] > [data-scene-image="ButtonImage03Image"],
+.scene[data-layer-scene="guide"] > :is([data-scene-image="ButtonImage01Image"],[data-scene-image="ButtonImage02Image"]) {filter:brightness(.21);}
+.scene .underlay::after { content:""; position:absolute; inset:0; background:rgba(0,0,0,.79); }
+.scene .plate { position:absolute; inset:0; width:100%; height:100%; max-height:none; border-radius:0; }
+.scene .sector {
+  position:absolute;
+  left:12.6%;
+  top:35.9%;
+  width:74.8%;
+  aspect-ratio:1;
+  z-index:3;
+  border-radius:50%;
+  box-shadow:0 0 0 .4cqw #fff4db, inset 0 0 2cqw #ff984033;
+}
+.scene .qr {
+  border:1.15cqw solid #fff;
+  box-shadow:0 0 0 .4cqw #fff;
+  border-radius:2cqw;
+  background-color:white;
+}
+.scene .currency {position:absolute;display:block;z-index:5;}
+.scene[data-market="br"] .sector { left:18.1%; top:38.34%; width:63.8%; }
+.scene .currency img {width:100%;height:100%;display:block;object-fit:contain;max-height:none;border-radius:0;}
+.scene [data-live-field] {box-sizing:border-box;}
+
+.motionVideo { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.motionFallback { position:absolute; inset:0; width:100%; height:100%; z-index:10; object-fit:contain; pointer-events:none; }

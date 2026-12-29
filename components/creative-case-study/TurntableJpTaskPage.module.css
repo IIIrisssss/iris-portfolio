@@ -1,0 +1,102 @@
+.viewport {position:absolute;inset:0;overflow:hidden auto;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:none;text-align:left}
+button .viewport {pointer-events:none;overflow:hidden}
+.sheet {position:relative;width:100%;aspect-ratio:390 / 1302;isolation:isolate;overflow:hidden;background:linear-gradient(#f9e3c9 0%,#dc292c 29%);color:#141414;font:400 4.10256cqw/1.3 "TikTok Sans","Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:0}
+.sheet h2,.sheet h3,.sheet p {margin:0;font-size:inherit}
+.sheet em {font-style:normal;color:#ff8b00;font-weight:700}
+.sheet section,.next {position:absolute;left:4.10%;width:91.8%;border-radius:4.1cqw;z-index:2;overflow:hidden;background:#fff}
+.status {position:absolute;inset:0 0 auto;height:6%;z-index:6;font-size:4.1cqw}
+.status>b,.status>span,.status>strong,.status>em {position:absolute}
+.status>b {left:12%;top:23%}.status>span {left:5%;top:58%;font-size:8cqw;line-height:.8}
+.status>strong {left:40%;top:75%;font-size:3.6cqw}.status small {font-size:2cqw}
+.status>em {left:83%;top:60%;padding:1.4cqw 2.7cqw;border-radius:8cqw;background:white;color:black;font-size:3.2cqw}
+.balance {top:18.15%;height:10%;padding:3.8cqw 5.1cqw;background:#881916!important;color:#fff}
+.balance small,.balance footer {font-size:3.1cqw}.balance h2 {font-size:6.2cqw}.balance h2 small {font-size:4cqw}
+.balance footer {border-top:1px dashed #ffffff40;padding-top:3.6cqw;margin-top:3.5cqw}
+.sheet section b {display:grid;place-items:center;border-radius:20cqw;font-size:3.6cqw;position:absolute;background:#ec1245;color:white;width:20.5cqw;height:8.2cqw;right:5.1cqw}
+.balance .exchange {top:6.4cqw;background:white;color:#181818}
+.invite {top:29.34%;height:12.75%;background:#ecac15!important;color:white;padding:0 4.1cqw}
+.invite small {font-size:3.1cqw}.invite h3 {margin-top:3.9cqw;width:63%}.invite em {color:#e12c35}
+.invite b {bottom:4.1cqw;left:4.1cqw;width:43cqw!important;background:white!important;color:#ae800e!important}
+.event {top:43.32%;height:25.8%}.event h2 {height:12.3cqw;padding:2.8cqw 5.1cqw;background:#fbf7ce;color:#5e531c;font-size:5.1cqw}
+.event>div {position:relative;height:36.9cqw;padding:3.8cqw 5.1cqw 0 30.7cqw;border-bottom:1px solid #f4f4f4}
+.event em {display:block;margin-top:.8cqw}.event small {position:absolute;bottom:7cqw;color:#888;font-size:3cqw}
+.event b {bottom:4.1cqw}
+.code {top:70.39%;height:10.7%;padding:5.1cqw}
+.getter {top:82.28%;height:14.4%;padding:5.1cqw}
+.code b,.getter b {top:5.1cqw}.code p {margin-top:4.1cqw;padding:2.6cqw 3.4cqw;border-radius:2cqw;color:#999;background:#f5f5f5}
+.next {top:97.9%;padding:0 5cqw;color:#555;font-size:3cqw}
+.art {display:contents}.art>[data-scene-image] {z-index:5!important}
+
+/* Figma uses a 390 px reference width. Scale typography with the phone screen. */
+.sheet::before {content:"";position:absolute;inset:0 0 auto;height:27.64977%;background:url("/api/turntable-preview/review-image-jp-newyear-task-header.webp") center top / 100% 100% no-repeat}
+.sheet h3 {font-size:4.10256cqw;font-weight:600;line-height:1.3;letter-spacing:0}
+.sheet section b {font-size:3.58974cqw;font-weight:600;line-height:1.3;letter-spacing:0}
+.event h2 {font-size:5.12821cqw;font-weight:700;line-height:1.25;letter-spacing:0}
+.event em {font-size:4.10256cqw;font-weight:700}
+.event small {font-size:3.07692cqw;font-weight:400}
+.balance h2 {font-size:6.15385cqw;font-weight:700;line-height:1.25}
+.balance h2 small {font-size:4.35897cqw;font-weight:600}
+.balance > small {font-size:3.07692cqw;font-weight:600}
+.balance footer,.invite small {font-size:3.07692cqw;line-height:1.3}
+.code p {font-size:4.10256cqw;font-weight:400;line-height:1.3}
+
+
+.sheet .invite {
+  top:29.3702%;
+  height:12.74962%;
+  padding:0;
+  background:var(--task-card-bg,#efb01d)!important;
+  border:0;
+}
+.sheet .invite[data-live-task-card] {
+  background:linear-gradient(var(--task-card-bg),var(--task-card-bg)), #dc292c!important;
+}
+.invite .timer {
+  position:absolute;
+  top:0;
+  left:0;
+  display:flex;
+  align-items:center;
+  gap:.51282cqw;
+  height:5.12821cqw;
+  padding-inline:4.10256cqw;
+  border-radius:4.10256cqw 0 3.07692cqw 0;
+  background:#0000001a;
+  color:#f6f6f6;
+  font-size:3.07692cqw;
+  font-weight:600;
+}
+.sheet .invite h3 {
+  position:absolute;
+  left:4.10256cqw;
+  top:9.23077cqw;
+  width:57.94872cqw;
+  margin:0;
+  line-height:1.3;
+  font-weight:700;
+  line-break:strict;
+}
+.invite em {
+  position:absolute;
+  left:4.10256cqw;
+  top:20.41026cqw;
+  color:var(--task-card-reward,#d82e34);
+  font-size:4.10256cqw;
+  font-weight:700;
+}
+.sheet .invite b {
+  width:43.07692cqw!important;
+  height:8.20513cqw;
+  left:4.10256cqw;
+  bottom:4.10256cqw;
+  color:var(--task-card-btn-text,#b7820d)!important;
+  background:var(--task-card-btn,#fff)!important;
+}
+
+.sheet[data-figma-task-page]::before {content:none}
+.artPatch {position:absolute;z-index:3;background:#fff}
+.verticalProgress {position:absolute;z-index:6;left:34.8718%;top:67.2043%;width:31.7949%;height:.46083%;border-radius:1cqw;overflow:hidden}
+.verticalProgress span {display:block;width:63.71%;height:100%;border-radius:inherit}
+.marker { composes: locationPulse from "./TurntableStudio.module.css"; z-index: 12; }
+
+.cardColors { position:absolute; z-index:1; }

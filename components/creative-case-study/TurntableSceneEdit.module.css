@@ -8,8 +8,24 @@
   border-radius: .7rem;
   background: #f1f1f1;
 }
-.art[data-fill="true"] { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: #101010; }
+.art[data-fill="true"] { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: white; }
 .art > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* The stock BR wheel has a ruby at twelve o'clock. Borrow the adjoining
+   arc of the same rim, so only the separate pointer layer can show there. */
+.originalRim { position:absolute; inset:0; }
+.originalRim > img {
+  display:block; width:100%; height:100%; max-height:none; object-fit:contain;
+  clip-path:polygon(0 0,45.5% 0,45.5% 20.8%,54.5% 20.8%,54.5% 0,100% 0,100% 100%,0 100%);
+}
+.originalRim > span {
+  position:absolute; inset:0;
+  clip-path:inset(0 45.35% 79.1% 45.35%);
+}
+.originalRim > span > i {
+  display:block; width:100%; height:100%; background:center/contain no-repeat;
+  transform-origin:49.94% 49.55%;
+  transform:rotate(15deg);
+}
 .art[data-fill="true"] > img { object-fit: contain; }
 .imageHit, .artLayer > button, .artLogo > button { touch-action: none; }
 .imageHit { position: absolute; inset: 0; width: 100%; cursor: grab; }
@@ -69,8 +85,9 @@
   background: var(--studio-surface);
 }
 .fields textarea { resize: vertical; }
-.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.formGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .5rem; }
+.formGrid :is(input:not([type="range"]), select) { box-sizing: border-box; min-height: var(--studio-color-field-height); }
 .presets { display: flex; flex-wrap: wrap; gap: .3rem; }
 .range span { display: flex; justify-content: space-between; gap: .4rem; }
-.range input { width: 100%; accent-color: var(--studio-action); }
+.range input { width: 100%; accent-color: var(--studio-focus); }
 .art:not([data-fill="true"]) { box-shadow:0 0 0 1px #18181820, 0 3px 9px #15151512, 0 10px 24px #15151520; }

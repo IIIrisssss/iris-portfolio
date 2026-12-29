@@ -1,27 +1,34 @@
 "use client";
 
+import { TurntableFieldKey } from "./TurntableFieldKey";
+import { replayLocationPulse } from "./TurntableReviewPreview";
+
+import { TurntableModeSwitch } from "./TurntableModeSwitch";
+import { exampleFor, supportsScan, workbenchCase } from "./TurntableCases";
+
 import { RegenerateDialog, estimate, type RetryTarget } from "./TurntableRegenerate";
 import { MotionFiles, readMotion } from "./TurntableMotionFiles";
-import { MotionList, withMotions, motionUrl, recordMotion, type MotionControl, type MotionDraft } from "./TurntableMotion";
+import { MotionList, applyMotionImageReview, useMotionImagePreparation, withMotions, motionPreviewUrl, recordMotion, type MotionControl, type MotionDraft } from "./TurntableMotion";
 import { localCaseDraft } from "./TurntableLocalDraft";
 import { paint } from "./TurntablePackageColors";
 import Link from "next/link";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Artwork, defaultEdit, assetSource, assetUrl, concepts as brConcepts, preload, recordedConcept as brRecorded, splitAssets as brSplit } from "./TurntableWorkbenchAssets";
 import type { Asset } from "./TurntableWorkbenchAssets";
-import { getPreviewTranslations, TranslationStage, useTurntableTranslation } from "./TurntableStagePanels";
+import { stateGroup } from "./TurntableSceneLayout";
+import { bindScenes } from "./TurntableLiveFields";
+import { getPreviewTranslations, useTurntableTranslation } from "./TurntableStagePanels";
 import { normalizedFile } from "./TurntableSceneEdit";
 import type { LogoFiles, SceneEdit } from "./TurntableSceneEdit";
 import { TurntableOverview } from "./TurntableOverview";
 import { TurntableDelivery } from "./TurntableDelivery";
 import { StageHeading, TurntableStageFrame } from "./TurntableStageFrame";
-import { TurntableReviewPreview } from "./TurntableReviewPreview";
-import type { PackageColor, PaletteChanges, ReviewScene } from "./TurntableReviewData";
+import { updateSceneDraft, type PackageColor, type PaletteChanges, type ReviewScene } from "./TurntableReviewData";
 import { defaultReviewEditor, ReviewProgress, TurntableReviewStage, useTurntableReview } from "./TurntableReviewStage";
 import { extendedAssets as brExtended, ExtensionResults, getExtensionScenes, SplitResults } from "./TurntableGenerationPreview";
 import type { ExtensionScene, ExtensionView } from "./TurntableGenerationPreview";
-import { PhonePreview } from "./TurntablePhonePreview";
+import { JpScanSharePreview, PhonePreview } from "./TurntablePhonePreview";
 import { TurntableAssetIcon, TurntableGuideHand } from "./TurntableAssetIcon";
 import { gameplays, groupsForMoment, promptConfigPath, type Gameplay } from "./TurntablePromptData";
 import { countries } from "./TurntableSchema";
@@ -29,6 +36,9 @@ import type { Country } from "./TurntableSchema";
 import { applyCountryOverrides, useCountryOverrides } from "./TurntableCountrySettings";
 import { useTurntableSchema } from "./useTurntableSchema";
 import { themeDirections } from "./TurntableThemeDirections";
+import type { EntryGuide } from "./TurntableAssetIcon";
+import { TurntableDirectionChoices } from "./TurntableDirectionChoices";
+import { MimiIcon } from "./MimiIcon";
 import { colorChannels, safeImage } from "./TurntableTrials";
 import { TurntablePromptPreview } from "./TurntablePromptPreview";
 import promptStyles from "./TurntablePromptEditor.module.css";
@@ -66,13 +76,13 @@ type Message =
 
 const replayLabels = { 2: "重新载入主视觉", 3: "重新载入拆图", 4: "重新载入延展素材" };
 const replayReplies = {
-  2: "已重新载入历史主视觉方案。",
-  3: "已重新载入此案例的拆图。",
-  4: "已更新图片、颜色和动效的完成情况。可以在延展结果中查看。",
+  2: "存档主视觉已重新载入。",
+  3: "拆图已重新载入。",
+  4: "延展进度已更新。",
 };
 const setupHints = {
   direction:"选择一个主题方向", reward:"选择默认激励物或上传替换图", replaceReward:"上传激励物后确认",
-  mode:"选择是否使用参考图", references:"风格和 IP 各选一张，可使用案例图或自己上传", ready:"核对配置后可继续体验存档案例",
+  mode:"选择是否使用参考图", references:"风格、IP 各选一张", ready:"请核对配置",
 };
 type Setup = "direction" | "reward" | "replaceReward" | "mode" | "references" | "ready";
 
@@ -89,25 +99,41 @@ function subscribeToHash(callback: () => void) {
 }
 
 type WorkbenchProps = {
-  showPromptConfig?: boolean;
   embedded?: boolean;
   initialCountry?: string;
   initialGameplay?: Gameplay;
   initialStep?: "translation" | "review" | "preview" | "overview";
 };
 
-function exampleFor(country: Country, gameplay: Gameplay) {
-  if (country==="JP") return gameplay==="scan_code_support" ? "日本能剧舞台，描边风格，新年" : "新年，描边风格，日本能剧舞台";
-  return country==="BR" ? "巴西万圣节" : "万圣节";
+
+function Mimi() {
+  return <iframe
+    title="Mimi，点击互动"
+    src="/mimi.html?embed=1"
+    tabIndex={0}
+    style={{
+      border: 0, display: "block", flexShrink: 0,
+      width: "clamp(150px, 27vh, 240px)",
+      height: "clamp(122px, 22vh, 196px)",
+    }}
+  />;
+}
+
+function MimiTime({ children }: { children: ReactNode }) {
+  return <span className={`${styles.generationMeta} ${styles.mimiTime}`}>
+    <MimiIcon variant="time" />{children}
+  </span>;
 }
 
 export function TurntableWorkbench(props: WorkbenchProps) {
   const [country, setCountry] = useState<Country>(() =>
-    (Object.keys(countries).find((code) => code === props.initialCountry) as Country | undefined) ?? "BR");
-  const [gameplay, setGameplay] = useState<Gameplay>(country==="JP" && props.initialGameplay ? props.initialGameplay : "turn_table");
+    (Object.keys(countries).find((code) => code === props.initialCountry && code !== "US") as Country | undefined) ?? "BR");
+  const [gameplay, setGameplay] = useState<Gameplay>(supportsScan(country) && props.initialGameplay ? props.initialGameplay : "turn_table");
   const [theme, setTheme] = useState("");
+  const [entryGuide, setEntryGuide] = useState<EntryGuide>("country");
   const [initialStep,setInitialStep] = useState(props.initialStep);
   function changeCase(next: Country, choice: Gameplay) {
+    if (next === "US") return;
     if (theme === exampleFor(country,gameplay)) setTheme(exampleFor(next,choice));
     setInitialStep(undefined);
     setCountry(next);
@@ -121,35 +147,49 @@ export function TurntableWorkbench(props: WorkbenchProps) {
       window.history.replaceState(window.history.state, "", url);
     }
   }
-  return <CaseWorkbench key={country + gameplay} {...props} initialStep={initialStep} theme={theme} setTheme={setTheme} country={country} gameplay={gameplay}
-    setCountry={(next) => changeCase(next, next === "JP" ? gameplay : "turn_table")}
+  return <CaseWorkbench key={country + gameplay} {...props} initialStep={initialStep} theme={theme} setTheme={setTheme} country={country} gameplay={gameplay} entryGuide={entryGuide} setEntryGuide={setEntryGuide}
+    setCountry={(next) => changeCase(next, supportsScan(next) ? gameplay : "turn_table")}
     setGameplay={(choice) => changeCase(country, choice)} />;
 }
 
-function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep, country, setCountry, gameplay, setGameplay, theme, setTheme }: WorkbenchProps & {
+function playPrimaryFeedback(event: ReactMouseEvent<HTMLElement>) {
+  if (!(event.target instanceof Element) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const button = event.target.closest<HTMLButtonElement>(`button.${studio.filled}:enabled`);
+  if (!button) return;
+  const bounds = button.getBoundingClientRect();
+  const x = event.detail && bounds.width ? (event.clientX - bounds.left) / bounds.width : .5;
+  const y = event.detail && bounds.height ? (event.clientY - bounds.top) / bounds.height : .5;
+  button.style.setProperty("--press-x", Math.min(1, Math.max(0, x)) * 100 + "%");
+  button.style.setProperty("--press-y", Math.min(1, Math.max(0, y)) * 100 + "%");
+  if (button.hasAttribute("data-press-light")) {
+    button.removeAttribute("data-press-light");
+    void button.offsetWidth;
+  }
+  button.setAttribute("data-press-light", "");
+}
+
+function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gameplay, setGameplay, theme, setTheme, entryGuide, setEntryGuide }: WorkbenchProps & {
   theme:string; setTheme:(subject:string)=>void;
   country: Country;
   gameplay: Gameplay;
   setCountry: (value: Country) => void;
   setGameplay: (value: Gameplay) => void;
+  entryGuide: EntryGuide;
+  setEntryGuide: (value: EntryGuide) => void;
 }) {
   const fromColors = useSyncExternalStore(subscribeToHash,
     () => window.location.hash === colorHash, () => false);
-  const japan = country === "JP";
-  const scan = gameplay === "scan_code_support";
-  const caseId = japan ? (scan ? "jp-scan" : "jp-wheel") : "br";
-  const hasCase = japan || country === "BR";
+  const { packaged, scan, caseId, project, hasCase, exampleTheme, historicalReplay } = workbenchCase(country, gameplay, theme);
   const entry = !hasCase ? 0
-    : initialStep === "preview" || initialStep === "overview" ? 7 : initialStep === "review" ? 6 : initialStep === "translation" ? 5 : fromColors ? 4 : 0;
-  const { result: review, refresh: refreshReview } = useTurntableReview(japan || entry >= 4, caseId);
-  const project = japan ? (scan ? "日本扫码助力 · 新年能剧舞台" : "日本转盘 · 新年能剧舞台") : "巴西万圣节";
-  const concepts = japan ? review?.data?.concepts ?? [] : brConcepts;
-  const referenceImages = japan ? review?.data?.references ?? [] : brReferences;
-  const splitAssets = japan ? review?.data?.split ?? [] : brSplit;
-  const extendedAssets = japan ? review?.data?.groups.flatMap((group) => group.scenes.map((scene) => scene.preview)) ?? [] : brExtended;
+    : initialStep === "preview" || initialStep === "overview" ? 7 : (initialStep === "review" || initialStep === "translation") ? 6 : fromColors ? 4 : 0;
+  const { result: review, refresh: refreshReview } = useTurntableReview(packaged || entry >= 4, caseId);
+  const concepts = packaged ? review?.data?.concepts ?? [] : brConcepts;
+  const referenceImages = packaged ? review?.data?.references ?? [] : brReferences;
+  const splitAssets = packaged ? review?.data?.split ?? [] : brSplit;
+  const extendedAssets = packaged ? review?.data?.groups.flatMap((group) => group.scenes.map((scene) => scene.preview)) ?? [] : brExtended;
   const generationAssets = { 2: concepts, 3: splitAssets, 4: extendedAssets };
-  const recordedConcept = japan ? concepts.find(({ id }) => id === review?.data?.recordedId) ?? concepts.at(-1) : brRecorded;
-  const selectedTitle = japan ? recordedConcept?.title : "方案 02";
+  const recordedConcept = packaged ? concepts.find(({ id }) => id === review?.data?.recordedId) ?? concepts.at(-1) : brRecorded;
+  const selectedTitle = packaged ? recordedConcept?.title : "方案 02";
   const [currentStep, setCurrentStep] = useState<number>();
   const index = currentStep ?? entry;
   const [generationStep, setGenerationStep] = useState<number>();
@@ -163,7 +203,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   function presetImage(kind: "home" | "coin" | "ip") {
     const source = kind === "home" ? workflow?.home[country] : countryAnchors?.[kind];
     const original = kind === "home" ? schema?.data?.home[country] : schema?.data?.anchors[country]?.[kind];
-    return japan && source === original ? assetUrl(`review-image-${caseId}-${kind}`) : safeImage(source);
+    return packaged && source === original ? assetUrl(`review-image-${caseId}-${kind}`) : safeImage(source);
   }
   const defaultRewardImage = review?.data?.reward ? assetSource(review.data.reward) : presetImage("coin");
   const [visualConfigKey, setVisualConfigKey] = useState("");
@@ -171,10 +211,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   const [ipFile, setIpFile] = useState<File>();
   const [rewardFile, setRewardFile] = useState<File>();
   const [messages, setMessages] = useState<Message[]>([]);
-  const exampleTheme = exampleFor(country,gameplay);
-  const historicalReplay = japan ? [exampleTheme, project, "新年", "日本能剧舞台", "能剧舞台"].includes(theme.trim())
-    : country === "BR" && ["巴西万圣节", "万圣节"].includes(theme.trim());
-  const [emblemGlint, setEmblemGlint] = useState(0);
+
   const [attached, setAttached] = useState<string[]>([]);
   const [candidate, setCandidate] = useState<Asset>();
   const adopted = !!candidate && candidate.id === recordedConcept?.id;
@@ -200,13 +237,10 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   const [navOpen, setNavOpen] = useState(false);
   const [stageTip, setStageTip] = useState<{ index: number; text: string }>();
   const [assetsOverride, setAssetsOverride] = useState<boolean>();
-  const translation = useTurntableTranslation(index >= 5, caseId, project);
+  const translation = useTurntableTranslation(hasCase, caseId, project);
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, SceneEdit>>({});
   const [reviewAsset, setReviewAsset] = useState<Asset>();
   const [reviewEditor, setReviewEditor] = useState(defaultReviewEditor);
-  const [overview,setOverview] = useState(hasCase && initialStep === "overview");
-  const [playSequence, setPlaySequence] = useState(false);
-  const [sequenceFinished, setSequenceFinished] = useState(false);
   const [logos, setLogos] = useState<LogoFiles>({});
   const [edits, setEdits] = useState<Record<string, SceneEdit>>({});
   const [promptOpen, setPromptOpen] = useState(false);
@@ -215,6 +249,14 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   const toolsMenu = useRef<HTMLDetailsElement>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
+  const assetScroller = useRef<HTMLDivElement>(null);
+  const colorScroll = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (colorScroll.current === undefined || !assetScroller.current) return;
+    assetScroller.current.scrollTop = colorScroll.current;
+    colorScroll.current = undefined;
+  });
+
   const latestMessage = useRef<HTMLDivElement>(null);
   const resultAnchor = useRef<HTMLDivElement>(null);
   const recommendedCandidate = useRef<HTMLButtonElement>(null);
@@ -234,20 +276,41 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   const [uploadingMotion, setUploadingMotion] = useState<string>();
   const [motionNotice, setMotionNotice] = useState<MotionControl["notice"]>();
   const [motionDraft, setMotionDraft] = useState<MotionDraft>({});
+  const motionPreparation = useMotionImagePreparation(setMotionDraft);
   const [recording, setRecording] = useState<string[]>([]);
   const [failed, setFailed] = useState<string[]>([]);
   const batch = useRef(0);
-  const reviewData = withMotions(review?.data, caseId === "jp-wheel", motionDraft);
+  const currentEdits = useMemo(() => ({ ...edits, ...reviewDrafts }), [edits, reviewDrafts]);
+  const { draft: translationDraft, catalog: translationCatalog } = translation;
+  const reviewData = useMemo(() => bindScenes(
+    withMotions(review?.data, packaged && !scan, motionDraft),
+    { draft: translationDraft, catalog: translationCatalog },
+    currentEdits.palette?.paletteChanges ?? {}, currentEdits, logos,
+  ), [review?.data, packaged, scan, motionDraft, translationDraft, translationCatalog, currentEdits, logos]);
+  const imageReviews = applyMotionImageReview(reviewData, motionDraft);
   const previewScenes = reviewData?.groups.flatMap(({ scenes }) => scenes);
   const finalAssets = previewScenes?.map(({ preview }) => preview);
   const motionScenes = previewScenes?.filter(({ motion }) => !!motion && !motion.unavailable) ?? [];
-  const currentEdits = { ...edits, ...reviewDrafts };
   const motionItems = previewScenes?.filter(s=>!!s.motion) ?? [];
   const motionBusy = !!uploadingMotion || recording.length > 0;
   const motions: MotionControl = {
-    uploading: uploadingMotion, notice: motionNotice,
+    uploading: uploadingMotion, notice: motionNotice, imageReviews,
+    imageBusy: assetUploading,
+    preparingImages: motionPreparation.preparing,
+    openImage: setOpenedImage,
+    replaceImage: uploadAsset,
+    regenerateImage(asset) {
+      setRetryTarget({ kind: "image", asset, apply: file => uploadAsset(asset, file) });
+    },
+    confirmImages(id) {
+      const review = imageReviews.get(id);
+      if (!review?.available || motionBusy) return;
+      motionPreparation.prepare(id, review.signature);
+      setMotionNotice(undefined);
+    },
     async upload(scene,file) {
-      if (recording.length || uploadingMotion) return;
+      const imageReview = imageReviews.get(scene.id);
+      if (recording.length || uploadingMotion || !imageReview?.confirmed) return;
       const token = ++batch.current;
       const id = scene.id;
       setUploadingMotion(id);
@@ -256,7 +319,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
       try {
         const video = await readMotion(file);
         if (token !== batch.current) return;
-        setMotionDraft(prev=>({...prev,[id]:{video,name:file.name,approved:false}}));
+        setMotionDraft(prev=>({...prev,[id]:{...prev[id],video,name:file.name,videoImages:imageReview.signature,approved:false}}));
         setFailed(prev=>prev.filter(item=>item!==id));
         setMotionNotice({id,text:"视频已更新，请重新审核。"});
         setAssetNotice(scene.motion?.title+"已上传 · 待审核");
@@ -272,21 +335,26 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     },
     estimate: motionTime ?? estimate("motion", scan, motionItems.length),
     regenerate(scene) {
-      const original = motionDraft[scene.id]?.name ? scene : review?.data?.groups.flatMap(g=>g.scenes).find(s=>s.id===scene.id);
-      setRetryTarget({kind:"motion",scene,version:motionDraft[scene.id]?.version ?? 0,edit:currentEdits[scene.preview.id],apply:(video:string,version:number)=>{
+      const imageReview = imageReviews.get(scene.id);
+      if (motionBusy || !imageReview?.confirmed) return;
+      const original = motionDraft[scene.id]?.video ? scene : review?.data?.groups.flatMap(g=>g.scenes).find(s=>s.id===scene.id);
+      setRetryTarget({kind:"motion",scene,inputs:imageReview.inputs,version:motionDraft[scene.id]?.version ?? 0,edit:currentEdits[scene.preview.id],apply:(video:string,version:number)=>{
         setMotionNotice(undefined);
-        setMotionDraft(prev=>({...prev,[scene.id]:{video,version,approved:false}}));
+        setMotionDraft(prev=>({...prev,[scene.id]:{...prev[scene.id],video,version,videoImages:imageReview.signature,approved:false}}));
         setAssetNotice(scene.motion?.title + "已更新 · 待审核");
       }, original});
     },
     scenes: motionItems, draft: motionDraft, busy: uploadingMotion ? [uploadingMotion] : recording, failed,
     approve(id,approved) {
+      if (!imageReviews.get(id)?.confirmed || motionItems.find(scene => scene.id === id)?.motion?.unavailable) return;
       setMotionNotice(undefined);
       setAssetNotice("");
       setMotionDraft(prev=>({...prev,[id]:{...prev[id],approved}}));
     },
     async generate(scenes) {
       if (motionBusy) return;
+      scenes = scenes.filter(scene => imageReviews.get(scene.id)?.confirmed);
+      if (!scenes.length) return;
       setMotionTime(estimate("motion", scan, scenes.length, (scenes.length%3-1)*.66));
       const token = ++batch.current;
       const ids = scenes.map(s=>s.id);
@@ -294,8 +362,11 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
       setFailed(prev=>prev.filter(id=>!ids.includes(id)));
       await Promise.all(scenes.map(async scene=>{
         try {
-          const video = await recordMotion(scene, currentEdits[scene.preview.id]);
-          if (token === batch.current) setMotionDraft(prev=>({...prev,[scene.id]:{video}}));
+          const imageReview = imageReviews.get(scene.id)!;
+          const video = await recordMotion(scene, currentEdits[scene.preview.id], 0, imageReview.inputs);
+          if (token === batch.current) setMotionDraft(prev=>({
+            ...prev, [scene.id]: {...prev[scene.id],video,videoImages:imageReview.signature,approved:false},
+          }));
         } catch {
           if (token === batch.current) setFailed(prev=>[...prev,scene.id]);
         } finally {
@@ -309,7 +380,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   for (const scene of previewScenes ?? []) {
     for (const field of scene.palette ?? []) if (!fields.has(field.key)) fields.set(field.key, field);
   }
-  const reviewColors = review?.data?.colors.map((color) => {
+  const reviewColors = review?.data?.colors.filter(color => color.key !== "NaviBar1IconImage").map((color) => {
     if (!fields.has(color.key)) {
       const rgba = colorChannels(color.value ?? "");
       fields.set(color.key, { ...color, field: color.key, generated: true, opacity: rgba ? Math.round(rgba[3] / 2.55) : 100 });
@@ -345,24 +416,21 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   }
 
   const splitMaterials = splitAssets.map(replaceAsset);
-  const extensionScenes = (japan && !review?.data ? [] : getExtensionScenes(review?.data)).map((scene) => ({
-    ...scene, assets: scene.assets.map(replaceAsset),
+  const extensionScenes = (packaged && !review?.data ? [] : getExtensionScenes(reviewData)).map((scene) => ({
+    ...scene, assets: scene.assets.filter(asset => !scene.review?.images.some(image => image.id === asset.id && image.key === "NaviBar1IconImage")).map(replaceAsset),
   }));
-  const extensionMaterials = Array.from(new Map([...(japan ? [] : extendedAssets.map(replaceAsset)), ...extensionScenes.filter((scene) => !scene.baseOnly).flatMap(({ assets }) => assets)]
+  const extensionMaterials = Array.from(new Map([...extensionScenes.filter((scene) => !scene.baseOnly).flatMap(({ assets }) => assets)]
     .map((asset) => [asset.id, asset])).values());
   const currentAssets = index === 3 ? splitMaterials : index === 4 ? extensionMaterials : index === 7 ? previewAssets : [];
   const selectedAsset = currentAssets.find(({ id }) => id === selectedId) ?? currentAssets[0];
   const deliveryAsset = index === 2 ? candidate : index === 6 ? reviewAsset : selectedAsset;
-  const previewScene = previewScenes?.find(({ preview }) => preview.id === selectedAsset?.id);
   const extraAssets = [...splitMaterials, ...extensionMaterials].filter((item) =>
     assetReplacements[item.id] && !previewScenes?.some((scene) => scene.images.some((image) => image.id === item.id)));
-  const extraColors = reviewColors?.filter(({ key }) =>
-    paletteChanges[key] && !previewScenes?.some((scene) => scene.palette?.some((field) => field.key === key)));
-  const activeEdit = selectedAsset && (reviewDrafts[selectedAsset.id] ?? edits[selectedAsset.id]);
   const previewLanguage = translation.draft.targetLanguage;
   const previewTranslations = getPreviewTranslations(translation, previewLanguage);
   const activeStage = index < 5 ? 0 : index - 4;
   const promptGroups = groupsForMoment(index);
+  const showPromptConfig = process.env.NODE_ENV === "development";
   const retryAssetStep = index === 3 ? 3 : availableStep >= 4 ? 4 : availableStep >= 3 ? 3 : undefined;
   const assetGroups = [
     ...(availableStep >= 3 ? [{ step: 3, label: "拆分素材", assets: splitMaterials }] : []),
@@ -434,14 +502,12 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   }
 
   function openMoment(step: number) {
+    if (step === 5) step = 6;
     workspace.current?.removeAttribute("data-pointer-active");
-    setOverview(false);
     setCurrentStep(step);
     setFurthestStep((current) => Math.max(current ?? entry, step));
     setStageTip(undefined);
     setAssetNotice("");
-    setPlaySequence(false);
-    setSequenceFinished(false);
     setSelectedId(step===7 ? reviewAsset?.id ?? "" : "");
     setSplitFocused(false);
     setExtensionSceneId(undefined);
@@ -465,9 +531,9 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   }
 
   function startTheme(subject = theme.trim()) {
-    if (!subject || (japan && !review?.data)) return;
+    if (!subject || (packaged && !review?.data)) return;
     setTheme(subject);
-    reply(subject, "先挑一个主题方向，再选激励物和参考图。");
+    reply(subject, "选择标有「可体验」的主题方向，再选激励物和参考图。");
     setSetup("direction");
     moveGeneration(1);
   }
@@ -512,7 +578,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   async function loadStep(step: GenerationResult, request: string, response: string, assets: Asset[]) {
     if (running.current) return;
     running.current = true;
-    const timing = (step===2 ? "每批 3 张 · " : step===4 ? (scan ? "扫码延展 · " : "转盘延展 · ") : "拆图 · ") + "预计用时约 " + estimate(step,scan,1,((assets.length + messages.length + step) % 7 - 3)/4);
+    const timing = (step===2 ? (assets.length===1 ? "存档 1 张 · " : "每批 3 张 · ") : step===4 ? (scan ? "扫码延展 · " : "转盘延展 · ") : "拆图 · ") + "预计 " + estimate(step,scan,1,((assets.length + messages.length + step) % 7 - 3)/4);
     setPending({ step, estimate:timing });
     if (step === 4 && index !== step) moveGeneration(step);
     setError("");
@@ -535,7 +601,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   }
 
   function generateConcepts(answer: string) {
-    void loadStep(2, answer, `已载入${project}历史主视觉。选用「${selectedTitle}」后可以继续拆图。`, concepts);
+    void loadStep(2, answer, `${project} · 选用「${selectedTitle}」继续拆图。`, concepts);
   }
 
   async function handleLocalDraft(save: boolean) {
@@ -573,6 +639,14 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     }
   }
 
+  function startOver() {
+    const hasWork = theme.trim() || messages.length || rewardFile || styleFile || ipFile || attached.length
+      || translation.changes || Object.keys(currentEdits).length || Object.keys(assetReplacements).length
+      || Object.keys(motionDraft).length || Object.keys(logos).length;
+    if (hasWork && !window.confirm("新对话会清空当前案例的本轮修改，已另存的本机草稿会保留。确定继续吗？")) return;
+    reset();
+  }
+
   function reset() {
     if(!embedded){
       const url=new URL(window.location.href);
@@ -588,10 +662,12 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     setMotionNotice(undefined);
     setRecording([]);
     setFailed([]);
+    motionPreparation.reset();
     setMotionDraft({});
     translation.update(undefined);
     setDraftStatus("");
     setTheme("");
+    setEntryGuide("country");
     setSetup("direction");
     setMessages([]);
     setAttached([]);
@@ -620,12 +696,13 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     if (toolsMenu.current) toolsMenu.current.open = false;
   }
 
-  function scrollToResult(locateColor = false) {
+  function scrollToResult(locateColor = false, motionId?: string) {
     requestAnimationFrame(() => {
       const view = canvas.current;
-      const result = locateColor
+      const motionCard = motionId && workspace.current?.querySelector(`[data-motion-card="${CSS.escape(motionId)}"]`);
+      const result = motionCard || (locateColor
         ? resultAnchor.current?.querySelector("[data-color-preview]")
-        : resultAnchor.current;
+        : resultAnchor.current);
       if (view && result) view.scrollTop += result.getBoundingClientRect().top - view.getBoundingClientRect().top - 68;
     });
   }
@@ -639,18 +716,20 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     setCandidate(recordedConcept);
   }
 
-  function focusExtension(scene: ExtensionScene) {
-    setSelectedId(scene.assets[0].id);
+  function focusExtension(scene: ExtensionScene, asset = scene.assets[0]) {
+    setSelectedId(asset?.id ?? scene.preview.id);
     setExtensionSceneId(scene.id);
     setExtensionView("focus");
     scrollToResult();
   }
 
   function locateColor(key: string) {
+    if (index === 4 && assetScroller.current) colorScroll.current = assetScroller.current.scrollTop;
     if (index !== 4) openMoment(4);
     setFocusedColor(key);
     setExtensionView("color-location");
     scrollToResult(true);
+    requestAnimationFrame(() => replayLocationPulse(workspace.current));
     if (compact) {
       setAssetsOverride(false);
       requestAnimationFrame(() => assetsButton.current?.focus({ preventScroll: true }));
@@ -681,7 +760,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     if(index !== 4) openMoment(4);
     setExtensionView("motion");
     setFocusedMotion(id);
-    scrollToResult();
+    scrollToResult(false, id);
     if(compact) setAssetsOverride(false);
   }
 
@@ -708,10 +787,15 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
       setReviewDrafts((previous) => {
         const next = { ...previous };
         for (const scene of previewScenes ?? []) {
-          if (!scene.images.some((image) => image.id === asset.id)) continue;
+          const image=scene.images.find(i=>i.id===asset.id);
+          if (!image && scene.preview.id !== asset.id) continue;
           const id = scene.preview.id;
           const current: SceneEdit = previous[id] ?? edits[id] ?? defaultEdit;
-          next[id] = { ...current, sources: { ...current.sources, [asset.id]: {
+          if (!image) {
+            next[id] = { ...current, replacement: preview, showLayers: false };
+            continue;
+          }
+          next[id] = { ...current, showLayers:true, states:{...current.states,[stateGroup(scene.id,image.key)]:asset.id}, sources: { ...current.sources, [asset.id]: {
             ...defaultEdit, ...current.sources?.[asset.id], replacement: preview,
           } } };
         }
@@ -745,32 +829,36 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   if (!busy && !openedImage && !promptOpen && index < 5) {
     if (index >= 2) guideTarget = index === 2 && !adopted ? "candidate" : "next-action";
     else if (index === 0) guideTarget = undefined;
+    else if (setup === "mode") guideTarget = hasReferences ? "with-reference" : "no-reference";
+    else if (setup === "ready" && hasCase) guideTarget = "start-case";
     else if (setup === "references" && hasReferences) guideTarget = nextReference?.id ?? "send-references";
     else if (setup === "replaceReward" && rewardFile) guideTarget = "send-reward";
     else if (setup === "reward") guideTarget = "keep-reward";
   }
+  const hasExtensionResult = availableStep >= 4 && !!review?.data;
   const nextActionLabel = index === 2 && adopted ? `确认${selectedTitle}并拆图`
-    : index === 3 ? "继续生成延展图"
-    : index === 4 ? "暂存并进入多语言翻译"
+    : index === 3 ? hasExtensionResult ? "查看延展结果" : "继续生成延展图"
+    : index === 4 ? "暂存并进入设计审核"
     : undefined;
 
   function continueWorkflow() {
     if (busy) return;
     if (index === 2 && adopted) {
-      void loadStep(3, `确定${selectedTitle}，并拆图`, "拆图已就绪，可以继续查看各场景的延展素材。", splitAssets);
+      void loadStep(3, `确定${selectedTitle}，并拆图`, "拆图已完成。", splitAssets);
     } else if (index === 3) {
-      void loadStep(4, "继续生成延展图", "延展结果已更新。请先查看图片、颜色和动效的完成情况，再继续做多语言适配。", extendedAssets);
+      if (hasExtensionResult) openMoment(4);
+      else void loadStep(4, "已发起延展生成", "延展已完成。", extendedAssets);
     } else if (index === 4 && review?.data) {
       setEdits(currentEdits);
-      openMoment(5);
+      openMoment(6);
     }
   }
 
   const stepHint = index === 1
     ? setup === "ready" && !hasCase ? "当前国家仅支持查看配置" : setup === "references" && !hasReferences ? "请上传风格和 IP 参考图各一张" : setupHints[setup]
-    : index === 2 ? adopted ? "主视觉已选用" : "仅存档方案有完整拆图，可放大查看其他方案"
-    : index === 3 ? assetsOpen ? "可在右侧替换单张素材" : "展开素材栏可替换单张素材"
-    : motionBusy ? "动效处理中" : "修改仅本轮保留";
+    : index === 2 ? adopted ? "主视觉已选用" : concepts.length===1 ? "选用存档主视觉后继续拆图" : "仅存档方案有完整拆图，可放大查看其他方案"
+    : index === 3 ? assetsOpen ? "右侧可替换素材" : "展开素材栏可替换素材"
+    : motionBusy ? "动效处理中" : "仅本轮保留，刷新后恢复原案例";
   const setupReplyPosition = index === 1 && !busy
     ? messages.findLastIndex(({ author }) => author === "assistant")
     : -1;
@@ -780,7 +868,8 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     if (busy || !nextActionLabel || (index === 4 && !review?.data)) return null;
     return (
       <button type="button" className={styles.primary} disabled={assetUploading || motionBusy} onClick={continueWorkflow}>
-        {nextActionLabel}{guideTarget === "next-action" && <TurntableGuideHand />}
+        {nextActionLabel}<TurntableAssetIcon name="forward" />
+        {guideTarget === "next-action" && <TurntableGuideHand />}
       </button>
     );
   }
@@ -788,14 +877,10 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   function renderSetupActions() {
     return (
       <div className={styles.inlineReplies} role="group" aria-label="回复当前问题">
-        {setup === "direction" && <div className={styles.directionChoices} role="group" aria-label="主题方向">
-          {(historicalReplay && review?.data?.directions || themeDirections(theme)).map(({ name, detail }) => (
-            <button type="button" key={name} className={styles.utility} onClick={() => {
-              reply(name, rewardQuestion);
-              setSetup("reward");
-            }}><strong>{name}</strong><span>{detail}</span></button>
-          ))}
-        </div>}
+        {setup === "direction" && <TurntableDirectionChoices directions={(historicalReplay && review?.data?.directions) || themeDirections(theme)} onSelect={name => {
+          reply(name, rewardQuestion);
+          setSetup("reward");
+        }} />}
         {setup === "reward" && <>
           {defaultRewardImage && <Artwork asset={{ id: "country-reward", title: `${countryLabel}默认激励物`, size: [72, 72], src: defaultRewardImage }} />}
           <button type="button" className={styles.primary} onClick={() => selectReward(`使用${countryLabel}默认激励物`)}>
@@ -817,8 +902,8 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           <button type="button" className={styles.utility} onClick={() => {
             reply("有参考图", hasReferences ? "可以选用已保存的风格和 IP 参考图，也可以上传。" : "请上传用于主视觉的风格参考图和 IP 参考图。");
             setSetup("references");
-          }}>有参考图</button>
-          <button type="button" className={styles.utility} onClick={() => finishSetup(false)}>无参考图</button>
+          }}>有参考图{guideTarget === "with-reference" && <TurntableGuideHand />}</button>
+          <button type="button" className={styles.utility} onClick={() => finishSetup(false)}>无参考图{guideTarget === "no-reference" && <TurntableGuideHand />}</button>
         </>}
         {setup === "references" && <>
           {hasReferences && <div className={styles.referenceChoices}>
@@ -867,13 +952,13 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           </div>
           {rewardFile && <span>选用激励物：{rewardFile.name}</span>}
           {visualConfigKey==="有参考图主视觉提示词" && <span>主视觉参考图 · {styleFile?.name ?? referenceImages[0]?.title}、{ipFile?.name ?? referenceImages[1]?.title}</span>}
-          {workflow
+          {showPromptConfig && (workflow
             ? <Link target="_blank" className={styles.utility} href={`${promptConfigPath}?gameplay=${gameplay}&group=visual&key=${encodeURIComponent(visualConfigKey)}&country=${country}`}>查看{countryLabel}主视觉配置</Link>
-            : <span>{schema?.error ? "本地配置暂时无法读取。" : "正在读取国家配置…"}</span>}
+            : <span>{schema?.error ? "本地配置暂时无法读取。" : "正在读取国家配置…"}</span>)}
           {hasCase ? <>
-            <p className={styles.setupNote}>当前为本地体验。后续展示「{project}」已有素材，不会使用你的输入或上传图片重新生图。</p>
-            <button className={styles.primary} onClick={()=>generateConcepts("继续体验存档案例")}>继续体验存档案例 →</button>
-          </> : <p className={styles.setupNote}>{countryLabel}目前仅支持配置查看。选择日本或巴西可体验完整流程。</p>}
+            <p className={styles.setupNote}>本地演示使用「{project}」存档，不会根据输入或上传图片重新生成。</p>
+            <button className={styles.primary} onClick={()=>generateConcepts("继续体验存档案例")}>继续体验存档案例 →{guideTarget === "start-case" && <TurntableGuideHand />}</button>
+          </> : <p className={styles.setupNote}>{countryLabel}目前仅支持配置查看。选择美国、日本或巴西可体验完整流程。</p>}
         </>}
       </div>
     );
@@ -890,9 +975,8 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           )}
         </div>
         {index === 4 && <div className={styles.extensionProgress}>
-          {activeResultPosition === -1 && !pending && <p className={styles.generationMeta}>{scan?"扫码延展":"转盘延展"} · 预计用时约 {estimate(4,scan)}</p>}
-          <small>图片、颜色和动效会带入后续步骤，刷新后恢复原案例。</small>
-          <ReviewProgress view={extensionView ?? (fromColors ? "colors" : "canvas")} motions={motions}
+          {activeResultPosition === -1 && !pending && <MimiTime>{scan?"扫码延展":"转盘延展"} · 预计 {estimate(4,scan)}</MimiTime>}
+          <ReviewProgress view={extensionView ?? (fromColors && !reviewData?.colorsPending ? "colors" : "canvas")} motions={motions}
             onChange={(next) => { setFocusedColor(undefined); setExtensionView(next); scrollToResult(); }}
             data={reviewData ? { ...reviewData, colors: reviewColors ?? [] } : undefined} checking={pending?.step === 4} error={review?.error}
             replacements={(_, image) => !!assetReplacements[image.id]} />
@@ -904,7 +988,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
               {concepts.slice(batchIndex*3,batchIndex*3+3).map((asset) => (
               <div className={styles.candidate} key={asset.id}>
                 <button type="button" className={styles.candidatePhone} aria-label={`放大查看${asset.title}`}
-                  onClick={() => setOpenedImage(asset)}><PhonePreview asset={asset} /></button>
+                  onClick={() => setOpenedImage(asset)}>{scan && country === "JP" ? <JpScanSharePreview asset={asset} /> : <PhonePreview asset={asset} />}</button>
                 <span className={styles.candidateLabel}>{asset.title}</span>
                 {asset.id === recordedConcept?.id ? (adopted
                   ? <span className={styles.candidateStatus}>已选用</span>
@@ -918,7 +1002,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           <SplitResults assets={splitMaterials} selected={selectedAsset} onSelect={setOpenedImage}
             focused={splitFocused} onShowAll={() => setSplitFocused(false)} />
         ) : (
-          (extensionView === "motion" ? <MotionList model={motions} selected={focusedMotion} /> : <ExtensionResults scenes={extensionScenes} view={extensionView ?? (fromColors ? "colors" : "canvas")}
+          (extensionView === "motion" ? <MotionList model={motions} selected={focusedMotion} /> : <ExtensionResults scenes={extensionScenes} view={extensionView ?? (fromColors && !reviewData?.colorsPending ? "colors" : "canvas")}
             selected={selectedAsset} activeSceneId={extensionSceneId} colorState={{ country, gameplay, fields, changes: paletteChanges, update: changeExtensionColor, colors: reviewColors, error: review?.error, focusedKey: focusedColor }}
             onFocus={focusExtension} onLocateColor={locateColor} onView={(view) => { setFocusedColor(undefined); setExtensionView(view); scrollToResult(); }} onOpenImage={setOpenedImage} />)
         ))}
@@ -926,12 +1010,12 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
     );
   }
 
-  const delivery = <TurntableDelivery highlightPublish={index===7 && overview} pendingMotions={motionItems.filter(scene=>!motionDraft[scene.id]?.approved).length} asset={overview ? undefined : deliveryAsset} edit={deliveryAsset && currentEdits[deliveryAsset.id]}
-    data={reviewData} extraAssets={extraAssets} saved={currentEdits} translations={previewTranslations} logos={logos} />;
+  const delivery = <TurntableDelivery locale={previewLanguage} highlightPublish={index===7} pendingMotions={motionItems.filter(scene => scene.motion?.unavailable || !imageReviews.get(scene.id)?.confirmed || !motionDraft[scene.id]?.approved).length} asset={index === 7 ? undefined : deliveryAsset} edit={deliveryAsset && currentEdits[deliveryAsset.id]}
+    data={reviewData} extraAssets={extraAssets} saved={currentEdits} translations={previewTranslations} copyModel={translation} logos={logos} />;
 
   return (
     <section className={`${styles.section} ${studio.theme}`} data-nav-open={navOpen} data-assets-open={assetsOpen} data-generation={generation} data-welcome={index < 2}
-      aria-labelledby="turntable-workbench-title">
+      aria-labelledby="turntable-workbench-title" onClickCapture={playPrimaryFeedback}>
       {retryTarget && <RegenerateDialog target={retryTarget} close={()=>setRetryTarget(undefined)} />}
       <div className={styles.sidebar} id="turntable-sidebar"
         onKeyDown={(event) => {
@@ -958,24 +1042,25 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
             <span className={styles.brandMark} aria-hidden="true" />智能换肤平台
           </strong>
         </div>
-        <button type="button" className={styles.startButton} aria-label="新对话" title="新对话" onClick={reset} disabled={busy}>
+        <button type="button" className={styles.startButton} aria-label="新对话" title="新对话" onClick={startOver} disabled={busy || assetUploading || motionBusy || draftBusy}>
           <span aria-hidden="true">＋</span><span className={styles.navText}>新对话</span>
         </button>
         <nav className={styles.navigation} aria-label="工作台阶段">
           <ol className={styles.stages}>
             {stages.map(({ label, step }, stageIndex) => {
-              const unavailable = step > reachableStep;
-              const reason = !hasCase ? `${countryLabel}暂无历史回放。` : `请先完成${stages[stageIndex - 1]?.label ?? "当前步骤"}。`;
+              const privateStage = step === 5;
+              const unavailable = privateStage || step > reachableStep;
+              const reason = privateStage ? "支持多语言翻译，作品集仅展示功能入口。" : !hasCase ? `${countryLabel}暂无历史回放。` : `请先完成${stages[stageIndex === 2 ? 0 : stageIndex - 1]?.label ?? "当前步骤"}。`;
               return <li key={label} data-show-tip={stageTip?.index === stageIndex}>
                 <button type="button" className={studio.control} aria-current={activeStage === stageIndex ? "step" : undefined}
                   aria-disabled={unavailable || busy || !!uploadingMotion || undefined} aria-label={label}
+                  title={privateStage ? reason : undefined} data-portfolio-preview-only={privateStage || undefined}
                   onClick={() => {
                     if (busy || unavailable || uploadingMotion) {
                       setStageTip({ index: stageIndex, text: busy || uploadingMotion ? "正在载入素材，请稍候。" : reason });
                       return;
                     }
                     if (activeStage !== stageIndex) openMoment(step === 0 ? availableStep : step);
-                    else if (overview) setOverview(false);
                     else if (index>=2 && index<=4) scrollToResult();
                     else if (index===0) themeInput.current?.focus();
                     if (toolsMenu.current) toolsMenu.current.open = false;
@@ -990,7 +1075,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           </ol>
         </nav>
         <details className={styles.tools} data-dev={showPromptConfig && !embedded} ref={toolsMenu}>
-          <summary ref={toolsToggle} aria-label="工作台选项" title="工作台选项">•••{navOpen && <span>工作台选项</span>}</summary>
+          <summary ref={toolsToggle} aria-label="工作台选项" title="工作台选项"><TurntableAssetIcon name="more" />{navOpen && <span>工作台选项</span>}</summary>
           <div className={styles.menu}>
             {showPromptConfig && !embedded && hasCase && <>
               {index >= 4 && <button type="button" className={studio.control} disabled={busy || assetUploading || motionBusy || draftBusy}
@@ -999,12 +1084,12 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
                 onClick={() => void handleLocalDraft(false)}>载入本机草稿</button>
               {draftStatus && <p role="status" className={styles.draftStatus}>{draftStatus}</p>}
             </>}
-            {showPromptConfig && country === "BR" && promptGroups.length > 0 && <button type="button" className={studio.control} onClick={() => {
+            {showPromptConfig && caseId === "br" && promptGroups.length > 0 && <button type="button" className={studio.control} onClick={() => {
               if (toolsMenu.current) toolsMenu.current.open = false;
               setPromptOpen(true);
             }}>本步 Prompt</button>}
             {showPromptConfig && <Link href={`${promptConfigPath}?country=${country}&gameplay=${gameplay}`} target="_blank">Prompt 配置</Link>}
-            {!embedded && <Link href="/creative/reskin-agent-platform#turntable-workbench-title">返回作品集</Link>}
+            {!embedded && <Link prefetch={false} href="/creative/manekineko-meme#turntable-workbench-title">返回作品集</Link>}
           </div>
         </details>
       </div>
@@ -1023,9 +1108,10 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
         }}>
         {openedImage && <div className={styles.pictureInner}>
           <header><h2 id="turntable-picture-title">{openedImage.title}</h2>
-            <button type="button" className={styles.iconButton} aria-label="关闭大图" onClick={() => pictureDialog.current?.close()}>×</button>
+            <button type="button" className={styles.iconButton} aria-label="关闭大图" onClick={() => pictureDialog.current?.close()}><TurntableAssetIcon name="close" /></button>
           </header>
-          <Artwork asset={openedImage} />
+          {scan && country === "JP" && concepts.some(asset => asset.id === openedImage.id)
+            ? <JpScanSharePreview asset={openedImage} expanded /> : <Artwork asset={openedImage} />}
         </div>}
       </dialog>
 
@@ -1038,50 +1124,58 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
             <div ref={canvas} className={styles.canvas}>
               {index === 0 && messages.length === 0 ? (
                 <div className={styles.welcome}>
-                  <button type="button" className={styles.emblem} aria-label="点亮首页图标"
-                    onClick={() => setEmblemGlint((count) => count + 1)}>
-                    <span className={styles.emblemArt} aria-hidden="true">
-                      {emblemGlint > 0 && <span key={emblemGlint} className={styles.emblemGlint} />}
-                    </span>
-                  </button>
+                  <Mimi />
                   <h1>从一个主题开始</h1>
                   <div className={styles.casePicker}>
                     <div className={styles.caseSettings}>
-                      <label className={styles.market}>
+                      <label className={`${styles.market} ${styles.entryGuideTarget}`}>
                         <span>国家</span>
-                        <select value={country} onChange={(event) => setCountry(event.target.value as Country)}>
-                          {Object.entries(countries).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                        <select value={entryGuide === "country" ? "" : country} onChange={(event) => {
+                          const next = event.target.value as Country;
+                          setEntryGuide(supportsScan(next) ? "gameplay" : "theme");
+                          setCountry(next);
+                        }}>
+                          <option value="" disabled>选择国家</option>
+                          {Object.entries(countries).map(([code, label]) => <option key={code} value={code} disabled={code === "KR" || code === "US"}>{label}</option>)}
                         </select>
+                        {entryGuide === "country" && <TurntableGuideHand placement="entry" />}
                       </label>
                       <div className={styles.playSelector} role="group" aria-label="玩法">
                         <span>玩法</span>
-                        {japan ? <div className={styles.countryChoices}>
-                          {Object.entries(gameplays).map(([key, name]) => (
-                            <button key={key} type="button" className={styles.utility} aria-pressed={gameplay === key}
-                              onClick={() => setGameplay(key as Gameplay)}>{name}</button>
-                          ))}
-                        </div> : <div className={styles.fixedGameplay}>{gameplays[gameplay]}</div>}
+                        {supportsScan(country) ? <TurntableModeSwitch<Gameplay> label="玩法" value={gameplay}
+                          options={(Object.keys(gameplays) as Gameplay[]).map(key => [key, <>
+                            {gameplays[key]}{entryGuide === "gameplay" && key === gameplay && <TurntableGuideHand placement="entry" />}
+                          </>])}
+                          onChange={key => {
+                            if (entryGuide !== "country") setEntryGuide("theme");
+                            setGameplay(key);
+                          }} /> : <div className={styles.fixedGameplay}>{gameplays[gameplay]}</div>}
                       </div>
                     </div>
                     {!hasCase && <p className={styles.setupNote}>{countryLabel}可体验主题配置，完整案例请选日本或巴西。
-                      <Link className={styles.utility} target="_blank" href={promptConfigPath+"?country="+country+"&gameplay="+gameplay}>打开{countryLabel}配置 ↗</Link>
+                      {showPromptConfig && <Link className={styles.utility} target="_blank" href={promptConfigPath+"?country="+country+"&gameplay="+gameplay}>打开{countryLabel}配置 ↗</Link>}
                     </p>}
                     <form className={styles.startTheme} onSubmit={(e)=>{e.preventDefault();startTheme();}}>
-                      <label htmlFor="turntable-theme">活动主题</label>
+                      <div className={styles.themeHeading}>
+                        <label htmlFor="turntable-theme">活动主题</label>
+                        {hasCase && <button type="button" className={styles.exampleButton} title={exampleTheme}
+                          onClick={() => { setTheme(exampleTheme); setError(""); themeInput.current?.focus(); }}>
+                          填入示例
+                          {entryGuide === "theme" && !theme.trim() && <TurntableGuideHand placement="entry" />}
+                        </button>}
+                      </div>
                       <input ref={themeInput} id="turntable-theme" autoComplete="off" value={theme} placeholder="输入活动主题"
                         onChange={e=>{setTheme(e.target.value);setError("");}} />
-                      {hasCase && <button type="button" className={styles.exampleButton} onClick={()=>{setTheme(exampleTheme);themeInput.current?.focus();}}>
-                        填入示例 · {exampleTheme}</button>}
-                      {japan && review?.error ? <button type="button" className={styles.utility} onClick={()=>void refreshReview().catch(()=>{})}>重新读取</button>
-                        : <button type="submit" className={styles.primary} disabled={!theme.trim() || (japan && !review?.data)}>
-                          {japan && !review?.data ? "读取中…" : hasCase ? "生成主题方向 →" : "体验主题配置 →"}</button>}
+                      {packaged && review?.error ? <button type="button" className={styles.utility} onClick={()=>void refreshReview().catch(()=>{})}>重新读取</button>
+                        : <button type="submit" className={styles.primary} disabled={!theme.trim() || (packaged && !review?.data)}>
+                          {packaged && !review?.data ? "读取中…" : hasCase ? "生成主题方向 →" : "体验主题配置 →"}</button>}
                     </form>
                   </div>
                   {error && <p className={styles.error} role="alert">{error}</p>}
                 </div>
               ) : (
                 <div className={styles.conversationFeed} role="log" aria-label="对话记录" aria-live="polite">
-                  {messages.length > 0 && <p className={styles.botBubble}><span className={styles.brandMark} aria-hidden="true" />{countryLabel} · 这次想做什么主题？</p>}
+                  {messages.length > 0 && <p className={styles.botBubble}><MimiIcon variant="avatar" />{countryLabel} · 这次想做什么主题？</p>}
                   {messages.map((message, position) => {
                     const last = position === messages.length - 1 && !pendingWork;
                     const result = message.author === "assistant" ? message.result : undefined;
@@ -1089,7 +1183,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
                       <div ref={last ? latestMessage : undefined} key={position}
                         className={message.author === "user" ? styles.userBubble : styles.assistantTurn}>
                         {message.author === "assistant" && message.estimate && (
-                          <p className={styles.generationMeta}>{message.estimate}</p>
+                          <MimiTime>{message.estimate}</MimiTime>
                         )}
                         <div className={styles.replyTextRow}>
                           <p>{message.text}</p>
@@ -1115,7 +1209,7 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
                   })}
                   {activeResultPosition === -1 && renderResult()}
                   {pending && pendingWork && <div ref={latestMessage} className={`${styles.assistantTurn} ${styles.thinking}`} role="status">
-                    <span className={styles.thinkingDots} aria-hidden="true"><i /><i /><i /></span>{pendingWork.title}<span className={styles.generationMeta}>{pending.estimate}</span>
+                    <MimiIcon variant="thinking" /><span className={styles.thinkingLabel}>{pendingWork.title}<span className={styles.generationMeta}>{pending.estimate}</span></span>
                   </div>}
                   {error && <p className={styles.error} role="alert">{error}</p>}
                 </div>
@@ -1124,27 +1218,26 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
 
             {index > 0 && <footer className={styles.workflowFooter}>
               {index===1 && !busy && <button type="button" className={styles.utility} onClick={backSetup}>← {setup==="direction" ? "修改主题" : "上一步"}</button>}
-              {index===4 && motionItems.length>0 && <button type="button" className={styles.utility} disabled={busy} onClick={()=>{
+              {index===4 && motionItems.length>0 && <button type="button" className={studio.toolIcon} disabled={busy}
+                title={extensionView==="motion" ? "查看图片" : "查看动效"}
+                aria-label={extensionView==="motion" ? "查看图片" : "查看动效"} onClick={()=>{
                 setExtensionView(extensionView==="motion" ? "canvas" : "motion");
                 setFocusedColor(undefined);
                 scrollToResult();
-              }}>{extensionView==="motion" ? "查看图片" : "查看动效 · "+motionItems.length}</button>}
-              <span role="status">{pendingWork?.title ?? stepHint}</span>
-              {renderNextAction()}
+              }}><TurntableAssetIcon name={extensionView==="motion" ? "image" : "film"} /></button>}
+              <div className={styles.workflowActions}>
+                <span role="status"><TurntableAssetIcon name="info" />{pendingWork?.title ?? stepHint}</span>
+                {renderNextAction()}
+              </div>
             </footer>}
           </section>
-        ) : index === 5 ? (
-          <TurntableStageFrame title="多语言翻译" detail={project} actions={delivery}>
-            <TranslationStage model={translation} onNext={() => openMoment(6)} />
-          </TurntableStageFrame>
         ) : index === 6 ? (
           <TurntableStageFrame title="设计审核及改图" detail={project} actions={delivery}>
-            {reviewData ? <TurntableReviewStage motions={motions} data={reviewData} editorState={reviewEditor} onEditorState={setReviewEditor} initialAssetId={selectedId || reviewAsset?.id || ""} onSelection={setReviewAsset} saved={edits} drafts={reviewDrafts} logos={logos}
+            {reviewData ? <TurntableReviewStage copyModel={translation} motions={motions} data={reviewData} editorState={reviewEditor} onEditorState={setReviewEditor} initialAssetId={selectedId || reviewAsset?.id || ""} onSelection={setReviewAsset} saved={edits} drafts={reviewDrafts} logos={logos}
               onLogoFile={(key, image) => setLogos((current) => ({ ...current, [key]: image }))}
               getCopy={(language, scene) => getPreviewTranslations(translation, language)[scene] ?? []}
-              onDraft={(id, edit) => setReviewDrafts((current) => ({
-                ...current, [id]: typeof edit === "function" ? edit(current[id]) : edit,
-              }))}
+              onDraft={(id, edit) => setReviewDrafts((current) =>
+                updateSceneDraft(current, edits, previewScenes, id, edit))}
               onSave={(id, edit) => setEdits((current) => ({ ...current, [id]: edit }))}
               onNext={(assetId) => { setEdits(currentEdits); openMoment(7); setSelectedId(assetId); }} />
               : <p className={reviewStyles.note} role="status">{review?.error ? <button type="button" className={styles.utility} onClick={()=>void refreshReview().catch(()=>{})}>审核素材读取失败，点击重试</button> : "正在载入审核场景…"}</p>}
@@ -1154,70 +1247,9 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
             {review?.error ? <button className={styles.utility} type="button" onClick={() => void refreshReview().catch(() => {})}>预览加载失败，点击重试</button> : "正在加载整页预览…"}
           </div>
         ) : (
-          <TurntableStageFrame title={overview ? "全局预览" : "整页预览"} detail={project} actions={delivery}>
-            {overview && reviewData ? <TurntableOverview data={reviewData} edits={currentEdits} logos={logos}
-              images={[...splitMaterials,...extensionMaterials]} motionDraft={motionDraft} selected={selectedAsset.id}
-              openScene={id=>{setSelectedId(id);setOverview(false);}} back={()=>setOverview(false)}/> : <>
-            <div className={studio.stageGrid}>
-              <nav className={styles.previewPages} data-stage-pane="list" aria-label="预览页面">
-                <h3>页面列表</h3>
-                {motionScenes.length > 0 && <button type="button" className={studio.control} aria-pressed={playSequence}
-                  onClick={() => {
-                    if (playSequence) { setPlaySequence(false); return; }
-                    setSelectedId(motionScenes[0].preview.id);
-                    setSequenceFinished(false);
-                    setPlaySequence(true);
-                  }}>{playSequence ? "结束连续播放" : `连续播放动效 · ${motionScenes.length}`}</button>}
-                {(japan && review?.data ? review.data.groups.map((group) => ({
-                  title: group.title, pages: group.scenes.map((item) => item.preview),
-                })) : [{ title: "", pages: previewAssets }]).map(({ title: groupName, pages }) => (
-                  <div key={groupName}>
-                    {groupName && <h4>{groupName}</h4>}
-                    {pages.map(({ id, title }) => (
-                  <button key={id} type="button" className={studio.control} aria-current={id === selectedAsset.id}
-                    onClick={() => { setPlaySequence(false); setSequenceFinished(false); setSelectedId(id); }}>{title}
-                    {motionScenes.some(({ preview }) => preview.id === id) && <small className={styles.motionLabel}>动效</small>}
-                  </button>
-                    ))}
-                  </div>
-                ))}
-              </nav>
-              <div className={styles.finalResult} data-stage-pane="main">
-                <ResultPanel key={selectedAsset.id} selected={selectedAsset} scene={previewScene} edit={activeEdit} logos={logos}
-                  playSequence={playSequence} stopSequence={() => setPlaySequence(false)} onMotionEnd={() => {
-                    const position = motionScenes.findIndex(({ preview }) => preview.id === selectedAsset.id);
-                    const next = motionScenes[position + 1];
-                    if (next) setSelectedId(next.preview.id);
-                    else { setPlaySequence(false); setSequenceFinished(true); }
-                  }} />
-              </div>
-              <aside key={selectedAsset.id} className={styles.previewInspector} data-stage-pane="inspector" aria-label="预览信息">
-                <h3>页面信息</h3>
-                <dl><dt>页面</dt><dd>{selectedAsset.title}</dd><dt>画面尺寸</dt><dd>{selectedAsset.size.join(" × ")} px</dd>
-                  <dt>改图状态</dt><dd>{reviewDrafts[selectedAsset.id] && reviewDrafts[selectedAsset.id] !== edits[selectedAsset.id]
-                    ? "正在预览未保存的改图" : edits[selectedAsset.id] ? "已应用本地改图" : "使用素材包原图"}</dd>
-                  <dt>动效</dt><dd>{previewScene?.motion ? previewScene.motion.unavailable ? "待生成，可返回设计审核补齐" : previewScene.motion.title + (motionDraft[previewScene.id]?.approved ? " · 已通过" : " · 待审核") : "此场景暂无动效"}</dd></dl>
-                {previewScene && <PreviewChanges scene={previewScene} edit={activeEdit} changes={paletteChanges} />}
-                {(!!extraAssets.length || !!extraColors?.length) && <div className={styles.changeList}>
-                  <h4>其他暂存素材</h4>
-                  {extraAssets.map((item) => <div key={item.id}><Artwork asset={item} />{item.title}</div>)}
-                  {extraColors?.map((color) => <div key={color.key}>{color.label} · {color.value}</div>)}
-                </div>}
-                {!!previewTranslations[selectedAsset.id]?.length && <>
-                  <h4>文案 · {previewLanguage}</h4>
-                  <ul className={styles.previewCopy} lang={previewLanguage}>
-                    {previewTranslations[selectedAsset.id].map((value) => <li key={value}>{value}</li>)}
-                  </ul>
-                </>}
-              </aside>
-            </div>
-            <footer className={studio.stageFooter}>
-              <button type="button" className={styles.utility} onClick={() => { openMoment(6); setSelectedId(selectedAsset.id); }}>返回设计审核</button>
-              {sequenceFinished && <span role="status">已播放全部 {motionScenes.length} 段动效</span>}
-              <button className={styles.primary} disabled={!reviewData} onClick={()=>{
-                setPlaySequence(false);setSequenceFinished(false);setOverview(true);
-              }}>全局预览 · {previewScenes?.length} 个场景</button>
-            </footer></>}
+          <TurntableStageFrame title="场景预览" detail={project} actions={delivery}>
+            {reviewData && <TurntableOverview data={reviewData} edits={currentEdits} logos={logos}
+              back={() => { openMoment(6); setSelectedId(reviewAsset?.id ?? ""); }} />}
           </TurntableStageFrame>
         )}
       </div>
@@ -1242,24 +1274,26 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
           <button type="button" className={styles.iconButton} aria-label="收起素材栏" onClick={() => {
             setAssetsOverride(false);
             requestAnimationFrame(() => assetsButton.current?.focus());
-          }}>×</button>
+          }}><TurntableAssetIcon name="close" /></button>
         </header>
         {assetNotice && <p className={styles.assetNotice} role="status">{assetNotice}</p>}
-        <div className={styles.assetGroups}>
-          {assetGroups.length === 0 && <p className={styles.emptyAssets}>拆图完成后，素材会出现在这里。</p>}
+        <div ref={assetScroller} className={styles.assetGroups}>
+          {assetGroups.length === 0 && <p className={styles.emptyAssets}>等待拆图完成</p>}
           {assetGroups.map(({ step, label, assets }) => (
-            <details key={step} className={styles.assetGroup} open={index === step && (step === 3 || ["focus","canvas"].includes(extensionView ?? (fromColors ? "colors":"canvas")))}>
+            <details key={step} className={styles.assetGroup} open={index === step && (step === 3 || ["focus","canvas"].includes(extensionView ?? (fromColors && !reviewData?.colorsPending ? "colors":"canvas")))}>
               <summary><span className={styles.folderIcon} aria-hidden="true" />{label}<small>{assets.length}</small></summary>
-              <ul>
-                {assets.map((asset) => (
+              <AssetSceneRows items={assets} scenes={extensionScenes}
+                owner={(asset, scene) => scene.assets.some(item => item.id === asset.id)}
+                selected={asset => index === step && selectedAsset?.id === asset.id}
+                render={asset => (
                   <li key={asset.id} className={styles.assetRow} data-selected={index === step && selectedAsset?.id === asset.id}>
                     <button type="button" className={styles.assetTitle} aria-label={asset.title} title={asset.title}
                       disabled={busy} onClick={() => showAsset(step, asset)}>
                       <Artwork asset={asset} /><span>{asset.title}</span>
                     </button>
                     <div className={styles.assetActions}>
-                      <button type="button" title="查看" aria-label={`查看 ${asset.title}`} disabled={busy}
-                        onClick={() => showAsset(step, asset)}><TurntableAssetIcon name="view" /></button>
+                      <button type="button" title="定位素材" aria-label={`定位 ${asset.title}`} disabled={busy}
+                        onClick={() => showAsset(step, asset)}><TurntableAssetIcon name="locate" /></button>
                       <RetryButton label={"重新生成 " + asset.title} disabled={busy || assetUploading} onClick={()=>setRetryTarget({
                         kind:"image",asset,apply:async file=>{
                           const applied = await uploadAsset(asset,file);
@@ -1281,30 +1315,30 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
                         onClick={() => downloadAsset(asset)}><TurntableAssetIcon name="download" /></button>
                     </div>
                   </li>
-                ))}
-              </ul>
+                )} />
             </details>
           ))}
-          {availableStep >= 4 && <details className={styles.assetGroup}
+          {availableStep >= 4 && !reviewData?.colorsPending && <details className={styles.assetGroup}
             open={index === 4 && (extensionView === "colors" || extensionView === "color-location" || (!extensionView && fromColors))}>
             <summary><span className={styles.folderIcon} aria-hidden="true" />生成颜色<small>{reviewColors ? `${generatedColorCount}/${reviewColors.length}` : "—"}</small></summary>
-            {reviewColors?.length ? <ul>
-              {reviewColors.map(({ key, label, value }) => (
+            {reviewColors?.length ? <AssetSceneRows items={reviewColors} scenes={extensionScenes} preserveOpen
+              owner={(color, scene) => !!scene.colors?.includes(color.key)}
+              selected={color => index === 4 && extensionView === "color-location" && focusedColor === color.key}
+              render={({ key, label, value }) => (
                 <li key={key} className={styles.assetRow} data-selected={index === 4 && extensionView === "color-location" && focusedColor === key}>
                   <button type="button" className={styles.assetTitle} disabled={busy}
                     onClick={() => locateColor(key)}>
-                    <span className={styles.assetSwatch} data-missing={!value} style={{ backgroundColor: paint(value) || undefined }} aria-hidden="true" />
-                    <span className={styles.assetColorText}><strong>{label}</strong><code>{key}</code><small>{value ?? "待审核"}</small></span>
+                    <span className={styles.assetSwatch} data-missing={!value} style={{ background: paint(value,key) || undefined }} aria-hidden="true" />
+                    <span className={styles.assetColorText}><strong>{label}</strong><TurntableFieldKey value={key} /><small>{value ?? "待审核"}</small></span>
                   </button>
                   <div className={styles.assetActions}>
                     <button type="button" title={`定位 ${label}`} aria-label={`定位 ${key}`} disabled={busy}
-                      onClick={() => locateColor(key)}><TurntableAssetIcon name="view" /></button>
+                      onClick={() => locateColor(key)}><TurntableAssetIcon name="locate" /></button>
                     <RetryButton label={"重新生成 " + key} disabled={busy || !!fields.get(key)?.readonly || fields.get(key)?.options?.length===1}
                       onClick={()=>retryColor(key)} />
                   </div>
                 </li>
-              ))}
-            </ul> : <p className={styles.emptyAssets}>{review?.error ? "色值读取失败。" : reviewColors ? "暂无生成色值。" : "正在载入色值…"}</p>}
+              )} /> : <p className={styles.emptyAssets}>{review?.error ? "色值读取失败。" : reviewColors ? "暂无生成色值。" : "正在载入色值…"}</p>}
           </details>}
           {availableStep >= 4 && motionItems.length>0 && <details className={styles.assetGroup} open={index===4 && extensionView==="motion"}>
             <summary><span className={styles.folderIcon} aria-hidden="true" />动效素材<small>{motionScenes.length}/{motionItems.length}</small></summary>
@@ -1313,13 +1347,16 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
               const missing=scene.motion!.unavailable;
               return <li key={scene.id} className={styles.assetRow} data-selected={extensionView==="motion" && focusedMotion===scene.id}>
                 <button className={styles.assetTitle} disabled={busy} onClick={()=>locateMotion(scene.id)}>
-                  <Artwork asset={scene.preview}/><span className={styles.motionTitle}>{title}
-                    <small>{uploadingMotion===scene.id?"读取中…":recording.includes(scene.id)?"生成中…":failed.includes(scene.id)?"生成失败":missing?"待生成":motionDraft[scene.id]?.approved?"已通过":"待审核"}</small>
+                  {scene.motion!.stale || !scene.motion!.file ? <Artwork asset={scene.preview}/> :
+                    <video className={styles.motionThumbnail} src={motionPreviewUrl(scene.motion!.file) + "#t=0.5"}
+                      preload="metadata" muted playsInline aria-hidden="true" />}
+                  <span className={styles.motionTitle}>{title}
+                    <small>{uploadingMotion===scene.id?"读取中…":recording.includes(scene.id)?"生成中…":failed.includes(scene.id)?"生成失败":scene.motion!.stale?"待重新生成":!imageReviews.get(scene.id)?.confirmed?"待确认图片":missing?"待生成":scene.motion!.file.startsWith("data:")?"本地预览":"AI 线上质检已通过"}{!missing && imageReviews.get(scene.id)?.confirmed && (motionDraft[scene.id]?.approved ? " · 人工已确认" : " · 待人工审核")}</small>
                   </span>
                 </button>
                 <div className={styles.assetActions}>
-                  <button title="查看动效" aria-label={"查看动效 "+title} disabled={busy} onClick={()=>locateMotion(scene.id)}><TurntableAssetIcon name="view"/></button>
-                  <RetryButton label={(missing?"生成动效 ":"重新生成 ")+title} disabled={busy || motionBusy}
+                  <button title="定位动效" aria-label={"定位动效 "+title} disabled={busy} onClick={()=>locateMotion(scene.id)}><TurntableAssetIcon name="locate"/></button>
+                  <RetryButton label={(missing?"生成动效 ":"重新生成 ")+title} disabled={busy || motionBusy || !imageReviews.get(scene.id)?.confirmed}
                     onClick={()=>{if(missing){locateMotion(scene.id);motions.generate([scene]);}else motions.regenerate(scene);}}/>
                   <MotionFiles compact scene={scene} model={motions}/>
                 </div>
@@ -1333,72 +1370,40 @@ function CaseWorkbench({ embedded = false, showPromptConfig = false, initialStep
   );
 }
 
+function AssetSceneRows<T>({ items, scenes, owner, selected, render, preserveOpen }: {
+  preserveOpen?: boolean;
+  items: readonly T[];
+  scenes: ExtensionScene[];
+  owner: (item: T, scene: ExtensionScene) => boolean;
+  selected: (item: T) => boolean;
+  render: (item: T) => ReactNode;
+}) {
+  const byScene = new Map<string, { title: string; items: T[] }>();
+  const remaining: T[] = [];
+  const unassigned = new Set(items);
+  for (const scene of scenes) {
+    const matches = Array.from(unassigned).filter(item => owner(item, scene));
+    if (!matches.length) continue;
+    const group = byScene.get(scene.group);
+    if (group) group.items.push(...matches);
+    else byScene.set(scene.group, { title: scene.group, items: matches });
+    for (const item of matches) unassigned.delete(item);
+  }
+  remaining.push(...unassigned);
+  if (!byScene.size) return <ul>{items.map(render)}</ul>;
+  if (remaining.length) byScene.set("unassigned", { title: "通用素材", items: remaining });
+  return <>
+    {Array.from(byScene, ([id, group]) => (
+      <details key={id} className={styles.assetSubgroup} open={preserveOpen ? undefined : group.items.some(selected) || undefined}
+        ref={preserveOpen ? panel => { if (panel && group.items.some(selected)) panel.open = true; } : undefined}>
+        <summary data-primary={id === "主视觉" || undefined}>{group.title}<small>{group.items.length}</small></summary>
+        <ul>{group.items.map(render)}</ul>
+      </details>
+    ))}
+  </>;
+}
+
 function RetryButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
   return <button type="button" className={`${styles.iconButton} ${styles.retryButton}`} aria-label={label} title={label}
     disabled={disabled} onClick={onClick}><TurntableAssetIcon name="replay" /></button>;
-}
-
-function ResultPanel({ selected, scene, edit, logos, playSequence, stopSequence, onMotionEnd }: {
-  selected: Asset;
-  scene?: ReviewScene;
-  edit?: SceneEdit;
-  logos: LogoFiles;
-  playSequence: boolean;
-  stopSequence: () => void;
-  onMotionEnd: () => void;
-}) {
-  const [zoom, setZoom] = useState(100);
-  const [view, setView] = useState<"scene" | "motion">("scene");
-  const [motionError, setMotionError] = useState(false);
-  const motion = scene?.motion && !scene.motion.unavailable ? scene.motion : undefined;
-  const showMotion = !!motion && (view === "motion" || playSequence);
-
-  return (
-    <section className={styles.resultPanel} aria-label={selected.title}>
-      <div className={styles.resultPreviewHead}>
-        <div><strong>{selected.title}</strong><small>{selected.size.join(" × ")} px</small></div>
-        {motion && <div className={styles.zoomControls} role="group" aria-label="预览模式">
-          <button type="button" className={styles.utility} aria-pressed={!showMotion}
-            onClick={() => { stopSequence(); setView("scene"); }}>场景画面</button>
-          {motion && <button type="button" className={styles.utility} aria-pressed={showMotion}
-            onClick={() => { setMotionError(false); setView("motion"); }}>播放动效</button>}
-        </div>}
-        {!showMotion && <div className={styles.zoomControls} role="group" aria-label="预览缩放">
-          <button type="button" className={studio.control} aria-label="缩小预览" disabled={zoom <= 75} onClick={() => setZoom(zoom - 25)}>−</button>
-          <button type="button" className={studio.control} aria-label="恢复预览比例" disabled={zoom===100} onClick={() => setZoom(100)}>{zoom}%</button>
-          <button type="button" className={studio.control} aria-label="放大预览" disabled={zoom >= 175} onClick={() => setZoom(zoom + 25)}>＋</button>
-        </div>}
-      </div>
-      <div className={styles.previewSurface} role="region" aria-label={showMotion ? "动效预览" : "图片预览"}>
-        {showMotion && motion ? <figure className={styles.finalMotion}>
-          <video src={motionUrl(motion.file)} aria-label={motion.title}
-            controls autoPlay muted playsInline preload="metadata" onEnded={playSequence ? onMotionEnd : undefined}
-            onError={() => { setMotionError(true); stopSequence(); setView("motion"); }} />
-          <figcaption>{motion.title}{motion.note && <p>{motion.note}</p>}</figcaption>
-          {motionError && <p role="alert">动效载入失败。可切回场景画面后重试。</p>}
-        </figure> : <div className={styles.previewImage} style={{ "--preview-scale": zoom / 100 } as CSSProperties}>
-          <TurntableReviewPreview asset={selected} scene={scene} edit={edit} logos={logos} />
-        </div>}
-      </div>
-    </section>
-  );
-}
-
-function PreviewChanges({ scene, edit, changes }: { scene: ReviewScene; edit?: SceneEdit; changes: PaletteChanges }) {
-  const images = scene.images.filter((image) => edit?.sources?.[image.id]?.replacement);
-  const colors = scene.palette?.filter((field) => changes[field.key]) ?? [];
-  if (!images.length && !colors.length) return null;
-  return <div className={styles.changeList}>
-    <h4>本轮修改</h4>
-    <small>下列修改已暂存，整页截图保留原样。</small>
-    {images.map((image) => <div key={image.id}>
-      <Artwork asset={image} edit={edit?.sources?.[image.id]} />{image.title}
-    </div>)}
-    {colors.map(({ key, label }) => {
-      const { value, opacity } = changes[key];
-      return <div key={key}><span style={{ background: paint(value), opacity: (opacity ?? 100) / 100 }} />
-        <div>{label}<code>{value}{opacity !== undefined ? " · " + opacity + "%" : ""}</code></div>
-      </div>;
-    })}
-  </div>;
 }

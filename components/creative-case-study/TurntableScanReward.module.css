@@ -1,0 +1,33 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  pointer-events: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.viewport[data-locked="true"], button .viewport { pointer-events: none; overflow: hidden; }
+.sheet {
+  display: block;
+  width: 100%;
+  aspect-ratio: 390 / 1320;
+  position: relative;
+  overflow: hidden;
+  font: 400 14px/1.2 "TikTok Sans", system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  text-align: center;
+  white-space: normal;
+}
+.sheet .part {
+  position:absolute;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow-wrap:anywhere;
+  z-index:2;
+  pointer-events:none;
+  line-height:1.18;
+}
+.glyph { width:4.2cqw; height:4.2cqw; mask-size:contain; mask-repeat:no-repeat; background:currentColor; }
+.mark { composes: locationPulse from "./TurntableStudio.module.css"; z-index: 10; }
+.part[data-live-field="avatar"] { overflow: hidden; border-radius: 50%; }

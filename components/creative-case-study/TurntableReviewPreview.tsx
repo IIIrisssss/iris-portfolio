@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+import { isScanReward } from "./TurntableSceneLayout";
+import { SceneLayers } from "./TurntableSceneLayers";
+import { fieldShape, regionFor } from "./TurntableLiveFields";
 import { imageArea } from "./TurntableImageAreas";
 import { turntableColorLocations } from "./TurntableColorLocations";
 import { PhoneFrame } from "./TurntablePhonePreview";
@@ -7,6 +9,15 @@ import type { LogoFiles, SceneEdit } from "./TurntableSceneEdit";
 import type { ReviewScene } from "./TurntableReviewData";
 import type { Asset } from "./TurntableWorkbenchAssets";
 import styles from "./TurntableReviewStage.module.css";
+
+export function replayLocationPulse(container: ParentNode | null) {
+  container?.querySelectorAll("[data-location-pulse]").forEach(marker => {
+    for (const animation of marker.getAnimations()) {
+      animation.currentTime = 0;
+      animation.play();
+    }
+  });
+}
 
 const colorAreas: Record<string, { scene: string; box: [number, number, number, number] }> = {
   AssetAreaCardBgColor: { scene: "main", box: [10, 18, 84, 15] },
@@ -18,13 +29,10 @@ const colorAreas: Record<string, { scene: string; box: [number, number, number, 
   TimeTextColor: { scene: "main", box: [17, 13, 67, 4] },
   ShareImageTitleColor: { scene: "og", box: [7, 45, 87, 5] },
   ShareImageTextColor: { scene: "og", box: [7, 50, 87, 6] },
-  lynx_feed_banner_pictures01_title_color: { scene: "feed", box: [7, 75, 85, 7] },
-  lynx_feed_banner_pictures01_subtitle_color: { scene: "feed", box: [7, 81, 85, 6] },
-  lynx_feed_banner_pictures01_not_interest_button_content_color: { scene: "feed", box: [5, 88, 45, 8] },
-  lynx_feed_banner_pictures01_not_interest_button_background_color: { scene: "feed", box: [5, 88, 45, 8] },
 };
 
 export function colorArea(sceneId: string, key: string) {
+  if(sceneId==="feed")return undefined; // Placement comes from the current card layout.
   const area = colorAreas[key];
   if (area?.scene === sceneId) return area.box;
   const mapped = turntableColorLocations[key]?.find((item) => item.sceneId === sceneId);
@@ -45,37 +53,31 @@ export function colorArea(sceneId: string, key: string) {
   return undefined;
 }
 
-export function TurntableReviewPreview({ asset, scene, edit, logos, className, focusedColor, focusedImage }: {
-  asset: Asset; scene?: ReviewScene; edit?: SceneEdit; logos: LogoFiles; className?: string; focusedColor?: string; focusedImage?: string;
+export function TurntableReviewPreview({ asset, scene, edit, logos, className, focusedColor, focusedImage, selectedImage, motion, manualMotion }: {
+  asset: Asset; scene?: ReviewScene; edit?: SceneEdit; logos: LogoFiles; className?: string; focusedColor?: string; focusedImage?: string; selectedImage?: string; manualMotion?: boolean; motion?: NonNullable<ReviewScene["motion"]>;
 }) {
-  const share = scene?.id === "og" ? scene.images.find(({ key }) => key === "ShareImage") : undefined;
-  const shareEdit = share && edit?.sources?.[share.id];
+  const region=scene && focusedColor && !focusedImage ? regionFor(scene,focusedColor) : undefined;
   const area = scene && focusedImage ? imageArea(scene, focusedImage)
-    : scene && focusedColor ? colorArea(scene.id, focusedColor) : undefined;
-  const assetButtonMode = edit?.colorChoices?.["turn_table.AssetAreaActionDisabledTextColor"];
-  const feedButtonMode = edit?.colorChoices?.["turn_table.feed-cancel-style"];
-  const mode = scene?.id === "main" ? assetButtonMode : scene?.id === "feed" ? feedButtonMode : undefined;
-  const buttonArea = scene?.id === "main" ? colorAreas.AssetAreaActionDisabledTextColor.box
-    : colorAreas.lynx_feed_banner_pictures01_not_interest_button_content_color.box;
+    : scene && focusedColor ? region?.box ?? colorArea(scene.id, focusedColor) : undefined;
+  const mode=scene?.id==="main" ? edit?.colorChoices?.["turn_table.AssetAreaActionDisabledTextColor"] : undefined;
+  const buttonArea=colorAreas.AssetAreaActionDisabledTextColor.box;
   return (
-    <PhoneFrame className={className}>
-      <SceneArtwork fillFrame asset={asset} edit={edit} logos={logos} />
-      {share && shareEdit && (
-        <div className={styles.sceneShareOverlay}>
-          <SceneArtwork asset={share} edit={shareEdit} logos={logos} />
-        </div>
-      )}
-      {mode !== undefined && (
+    <PhoneFrame className={className} ratio={scene ? 390/844 : asset.size[0] / asset.size[1]}>
+      <div className={styles.capture}>
+      <SceneArtwork fillFrame asset={asset} edit={edit?.replacement && (motion || selectedImage!=="scene" && (selectedImage || focusedImage || edit.showLayers)) ? {...edit,replacement:undefined} : edit} logos={logos}>
+        {scene && <SceneLayers scene={scene} edit={edit} logos={logos} selected={focusedImage||selectedImage}
+          focus={focusedImage} motion={motion} manualMotion={manualMotion} highlight={(focusedColor === "ProfileWithdrawBgOffColor" || focusedColor === "AssetAreaActionDisabledTextColor") || isScanReward(scene) || (scene.id === "jpNewYearTask" || scene.preview.id.endsWith("-task-multi")) ? focusedColor : undefined}/>}
+      </SceneArtwork>
+      {mode !== undefined && scene?.market !== "br" && (
         <span className={styles.modeSample}
           style={{ left: `${buttonArea[0]}%`, top: `${buttonArea[1]}%`, width: `${buttonArea[2]}%`, height: `${buttonArea[3]}%`,
             color: mode === 0 ? "#292624" : "#fff", background: mode === 0 ? "#ddd5d0" : "#443837" }}>
-          {asset.id.startsWith("review-page-jp-")
-            ? (scene?.id === "main" ? "換金" : "また今度")
-            : (scene?.id === "main" ? "Sacar" : "Não tenho interesse")}
+          {asset.id.startsWith("review-page-jp-") ? "換金" : "Sacar"}
         </span>
       )}
-      {area && <span className={styles.colorMarker} aria-hidden="true"
-        style={{ left: `${area[0]}%`, top: `${area[1]}%`, width: `${area[2]}%`, height: `${area[3]}%` } as CSSProperties} />}
+      {area && scene?.id !== "jpNewYearTask" && !scene?.preview.id.endsWith("-task-multi") && !isScanReward(scene) && <span key={focusedImage || focusedColor} data-location-pulse className={styles.colorMarker} data-image-location={focusedImage || undefined} aria-hidden="true"
+        style={{ left: `${area[0]}%`, top: `${area[1]}%`, width: `${area[2]}%`, height: `${area[3]}%`, ...fieldShape(region,scene) }} />}
+      </div>
     </PhoneFrame>
   );
 }

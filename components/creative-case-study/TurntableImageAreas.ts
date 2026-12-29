@@ -1,43 +1,54 @@
 import type { ColorBounds } from "./TurntableColorLocations";
 import type { ReviewScene } from "./TurntableReviewData";
 
-// Percentages within the original phone captures. These mark regions, not editable layers.
+// Percentages of the full capture. A per-instance rect takes precedence, so one
+// field can appear at different coordinates in different states of a page.
 const areas: Record<string, ColorBounds> = {
-  PageBg01Image: [2, 2, 96, 96], PageTitleImage: [15, 5, 70, 8],
-  SpinWheelBaseImage: [9, 68, 82, 10], SpinWheelImage: [3, 32, 94, 44],
-  SpinWheelCenterImage: [40, 49, 20, 10], SpinWheelPointerImage: [42, 29, 16, 12],
-  IPImage: [0, 57, 34, 20], AssetAreaEndAssetIcon: [74, 19, 18, 8],
-  AssetIcon03Image: [9, 36, 82, 35], ButtonImage03Image: [25, 78, 50, 13],
-  ButtonImage04Image: [25, 78, 50, 13], FingerImage: [36, 76, 30, 18],
-  ButtonImage01Image: [1, 80, 22, 12], ButtonIcon01Image: [2, 80, 17, 7],
-  ButtonImage02Image: [77, 80, 22, 12], ButtonIcon02Image: [81, 79, 16, 7],
-  TributeEntryIconImage: [77, 62, 21, 13], TributeEntryButtonImage: [77, 65, 21, 13],
-  NaviBar1IconImage: [2, 3, 13, 8], NaviBar2IconImage: [62, 3, 12, 8],
-  NaviBar3IconImage: [74, 3, 12, 8], NaviBar4IconImage: [86, 3, 12, 8],
-  ShareImage: [5, 21, 90, 25], ogImage: [5, 16, 90, 25],
-  GuideBubbleImage: [5, 34, 90, 31], ModalBgImageImage: [8, 28, 84, 48],
-  ModalHeaderImage03Image: [15, 28, 70, 21], SupportErrorImage: [11, 28, 78, 21],
-  ReflowBigCardMainImage: [6, 22, 88, 45], ReflowBigCardVideoPoster: [5, 20, 90, 47],
-  ReflowBigCardBgImage: [1, 1, 98, 98], SharePanel01BGImage: [3, 35, 94, 48],
-  SharePanel01BG02Image: [3, 65, 94, 22], SharePanel02BGImage: [2, 43, 96, 44],
-  SharePanel02BG02Image: [3, 65, 94, 22], FirstShareImage: [3, 51, 94, 33],
-  FeatureAreaImage: [5, 68, 90, 18], AssetIcon07Image: [8, 64, 24, 16],
-  cardBannerImg: [64, 2, 34, 20], HighReachCardBannerImg: [1, 2, 30, 20],
-  BannerCardImage: [61, 1, 37, 20], TributeSharePanelHeaderImage: [14, 38, 72, 14],
-  TributeLandingPageIcon02: [34, 5, 32, 14], TributeLandingPageImage: [8, 19, 84, 29],
-  mentorRewardDialogImg: [14, 29, 72, 19], menteeSupportFailedDialogImg: [10, 29, 80, 21],
-  SharePanelBgImage: [3, 26, 94, 53], SharePanelFooterImage: [3, 53, 94, 26],
-  saveSheetBgImg: [3, 26, 94, 52], saveQrCodeImg: [28, 40, 44, 25],
+  PageBg01Image: [0, 0, 100, 100], PageTitleImage: [14, 6, 72, 6],
+  SpinWheelBaseImage: [3, 30, 94, 51], SpinWheelImage: [3, 32, 94, 44],
+  SpinWheelCenterImage: [43, 50, 14, 7], SpinWheelPointerImage: [44, 31, 12, 6],
+  IPImage: [0, 62, 37, 18], AssetAreaEndAssetIcon: [73, 21, 14, 7],
+  AssetIcon03Image: [24, 55, 10, 5], ButtonImage03Image: [22, 78, 56, 14],
+  ButtonImage04Image: [22, 78, 56, 14], FingerImage: [63, 82, 17, 7],
+  ButtonImage01Image: [0, 85, 21, 7], ButtonIcon01Image: [0, 79, 17, 8],
+  ButtonImage02Image: [79, 85, 21, 7], ButtonIcon02Image: [83, 79, 17, 8],
+  TributeEntryIconImage: [83, 79, 17, 8], TributeEntryButtonImage: [79, 85, 21, 7],
+  NaviBar1IconImage: [3, 4, 10, 5], NaviBar2IconImage: [64, 4, 10, 5],
+  NaviBar3IconImage: [76, 4, 10, 5], NaviBar4IconImage: [87, 4, 10, 5],
+  ShareImage: [5, 21.5, 90, 24], ogImage: [3, 17, 94, 23],
+  GuideBubbleImage: [0, 62, 100, 13], ModalBgImageImage: [0, 0, 100, 100],
+  ModalHeaderImage03Image: [14, 19, 72, 14], SupportErrorImage: [12, 27, 76, 14],
+  ReflowBigCardMainImage: [7, 22, 86, 46], ReflowBigCardVideoPoster: [7, 22, 86, 46],
+  ReflowBigCardBgImage: [7, 22, 86, 46], SharePanel01BGImage: [12, 24, 78, 45],
+  SharePanel01BG02Image: [12, 56, 78, 13], SharePanel02BGImage: [12, 38, 78, 42],
+  SharePanel02BG02Image: [12, 66, 78, 14], FirstShareImage: [12, 38, 78, 42],
+  FeatureAreaImage: [12, 66, 78, 14], AssetIcon07Image: [73, 68, 10, 5],
+  cardBannerImg: [68, 2, 28, 19], HighReachCardBannerImg: [9, 10, 23, 14],
+  BannerCardImage: [3, 4, 94, 21], TributeSharePanelHeaderImage: [12, 42, 76, 11],
+  TributeLandingPageIcon02: [42, 9, 16, 8], TributeLandingPageImage: [9, 31, 82, 24],
+  mentorRewardDialogImg: [12, 24, 76, 15], menteeSupportFailedDialogImg: [12, 28, 76, 15],
+  SharePanelBgImage: [12, 26, 78, 46], SharePanelFooterImage: [12, 58, 78, 14],
+  saveSheetBgImg: [12, 26, 78, 52], saveQrCodeImg: [34, 42, 32, 15],
 };
+
 export function imageArea(scene: ReviewScene, id: string): ColorBounds | undefined {
   const image = scene.images.find((item) => item.id === id);
   if (!image) return;
+  if (image.slot) {
+    // Backgrounds and side buttons sometimes bleed beyond the phone mask.
+    const [x, y, width, height] = image.slot;
+    const left = Math.max(0, x), top = Math.max(0, y);
+    return [left, top, Math.min(100, x + width) - left, Math.min(100, y + height) - top];
+  }
   const key = image.key;
-  if (!key) return image.title === "IP" ? [25, 80, 50, 15] : [3, 4, 94, 92];
-  if (key.startsWith("lynx_")) return key.endsWith("background_image") ? [1, 1, 98, 98] : [2, 22, 96, 40];
-  if (key.startsWith("iap_")) return [2, 5, 16, 9];
-  if (key.startsWith("BannerAnim")) return [2, 32, 96, 34];
-  if (key === "cardBannerImg" && scene.id === "taskVertical") return [1, 1, 30, 20];
-  if (key === "ShareImage" && id.includes("jp-wheel")) return [4, 16, 92, 26];
+  if (!key) return image.title === "IP" ? [6, 81, 41, 12] : [0, 0, 100, 100];
+  if (key.startsWith("lynx_")) return key.endsWith("background_image") ? [0, 0, 100, 100] : [0, 19, 100, 38];
+  if (key.startsWith("iap_")) return [5, 6, 12, 6];
+  if (key.startsWith("BannerAnim")) return [49, scene.id === "coldEnd" ? 19 : 25, 51, 28];
+  if (key === "cardBannerImg" && scene.id === "taskVertical") return areas.HighReachCardBannerImg;
+  if (key === "ShareImage" && id.includes("jp-wheel")) return [4, 19, 92, 24];
+  if (scene.id === "expired") return [6, 39, 88, 34];
+  if (scene.id === "progressShare") return [6, 62, 88, 18];
+  if (scene.id === "success" && key === "ModalHeaderImage03Image") return [12, 29, 76, 14];
   return areas[key];
 }

@@ -7,6 +7,11 @@ export function motionUrl(file: string) {
   return file.startsWith("data:video/") ? file : "/api/turntable-preview/" + encodeURIComponent(file);
 }
 
+export function motionPreviewUrl(file: string) {
+  const transparent = /^review-motion-(?:(?:jp-wheel-)?(?:main|cold[123])|(?:jp-scan-)?feed)\.mp4$/.test(file);
+  return motionUrl(transparent || file === "review-motion-br-reflow-v5-current.mp4" ? file.replace(/\.mp4$/, "-overlay.webm") : file);
+}
+
 const formats = ["video/mp4", "video/webm", "video/quicktime"];
 
 export async function readMotion(file: File) {
@@ -69,9 +74,9 @@ export function MotionFiles({scene, model, compact = false}: {scene: ReviewScene
   if (!motion) return null;
   const ready = !motion.unavailable;
   const action = ready ? "上传替换动效" : "上传动效";
-  const disabled = !!model.busy.length;
-  const ext = motion.file.startsWith("data:video/webm") ? "webm" : motion.file.startsWith("data:video/quicktime") ? "mov":"mp4";
-  const name = model.draft[scene.id]?.name ?? motion.title + "." + ext;
+  const disabled = !!model.busy.length || !model.imageReviews.get(scene.id)?.confirmed;
+  const ext = (motion.file.startsWith("data:video/webm") || motion.file.endsWith(".webm")) ? "webm" : motion.file.startsWith("data:video/quicktime") ? "mov":"mp4";
+  const name = model.draft[scene.id]?.name ?? motion.title + "." + (motion.archive ? "zip" : ext);
   return <>
     <label className={styles.uploadMotion} title={action + " · MP4、WebM、MOV，最大 50 MB"}>
       <TurntableAssetIcon name="upload" />{!compact && (ready ? "上传替换" : "上传视频")}
@@ -83,7 +88,7 @@ export function MotionFiles({scene, model, compact = false}: {scene: ReviewScene
         }} />
     </label>
     {ready && <a className={styles.downloadMotion} title="下载动效" aria-label={"下载动效 "+motion.title}
-      download={name} href={motionUrl(motion.file)}
+      download={name} href={motionUrl(motion.archive ?? motion.file)}
       onClick={event=>{ if (motion.file.startsWith("data:video/")) downloadLocalVideo(event.currentTarget, motion.file); }}><TurntableAssetIcon name="download"/>{!compact && "下载"}</a>}
   </>;
 }

@@ -1,0 +1,15 @@
+.icon {
+  flex: none;
+  align-self: flex-start;
+  --icon-size: 1.28em;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-block-start: calc((1lh - var(--icon-size)) / 2);
+  color: inherit;
+  overflow: visible;
+}
+.star { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .icon[data-variant="thinking"] .star { animation: star-think 1.4s ease-in-out infinite; }
+}
+@keyframes star-think { 50% { transform: scale(1.22) rotate(12deg); opacity: .7; } }
