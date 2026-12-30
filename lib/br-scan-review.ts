@@ -1,9 +1,9 @@
-import { feedRole, frame } from "@/components/creative-case-study/TurntableSceneLayout";
+import { brFeedBackground, feedRole, frame } from "@/components/creative-case-study/TurntableSceneLayout";
 import { brScanFeedRules } from "@/components/creative-case-study/TurntableReviewData";
 import type { ReviewPackage } from "@/components/creative-case-study/TurntableReviewData";
 
 const feedArtwork = {
-  background_image: frame(0, 0, 390, 844),
+  background_image: brFeedBackground,
   animation_picture: frame(-2, 107, 393, 387),
   animation_cover_image: frame(-2, 107, 393, 387),
   selling_point_image: frame(32, 543, 80, 80),

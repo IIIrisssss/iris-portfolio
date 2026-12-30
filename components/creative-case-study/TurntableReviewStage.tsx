@@ -30,7 +30,8 @@ import { CompositionControls, defaultComposition, expandLocalImage, normalizedFi
 import type { LayerKind, LogoFiles, ReviewLanguage, SceneEdit } from "./TurntableSceneEdit";
 
 export function useTurntableReview(bootstrap: boolean, caseId: string) {
-  const [result, setResult] = useState<{ data?: ReviewPackage; error?: boolean }>();
+  const [loaded, setResult] = useState<{ caseId: string; data?: ReviewPackage; error?: boolean }>();
+  const result = loaded?.caseId === caseId ? loaded : undefined;
   const latest = useRef(0);
   const refresh = useCallback(async (signal?: AbortSignal) => {
     const request = ++latest.current;
@@ -38,11 +39,11 @@ export function useTurntableReview(bootstrap: boolean, caseId: string) {
       const response = await fetch(`/api/turntable-review?case=${caseId}`, { signal, cache: "no-store" });
       if (!response.ok) throw new Error("Review package unavailable");
       const data: ReviewPackage = await response.json();
-      if (!signal?.aborted && request === latest.current) setResult({ data });
+      if (!signal?.aborted && request === latest.current) setResult({ caseId, data });
       return data;
     } catch (error) {
       if (!signal?.aborted && request === latest.current) {
-        setResult((previous) => ({ ...previous, error: true }));
+        setResult((previous) => ({ ...(previous?.caseId === caseId ? previous : {}), caseId, error: true }));
       }
       throw error;
     }
@@ -442,7 +443,7 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
                 : <span>{(isScanReward(scene) || scene.id === "jpNewYearTask") ? "可上下滚动" : "实时合成"}</span>}</div>
               <div className={styles.preview}>
                 {playableMotion ? <div className={styles.reviewPhone}><MotionScenePlayer
-                  key={scene.id + motionView + playableMotion.file} motion={playableMotion} controls={playerToolbar}
+                  key={scene.id + playableMotion.file} motion={playableMotion} controls={playerToolbar}
                   standalone={motionView === "motion" ? scene.id : undefined} loop>
                   {motion => <TurntableReviewPreview asset={asset} scene={scene} edit={edit} logos={logos} motion={motion} manualMotion />}
                 </MotionScenePlayer></div>

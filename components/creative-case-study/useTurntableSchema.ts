@@ -49,20 +49,21 @@ export function saveWorkflowItem(item: WorkflowItem, original: WorkflowItem, pro
 }
 
 export function useTurntableSchema(gameplay: Gameplay = "turn_table") {
-  const [result, setResult] = useState<{ data?: Workflow; error?: boolean }>();
+  const [result, setResult] = useState<{ gameplay: Gameplay; data?: Workflow; error?: boolean }>();
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
         const response = await fetch(`/api/turntable-schema?gameplay=${gameplay}`, { signal: controller.signal });
         if (!response.ok) throw new Error("Workflow request failed");
-        setResult({ data: await response.json() });
+        const data = await response.json();
+        if (!controller.signal.aborted) setResult({ gameplay, data });
       } catch {
-        if (!controller.signal.aborted) setResult({ error: true });
+        if (!controller.signal.aborted) setResult({ gameplay, error: true });
       }
     }
     void load();
     return () => controller.abort();
   }, [gameplay]);
-  return result;
+  return result?.gameplay === gameplay ? result : undefined;
 }

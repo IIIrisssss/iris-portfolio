@@ -843,6 +843,7 @@
 .motionList .motionToolbar :is(.motionIcon,.uploadMotion,.downloadMotion) { background:transparent; }
 .motionList .motionToolbar :is(.motionIcon,.uploadMotion,.downloadMotion):hover { background:var(--studio-hover); color:var(--studio-selected-ink); }
 .soloControls .motionPlay { width:2rem; height:2rem; flex:none; }
+.motionBody[hidden] { display:none; }
 
 .motionFooter { margin-top:auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem; }
 .motionList article[data-motion-card] { container-type: inline-size; }
@@ -871,7 +872,10 @@
 .motionIcon[data-disabled=true], .motionIcon:disabled { opacity:.5; cursor:default; }
 .motionQc { display:grid; place-items:center; width:1.85rem; height:1.85rem; color:var(--studio-success-ink); }
 .motionList small { color:#606060; overflow-wrap:anywhere; font-size:.76rem; }
-.motionScenePreview { width:min(100%, 12rem); margin-inline:auto; }
+.motionBody:not([hidden]) { display:grid; grid-template-rows:auto 1fr; gap:.55rem; }
+.motionList [data-motion-card] :is(.motionBody,.motionImageReview) { min-height:29rem; }
+.motionList [data-motion-card] .motionImageReview { align-content:center; }
+.motionScenePreview { width:min(100%, 12rem); margin:auto; }
 .motionCardControls {
   --motion-toolbar-height: 2.16rem;
   display: flex;
@@ -883,7 +887,7 @@
 .motionCardControls [data-mode-switch] { height: var(--motion-toolbar-height); min-width: 0; }
 .motionCardControls [data-mode-switch] button { white-space: nowrap; padding-inline: clamp(.2rem, 2cqw, .65rem); }
 .soloPreview { width: min(100%, 21rem); margin: auto; }
-.soloPreview + .motionFooter { margin-top: 0; }
+
 .soloPanel { width: 100%; min-width: 0; display: grid; gap: .35rem; }
 .soloStage {
   display: grid;

@@ -60,6 +60,8 @@ function Layer({scene,pic,box,edit,logos,extra,motion,manualMotion}:{
   const area=box??feedMotionBox??pic.slot??imageArea(scene,pic.id);
   if (!area || (pic.unavailable&&!source?.replacement&&!motion))return null;
   const changed=source && (source.replacement||source.composition||source.x||source.y||source.scale!==100);
+  const displayPic = !changed && !pic.src && (pic.id === "review-image-br-scan-og" || pic.id === "review-image-br-scan-iap-aggregation-scan-code-support-icon")
+    ? { ...pic, src: assetUrl(pic.id + "-preview") } : pic;
   const sideButtonDepth = scene.id === "main" && scene.markedBrPreview
     ? /^(ButtonIcon0[12]Image|TributeEntryIconImage)$/.test(pic.key) ? 4
       : /^(ButtonImage0[12]Image|TributeEntryButtonImage)$/.test(pic.key) ? 5 : undefined
@@ -69,7 +71,7 @@ function Layer({scene,pic,box,edit,logos,extra,motion,manualMotion}:{
     className={styles.layer} style={{...position(area),zIndex:sideButtonDepth ?? imageDepth(pic), ...extra}}>
     {motion ? <video key={motion.file} className={styles.motionVideo} data-motion-preview={scene.id}
       src={motionPreviewUrl(motion.file)} muted autoPlay={!manualMotion} preload="metadata" loop playsInline aria-label={motion.title}/>
-      : <SceneArtwork asset={pic} edit={source} logos={logos}/>}
+      : <SceneArtwork asset={displayPic} edit={source} logos={logos}/>}
   </div>;
 }
 
@@ -176,7 +178,7 @@ function Reflow({scene}:{scene:ReviewScene}) {
     {block(frame(0,711,390,133),null,3,{background:chrome+" center bottom/100% auto no-repeat"})}
     </>}
     {block(frame(0,53,390,45),null,3,{background:"#f8f8f8",borderBottom:".2cqw solid #0002"})}
-    {br&&scene.scan ? block(frame(18,58,34,34),"♪",5,{color:"white",background:"#131313",borderRadius:"2cqw"}) : block(frame(18,58,34,34),null,3,{backgroundImage:chrome,backgroundSize:"1147.06% auto",backgroundPosition:"5.056% 7.16%",borderRadius:"2cqw"})}
+    {block(frame(18,58,34,34),null,3,{background:"url(/turntable-logos/tiktok-app.png) center/contain no-repeat",borderRadius:"2cqw"})}
     {block(frame(59,59,220,16),"TikTok",3.65,{...align,color:"#151515",fontWeight:700})}
     {block(frame(59,76,220,15),label("Open in the TikTok app","Abrir no aplicativo TikTok","TikTokアプリで開く"),2.85,{...align,color:"#777"})}
     {block(frame(303,60,71,30),label("Open","Abrir","開ける"),3.7,{...pill,background:"#007aff",color:"#fff"})}
@@ -337,7 +339,7 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
     </>;
   }
   if(br && scan && id==="support")return <>
-    {block(full,null,3,{background:"center / cover url("+assetUrl("review-page-jp-scan-figma-support")+")",zIndex:0})}
+    {block(full,null,3,{background:"center / cover url("+assetUrl("review-page-jp-scan-figma-support-preview")+")",zIndex:0})}
     {block(frame(16,46,358,61),null,3,{...white,borderRadius:"3.3cqw"})}
   </>;
   if(id==="instant"||id==="support"||id==="promo")return <>

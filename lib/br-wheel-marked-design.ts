@@ -1,4 +1,4 @@
-import { frame } from "@/components/creative-case-study/TurntableSceneLayout";
+import { brFeedBackground, frame } from "@/components/creative-case-study/TurntableSceneLayout";
 import type { ReviewPackage, ReviewScene } from "@/components/creative-case-study/TurntableReviewData";
 
 const previews = [
@@ -17,7 +17,7 @@ type MarkedImage = {
 };
 
 const fields: MarkedImage[] = [
-  { scene: "feed", key: "lynx_feed_banner_pictures01_background_image", file: "background", size: [2800,6064], slot: frame(-149,-1,700,1516) },
+  { scene: "feed", key: "lynx_feed_banner_pictures01_background_image", file: "background", size: [2800,6064], slot: brFeedBackground },
   { scene: "feed", key: "lynx_feed_banner_pictures01_animation_cover_image", file: "cover", size: [1572,1548], slot: frame(-2,107,393,387) },
   { scene: "feed", key: "lynx_feed_banner_pictures01_animation_picture", file: "picture", size: [1572,1548], slot: frame(-2,107,393,387) },
   { scene: "feed", key: "lynx_feed_banner_pictures01_selling_point_image", file: "selling", size: [320,320], slot: frame(32,543,80,80), title: "卖点图标" },

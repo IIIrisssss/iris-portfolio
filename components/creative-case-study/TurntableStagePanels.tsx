@@ -51,8 +51,9 @@ export type Translations = Record<string, string[]>;
 
 export function useTurntableTranslation(enabled: boolean, caseId: string, project: string) {
 
-  const [catalog, setCatalog] = useState<Catalog>();
-  const [error, setError] = useState(false);
+  const [loaded, setCatalog] = useState<{ caseId: string; data?: Catalog; error?: boolean }>();
+  const catalog = loaded?.caseId === caseId ? loaded.data : undefined;
+  const error = loaded?.caseId === caseId && !!loaded.error;
   const [changes, update] = useState<TranslationDraft>();
   const draft = useMemo(() => changes ?? (catalog?.target
     ? { ...initialDraft, name: project + " · 多语言文案", targetLanguage: caseId.startsWith("us-") ? "en" : caseId.startsWith("br") ? "pt-BR" : "ja-JP", target: catalog.target }
@@ -68,9 +69,9 @@ export function useTurntableTranslation(enabled: boolean, caseId: string, projec
       })
       .then((data: Catalog) => {
         if (controller.signal.aborted) return;
-        setCatalog(data);
+        setCatalog({caseId, data});
       })
-      .catch(() => { if (!controller.signal.aborted) setError(true); });
+      .catch(() => { if (!controller.signal.aborted) setCatalog({caseId, error:true}); });
 
     return () => controller.abort();
   }, [enabled, catalog, caseId]);

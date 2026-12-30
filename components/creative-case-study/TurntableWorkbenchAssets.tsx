@@ -55,7 +55,10 @@ export function preload(asset: Asset) {
   return new Promise<void>((resolve, reject) => {
     const image = new window.Image();
     image.onload = () => resolve();
-    image.onerror = reject;
+    image.onerror = () => {
+      image.onerror = reject;
+      window.setTimeout(() => { image.src = assetSource(asset); }, 500);
+    };
     image.src = assetSource(asset);
   });
 }
@@ -63,5 +66,12 @@ export function preload(asset: Asset) {
 export function Artwork({ asset, edit }: { asset: Asset; edit?: ArtworkEdit }) {
   return <Image unoptimized src={edit?.replacement ?? assetSource(asset)} alt={asset.title}
     width={asset.size[0]} height={asset.size[1]}
+    onError={event => {
+      const image = event.currentTarget;
+      const url = image.src;
+      if (!url.includes("/api/turntable-preview/") || image.dataset.retry === url) return;
+      image.dataset.retry = url;
+      window.setTimeout(() => { if (image.isConnected && image.src === url) image.src = url; }, 600);
+    }}
     style={edit ? { transform: `translate(${edit.x}%, ${edit.y}%) scale(${edit.scale / 100})` } : undefined} />;
 }

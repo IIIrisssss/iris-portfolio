@@ -10,6 +10,8 @@ export function frame(x: number, y: number, w: number, h: number): Box {
   return [x / 3.9, y / 8.44, w / 3.9, h / 8.44];
 }
 
+// Both Brazilian feeds use the same oversized, top-aligned Figma background.
+export const brFeedBackground = frame(-149, -1, 700, 1516);
 export const reflowCard = frame(28,136,334,390);
 export const coldSkip = frame(306,59,56,31);
 export const coldShare = frame(80,559,230,48);

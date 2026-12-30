@@ -8,7 +8,7 @@ import { exampleFor, supportsScan, workbenchCase } from "./TurntableCases";
 
 import { RegenerateDialog, estimate, type RetryTarget } from "./TurntableRegenerate";
 import { MotionFiles, readMotion } from "./TurntableMotionFiles";
-import { MotionList, applyMotionImageReview, useMotionImagePreparation, withMotions, motionPreviewUrl, recordMotion, type MotionControl, type MotionDraft } from "./TurntableMotion";
+import { MotionList, applyMotionImageReview, useMotionImagePreparation, withMotions, recordMotion, type MotionControl, type MotionDraft } from "./TurntableMotion";
 import { localCaseDraft } from "./TurntableLocalDraft";
 import { paint } from "./TurntablePackageColors";
 import Link from "next/link";
@@ -147,7 +147,7 @@ export function TurntableWorkbench(props: WorkbenchProps) {
       window.history.replaceState(window.history.state, "", url);
     }
   }
-  return <CaseWorkbench key={country + gameplay} {...props} initialStep={initialStep} theme={theme} setTheme={setTheme} country={country} gameplay={gameplay} entryGuide={entryGuide} setEntryGuide={setEntryGuide}
+  return <CaseWorkbench {...props} initialStep={initialStep} theme={theme} setTheme={setTheme} country={country} gameplay={gameplay} entryGuide={entryGuide} setEntryGuide={setEntryGuide}
     setCountry={(next) => changeCase(next, supportsScan(next) ? gameplay : "turn_table")}
     setGameplay={(choice) => changeCase(country, choice)} />;
 }
@@ -1351,9 +1351,7 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
               const missing=scene.motion!.unavailable;
               return <li key={scene.id} className={styles.assetRow} data-selected={extensionView==="motion" && focusedMotion===scene.id}>
                 <button className={styles.assetTitle} disabled={busy} onClick={()=>locateMotion(scene.id)}>
-                  {scene.motion!.stale || !scene.motion!.file ? <Artwork asset={scene.preview}/> :
-                    <video className={styles.motionThumbnail} src={motionPreviewUrl(scene.motion!.file) + "#t=0.5"}
-                      preload="metadata" muted playsInline aria-hidden="true" />}
+                  <Artwork asset={imageReviews.get(scene.id)?.inputs[0]?.image ?? scene.preview} />
                   <span className={styles.motionTitle}>{title}
                     <small>{uploadingMotion===scene.id?"读取中…":recording.includes(scene.id)?"生成中…":failed.includes(scene.id)?"生成失败":scene.motion!.stale?"待重新生成":!imageReviews.get(scene.id)?.confirmed?"待确认图片":missing?"待生成":scene.motion!.file.startsWith("data:")?"本地预览":"AI 线上质检已通过"}{!missing && imageReviews.get(scene.id)?.confirmed && (motionDraft[scene.id]?.approved ? " · 人工已确认" : " · 待人工审核")}</small>
                   </span>

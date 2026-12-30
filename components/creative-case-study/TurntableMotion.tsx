@@ -254,7 +254,7 @@ function SoloPreview({ motion, sceneId, playButton, toggle, loop }: {
         onTimeUpdate={e => setTime(e.currentTarget.currentTime)} />
     </div>
     <div className={styles.soloControls}>
-      {playButton}
+      {expanded && playButton}
       <input type="range" min="0" max={duration} step="0.01" value={time} disabled={!duration}
         style={{ "--played": (duration ? time / duration * 100 : 0) + "%" } as CSSProperties}
         aria-label={motion.title + "播放进度"} aria-valuetext={clock(time) + " / " + clock(duration)}
@@ -274,29 +274,68 @@ function SoloPreview({ motion, sceneId, playButton, toggle, loop }: {
   </div>;
 }
 
-export function MotionScenePlayer({ motion, children, controls, standalone, loop = false }: {
+export function MotionScenePlayer({ motion, children, controls, standalone, active = true, loop = true }: {
   motion: SceneMotion;
   controls?: HTMLElement | null;
   standalone?: string;
   loop?: boolean;
+  active?: boolean;
   children?: (playingMotion?: SceneMotion) => ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [showVideo, setShowVideo] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused" | "error">("idle");
 
+  // The two views mount different video elements but share a playback position and intent.
+  const playback = useRef({ paused: false, time: 0 });
+  useEffect(() => {
+    const video = container.current?.querySelector<HTMLVideoElement>("video[data-motion-preview]");
+    if (!video || !active) return;
+    const state = playback.current;
+    let disposed = false;
+    video.muted = true;
+    video.loop = loop;
+    const restore = () => {
+      if (state.time && state.time < video.duration) video.currentTime = state.time;
+      if (state.paused) {
+        setStatus("paused");
+        setShowVideo(true);
+      }
+    };
+    if (video.readyState >= 1) restore();
+    else video.addEventListener("loadedmetadata", restore, { once: true });
+    if (!state.paused) {
+      setStatus("loading");
+      void video.play().catch(error => {
+        if (!disposed && !state.paused && error.name !== "AbortError")
+          setStatus(error.name === "NotAllowedError" ? "paused" : "error");
+      });
+    }
+    return () => {
+      disposed = true;
+      video.removeEventListener("loadedmetadata", restore);
+      if (video.readyState >= 1) state.time = video.currentTime;
+      video.pause();
+    };
+  }, [active, standalone, loop, motion.file]);
+
   function toggle() {
     const video = container.current?.querySelector<HTMLVideoElement>("video[data-motion-preview]");
     if (!video) { setStatus("error"); return; }
-    if (!video.paused) video.pause();
+    if (!video.paused) {
+      playback.current.paused = true;
+      video.pause();
+    }
     else {
+      playback.current.paused = false;
+      if (video.error) video.load();
       setStatus("loading");
-      void video.play().catch(() => setStatus("error"));
+      void video.play().catch(error => { if (error.name !== "AbortError") setStatus("error"); });
     }
   }
 
   const playButton = <button type="button" className={styles.motionPlay} data-toolbar={!!controls}
-    disabled={status === "loading"}
+    title={status === "loading" ? "加载中，点击暂停" : status === "playing" ? "暂停" : "播放"}
     aria-label={status === "playing" ? "暂停场景动效" : status === "loading" ? "正在加载动效" : "播放场景动效"}
     onClick={toggle}>
     {status === "loading" ? <span className={styles.motionSpinner} aria-hidden="true" /> :
@@ -310,7 +349,7 @@ export function MotionScenePlayer({ motion, children, controls, standalone, loop
     onWaitingCapture={event => {
       if (event.target instanceof HTMLVideoElement && !event.target.paused) setStatus("loading");
     }}
-    onPauseCapture={() => setStatus("paused")}
+    onPauseCapture={e => { if (e.target instanceof HTMLVideoElement && e.target.paused) setStatus("paused"); }}
     onErrorCapture={event => {
       if (event.target instanceof HTMLVideoElement) { setShowVideo(false); setStatus("error"); }
     }}>
@@ -318,29 +357,29 @@ export function MotionScenePlayer({ motion, children, controls, standalone, loop
       <div aria-hidden={showVideo}>{children()}</div>
       <div data-visible={showVideo} aria-hidden={!showVideo}>{children(motion)}</div>
     </div>}
-    {!standalone && (controls === undefined ? playButton : controls && createPortal(playButton, controls))}
+    {controls === undefined ? playButton : controls && createPortal(playButton, controls)}
     {status === "error" && <small className={styles.motionPlaybackError} role="status">加载失败，点击重试</small>}
   </div>;
 }
 
-function MotionCardPreview({ scene, motion }: { scene: ReviewScene; motion: SceneMotion }) {
+function MotionCardPreview({ scene, motion, active }: { scene: ReviewScene; motion: SceneMotion; active: boolean }) {
   const [isolated, setIsolated] = useState(false);
 
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
 
-  return <>
+  return <div className={styles.motionBody} hidden={!active}>
     <div className={styles.motionCardControls}>
-      {!isolated && <div ref={setToolbar} />}
+      <div ref={setToolbar} />
       <TurntableModeSwitch label="动效预览方式" value={isolated ? "motion" : "scene"}
         options={[["scene", "手机场景"], ["motion", "单独动效"]]}
         onChange={value => setIsolated(value === "motion")} />
     </div>
     <div className={isolated ? styles.soloPreview : styles.motionScenePreview}>
-      <MotionScenePlayer key={isolated ? "motion" : "scene"} motion={motion} controls={toolbar} standalone={isolated ? scene.id : undefined}>
+      <MotionScenePlayer active={active} motion={motion} controls={toolbar} standalone={isolated ? scene.id : undefined}>
         {playingMotion => <TurntableReviewPreview asset={scene.preview} scene={scene} edit={scene.currentEdit} logos={scene.logos ?? {}} motion={playingMotion} manualMotion />}
       </MotionScenePlayer>
     </div>
-  </>;
+  </div>;
 }
 
 export function MotionList({ model, selected, onSelect, inScene = false }: {model: MotionControl; selected?: string; onSelect?: (id:string)=>void; inScene?: boolean}) {
@@ -362,7 +401,7 @@ export function MotionList({ model, selected, onSelect, inScene = false }: {mode
       const images = model.imageReviews.get(s.id);
       const preparing = model.preparingImages.includes(s.id);
       const confirmed = !motion.unavailable && images?.confirmed && !!model.draft[s.id]?.approved;
-      const previewOpen = !motion.unavailable && images?.confirmed && !inspectImages[s.id];
+      const previewOpen = !inScene && !motion.unavailable && images?.confirmed && !inspectImages[s.id];
 
       return <article key={s.id} data-motion-card={inScene ? undefined : s.id} data-current={selected===s.id}>
         <div className={styles.motionName}><strong>{motion.title}</strong>
@@ -405,15 +444,17 @@ export function MotionList({ model, selected, onSelect, inScene = false }: {mode
           </div>
           {!images.available && <small>请补齐动效用图</small>}
         </div>}
-        {previewOpen && (inScene
-          ? <MotionScenePlayer key={motion.file} motion={motion} standalone={s.id} />
-          : <MotionCardPreview key={motion.file} scene={s} motion={motion} />)}
+        {!inScene && images?.confirmed && !motion.unavailable &&
+          <MotionCardPreview key={motion.file} scene={s} motion={motion} active={!!previewOpen} />}
 
         {model.notice?.id === s.id && <small role="status">{model.notice.text}</small>}
-        <footer className={styles.motionFooter} data-preview={previewOpen && !inScene}>
+        <footer className={styles.motionFooter} data-preview={!inScene}>
           <div className={styles.motionToolbar}>
-            {previewOpen && <button type="button" className={styles.motionIcon} aria-label="返回用图" title="返回用图"
-              onClick={() => setInspectImages(previous => ({ ...previous, [s.id]: true }))}><TurntableAssetIcon name="image" /></button>}
+            {!inScene && images?.confirmed && !motion.unavailable && <button type="button" className={styles.motionIcon}
+              aria-label={previewOpen ? "返回用图" : "返回播放器"} title={previewOpen ? "返回用图" : "返回播放器"}
+              onClick={() => setInspectImages(previous => ({ ...previous, [s.id]: !previous[s.id] }))}>
+              <TurntableAssetIcon name={previewOpen ? "image" : "view"} />
+            </button>}
             {images?.confirmed && <MotionFiles scene={s} model={model} compact />}
             {!motion.unavailable && images?.confirmed && <button type="button" className={styles.motionIcon}
               title="重新生成动效" aria-label="重新生成动效" disabled={!!busy.length}
@@ -421,9 +462,6 @@ export function MotionList({ model, selected, onSelect, inScene = false }: {mode
             {!motion.unavailable && <span className={styles.motionQc} title="AI 质检已通过" aria-label="AI 质检已通过">
               <TurntableAssetIcon name="verified" />
             </span>}
-            {!motion.unavailable && inspectImages[s.id] && <button type="button" className={styles.motionIcon}
-              title="返回播放器" aria-label="返回播放器"
-              onClick={() => setInspectImages(previous => ({ ...previous, [s.id]: false }))}><TurntableAssetIcon name="view" /></button>}
             {onSelect && s.id !== selected && <button type="button" className={styles.motionIcon} title="定位" aria-label="定位"
               onClick={()=>onSelect(s.id)}><TurntableAssetIcon name="locate" /></button>}
           </div>

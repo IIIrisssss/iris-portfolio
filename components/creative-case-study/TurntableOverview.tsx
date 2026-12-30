@@ -14,11 +14,24 @@ const SceneTile = memo(function SceneTile({ scene, group, edit, logos, inherited
   scene: ReviewScene; group: string; edit?: SceneEdit; logos: LogoFiles; inheritedMotion?: ReviewScene["motion"];
 }) {
   const tile = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [loadedFile, setLoadedFile] = useState<string>();
   const candidate = scene.motion && !scene.motion.unavailable ? scene.motion : inheritedMotion;
   const motion = candidate && !candidate.unavailable ? candidate : undefined;
   const motionFile = motion?.file;
+
+  useEffect(() => {
+    if (!tile.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "480px 0px" });
+    observer.observe(tile.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!motionFile || !tile.current) return;
@@ -31,7 +44,7 @@ const SceneTile = memo(function SceneTile({ scene, group, edit, logos, inherited
   }, [motionFile]);
 
   useEffect(() => {
-    if (!motionFile || loadedFile !== motionFile) return;
+    if (!near || !motionFile || loadedFile !== motionFile) return;
     const video = tile.current?.querySelector("video");
     if (!video) return;
     const syncPlayback = () => {
@@ -41,11 +54,11 @@ const SceneTile = memo(function SceneTile({ scene, group, edit, logos, inherited
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [motionFile, loadedFile, visible]);
+  }, [near, motionFile, loadedFile, visible]);
 
   return <article ref={tile} className={styles.tile} aria-label={scene.title}>
-    <TurntableReviewPreview scene={scene} asset={scene.preview} edit={edit} logos={logos} className={styles.device}
-      motion={motionFile && loadedFile === motionFile ? motion : undefined} manualMotion />
+    {near ? <TurntableReviewPreview scene={scene} asset={scene.preview} edit={edit} logos={logos} className={styles.device}
+      motion={motionFile && loadedFile === motionFile ? motion : undefined} manualMotion /> : <div className={styles.device} aria-hidden="true" style={{aspectRatio: "390 / 826"}} />}
     <strong>{scene.title}</strong>
     <small>{group}</small>
   </article>;

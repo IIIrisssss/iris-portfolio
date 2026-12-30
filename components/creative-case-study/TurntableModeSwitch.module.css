@@ -2,6 +2,8 @@
   --inset: .18rem;
   position: relative;
   isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
   display: inline-grid;
   grid-template-columns: repeat(var(--segments), minmax(0, 1fr));
   align-self: center;
@@ -19,7 +21,7 @@
   border-radius: inherit;
   background: #fff;
   box-shadow: var(--studio-shadow-control);
-  transform: translateX(var(--segment-offset));
+  transform: translateX(var(--drag-offset, var(--segment-offset)));
   transition: transform .24s cubic-bezier(.2,.7,.25,1);
 }
 .switch > button {
@@ -36,10 +38,11 @@
   cursor: pointer;
 }
 @media (hover: hover) {
-  .switch > button:enabled[aria-pressed="false"]:hover { background: var(--studio-hover); color: var(--studio-selected-ink); }
+  .switch > button:enabled[aria-pressed="false"]:hover { background: transparent; color: var(--studio-selected-ink); }
 }
-.switch > button:enabled[aria-pressed]:active { background: var(--studio-pressed); color: var(--studio-selected-ink); }
+.switch > button:enabled[aria-pressed]:active { background: transparent; color: var(--studio-selected-ink); }
 .switch > button[aria-pressed="true"] { color: var(--studio-selected-ink, #17191d); }
 .switch > button:focus-visible { outline: 2px solid var(--studio-option-focus, #737373); outline-offset: -2px; }
 .switch > button:disabled { opacity: .6; cursor: default; }
+.switch[data-dragging]::before { transition: none; }
 @media (prefers-reduced-motion: reduce) { .switch::before { transition: none; } }

@@ -1,5 +1,5 @@
 import { canUseLocalWorkbench } from "@/lib/local-workbench";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 const previewAssets = new Set([
@@ -41,11 +41,16 @@ export async function GET(request: Request, context: { params: Promise<{ asset: 
   if (!previewAssets.has(asset) && !reviewImage && !translationImage && !reviewMotion && !motionArchive) return new Response(null, { status: 404 });
 
   try {
-    const data = new Uint8Array(await readFile(join(process.cwd(), ".turntable-preview", asset)));
+    const path = join(process.cwd(), ".turntable-preview", asset);
+    const info = await stat(path);
+    const tag = '"' + info.size + '-' + info.mtimeMs + '"';
     const headers = new Headers({
       "Content-Type": reviewMotion ? (asset.endsWith(".webm") ? "video/webm" : "video/mp4") : motionArchive ? "application/zip" : "image/webp",
-      "Cache-Control": "private, no-cache",
+      "Cache-Control": "private, max-age=900, stale-while-revalidate=3600",
+      ETag: tag,
     });
+    if (request.headers.get("if-none-match") === tag) return new Response(null, { status: 304, headers });
+    const data = await readFile(path);
     if (reviewMotion) return serveVideo(data, request.headers.get("range"), headers);
     return new Response(data, { headers });
   } catch (error) {
