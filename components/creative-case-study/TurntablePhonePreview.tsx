@@ -15,19 +15,26 @@ export function PhonePreview({ asset, children }: { asset: Asset; children?: Rea
   return <PhoneFrame ratio={asset.size[0]/asset.size[1]}><Artwork asset={asset} />{children}</PhoneFrame>;
 }
 
-const jpShareTargets = [
+const shareTargets = [
   ["download", "Download"], ["whatsapp", "WhatsApp"], ["link", "Copy link"],
   ["message", "Message"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"],
 ];
 
-export function JpScanSharePreview({ asset, expanded }: { asset: Asset; expanded?: boolean }) {
+const brShareTargets = [
+  ["download", "Salvar"], ["whatsapp", "WhatsApp"], ["link", "Copiar link"],
+  ["message", "Mensagem"], ["facebook", "Facebook"],
+];
+
+export function ScanSharePreview({ asset, expanded, country }: { asset: Asset; expanded?: boolean; country: "BR" | "JP" }) {
+  const brazil = country === "BR";
+  const targets = brazil ? brShareTargets : shareTargets;
   return <PhoneFrame className={expanded ? styles.jpShareExpanded : undefined}>
     <div className={styles.jpShareScene}>
-      <div className={styles.jpShareBackdrop} aria-hidden="true"/>
+      <div className={styles.jpShareBackdrop} data-market={country} aria-hidden="true"/>
       <div className={styles.jpShareCandidate}><Artwork asset={asset}/></div>
       <div className={styles.jpShareSheet} aria-hidden="true">
-        <strong>Send to</strong><span className={styles.jpShareClose}>×</span>
-        <div className={styles.jpShareTargets}>{jpShareTargets.map(([icon, label], index) =>
+        <strong>{brazil ? "Enviar para" : "Send to"}</strong><span className={styles.jpShareClose}>×</span>
+        <div className={styles.jpShareTargets} data-market={country}>{targets.map(([icon, label], index) =>
           <div key={index}>
             <span data-download={icon === "download" || undefined} style={{backgroundImage:
               'url(/api/turntable-preview/review-image-jp-eoy-share-' + icon + '.webp)'}}/>

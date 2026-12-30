@@ -28,7 +28,7 @@ import { updateSceneDraft, type PackageColor, type PaletteChanges, type ReviewSc
 import { defaultReviewEditor, ReviewProgress, TurntableReviewStage, useTurntableReview } from "./TurntableReviewStage";
 import { extendedAssets as brExtended, ExtensionResults, getExtensionScenes, SplitResults } from "./TurntableGenerationPreview";
 import type { ExtensionScene, ExtensionView } from "./TurntableGenerationPreview";
-import { JpScanSharePreview, PhonePreview } from "./TurntablePhonePreview";
+import { ScanSharePreview, PhonePreview } from "./TurntablePhonePreview";
 import { TurntableAssetIcon, TurntableGuideHand } from "./TurntableAssetIcon";
 import { gameplays, groupsForMoment, promptConfigPath, type Gameplay } from "./TurntablePromptData";
 import { countries } from "./TurntableSchema";
@@ -988,7 +988,7 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
               {concepts.slice(batchIndex*3,batchIndex*3+3).map((asset) => (
               <div className={styles.candidate} key={asset.id}>
                 <button type="button" className={styles.candidatePhone} aria-label={`放大查看${asset.title}`}
-                  onClick={() => setOpenedImage(asset)}>{scan && country === "JP" ? <JpScanSharePreview asset={asset} /> : <PhonePreview asset={asset} />}</button>
+                  onClick={() => setOpenedImage(asset)}>{scan && (country === "JP" || country === "BR") ? <ScanSharePreview country={country} asset={asset} /> : <PhonePreview asset={asset} />}</button>
                 <span className={styles.candidateLabel}>{asset.title}</span>
                 {asset.id === recordedConcept?.id ? (adopted
                   ? <span className={styles.candidateStatus}>已选用</span>
@@ -1110,8 +1110,8 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
           <header><h2 id="turntable-picture-title">{openedImage.title}</h2>
             <button type="button" className={styles.iconButton} aria-label="关闭大图" onClick={() => pictureDialog.current?.close()}><TurntableAssetIcon name="close" /></button>
           </header>
-          {scan && country === "JP" && concepts.some(asset => asset.id === openedImage.id)
-            ? <JpScanSharePreview asset={openedImage} expanded /> : <Artwork asset={openedImage} />}
+          {scan && (country === "JP" || country === "BR") && concepts.some(asset => asset.id === openedImage.id)
+            ? <ScanSharePreview country={country} asset={openedImage} expanded /> : <Artwork asset={openedImage} />}
         </div>}
       </dialog>
 

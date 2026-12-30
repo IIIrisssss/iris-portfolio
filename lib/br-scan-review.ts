@@ -2,7 +2,7 @@ import { feedRole, frame } from "@/components/creative-case-study/TurntableScene
 import type { ReviewPackage } from "@/components/creative-case-study/TurntableReviewData";
 
 const feedArtwork = {
-  background_image: frame(-149, -1, 700, 1516),
+  background_image: frame(0, 0, 390, 844),
   animation_picture: frame(-2, 107, 393, 387),
   animation_cover_image: frame(-2, 107, 393, 387),
   selling_point_image: frame(32, 543, 80, 80),
@@ -22,6 +22,20 @@ export function applyBrScanLayouts(data: ReviewPackage, japanese?: ReviewPackage
     data.directions[2] = { name: "万圣红月古堡", detail: "酒红夜景与橙金高光｜红月、古堡与金色码框｜礼帽与吸血鬼披风" };
   }
   const palette: Record<string,string> = {
+    lynx_feed_banner_pictures01_background_color: "#21060f",
+    lynx_feed_banner_pictures01_title_color: "#fff9ed",
+    lynx_feed_banner_pictures01_highlight_title_color: "#ffd467",
+    lynx_feed_banner_pictures01_button_background_color: "#ffc400",
+    lynx_feed_banner_pictures01_button_content_color: "#230b0a",
+    lynx_feed_banner_pictures01_not_interest_button_content_color: "#fff9ed",
+    lynx_feed_banner_pictures01_not_interest_button_background_color: "#54202a",
+    lynx_feed_banner_pictures01_selling_point_background_color: "#50202b",
+    lynx_feed_banner_pictures01_selling_point_title_color: "#fff9ed",
+    lynx_feed_banner_pictures01_selling_point_highlight_title_color: "#ffd467",
+    lynx_feed_banner_pictures01_selling_point_subtitle_color: "#ffdfce",
+    lynx_feed_banner_pictures01_selling_point_highlight_subtitle_color: "#ffd467",
+    lynx_feed_banner_pictures01_subtitle_color: "#ffdfce",
+    lynx_feed_banner_pictures01_highlight_subtitle_color: "#ffd467",
     "support.按钮文案颜色.color": "#ffffff", "support.按钮背景色.background_color": "#c5222e",
     ProgressBarUnfinishColor: "#56121c", ProgressBarFinishColor: "#ffa32a", ProgressBarFinishEndColor: "#ffda66",
     buttonBgColor: "#c5222e", buttonSubBgColor: "#c5222e", buttonSubTextColor: "#56121c",
