@@ -24,7 +24,7 @@ import type { LogoFiles, SceneEdit } from "./TurntableSceneEdit";
 import { TurntableOverview } from "./TurntableOverview";
 import { TurntableDelivery } from "./TurntableDelivery";
 import { StageHeading, TurntableStageFrame } from "./TurntableStageFrame";
-import { updateSceneDraft, type PackageColor, type PaletteChanges, type ReviewScene } from "./TurntableReviewData";
+import { updatePalette, updateSceneDraft, type PackageColor, type PaletteChanges, type ReviewScene } from "./TurntableReviewData";
 import { defaultReviewEditor, ReviewProgress, TurntableReviewStage, useTurntableReview } from "./TurntableReviewStage";
 import { extendedAssets as brExtended, ExtensionResults, getExtensionScenes, SplitResults } from "./TurntableGenerationPreview";
 import type { ExtensionScene, ExtensionView } from "./TurntableGenerationPreview";
@@ -58,7 +58,7 @@ type GenerationResult = keyof typeof previewWork;
 const rewardQuestion = "接下来选择激励物。可以使用这个国家的默认激励物，也可以上传替换图。";
 const referenceQuestion = "激励物已选好。这次需要使用主视觉风格和 IP 参考图吗？";
 const brReferences: Asset[] = [
-  { id: "halloween-reference-visual", title: "巴西万圣节主题参考图", size: [1528, 3416] },
+  { id: "review-image-br-scan-ref-ruby", title: "巴西万圣节主题参考图", size: [2048, 1153] },
   { id: "halloween-reference-ip", title: "巴西万圣节 IP 参考图", size: [1254, 1254] },
 ];
 
@@ -189,7 +189,6 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
   const extendedAssets = packaged ? review?.data?.groups.flatMap((group) => group.scenes.map((scene) => scene.preview)) ?? [] : brExtended;
   const generationAssets = { 2: concepts, 3: splitAssets, 4: extendedAssets };
   const recordedConcept = packaged ? concepts.find(({ id }) => id === review?.data?.recordedId) ?? concepts.at(-1) : brRecorded;
-  const selectedTitle = packaged ? recordedConcept?.title : "方案 02";
   const [currentStep, setCurrentStep] = useState<number>();
   const index = currentStep ?? entry;
   const [generationStep, setGenerationStep] = useState<number>();
@@ -215,6 +214,7 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
   const [attached, setAttached] = useState<string[]>([]);
   const [candidate, setCandidate] = useState<Asset>();
   const adopted = !!candidate && candidate.id === recordedConcept?.id;
+  const selectedTitle = packaged ? (candidate ?? recordedConcept)?.title : "方案 02";
   const [selectedId, setSelectedId] = useState("");
   const [splitFocused, setSplitFocused] = useState(false);
   const [assetReplacements, setAssetReplacements] = useState<Record<string, { preview: string; file: File; size: Asset["size"] }>>({});
@@ -380,7 +380,10 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
   for (const scene of previewScenes ?? []) {
     for (const field of scene.palette ?? []) if (!fields.has(field.key)) fields.set(field.key, field);
   }
-  const reviewColors = review?.data?.colors.filter(color => color.key !== "NaviBar1IconImage").map((color) => {
+  const reviewColors = review?.data?.colors.filter(({ key }) => {
+    const field = fields.get(key);
+    return key !== "NaviBar1IconImage" && !field?.readonly && field?.options?.length !== 1;
+  }).map((color) => {
     if (!fields.has(color.key)) {
       const rgba = colorChannels(color.value ?? "");
       fields.set(color.key, { ...color, field: color.key, generated: true, opacity: rgba ? Math.round(rgba[3] / 2.55) : 100 });
@@ -397,8 +400,7 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
     setReviewDrafts((previous) => {
       const palette = previous.palette ?? edits.palette ?? defaultEdit;
       const changes = { ...(previous.palette ?? edits.palette)?.paletteChanges };
-      if (value) changes[key] = value;
-      else delete changes[key];
+      updatePalette(changes, key, value, country === "BR" && gameplay === "scan_code_support");
       return { ...previous, palette: { ...palette, paletteChanges: changes } };
     });
     setAssetNotice(value ? "颜色已更新 · 仅本轮保留" : "已恢复原色");
@@ -712,8 +714,10 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
   }
 
   function selectCandidate() {
-    reply(`我选主视觉${selectedTitle}`, "确认后可以查看这套方案的拆图。");
-    setCandidate(recordedConcept);
+    if (busy || !recordedConcept) return;
+    const asset = recordedConcept;
+    reply(`我选主视觉${asset.title}`, "确认后可以查看这套方案的拆图。");
+    setCandidate(asset);
   }
 
   function focusExtension(scene: ExtensionScene, asset = scene.assets[0]) {
@@ -856,7 +860,7 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
 
   const stepHint = index === 1
     ? setup === "ready" && !hasCase ? "当前国家仅支持查看配置" : setup === "references" && !hasReferences ? "请上传风格和 IP 参考图各一张" : setupHints[setup]
-    : index === 2 ? adopted ? "主视觉已选用" : concepts.length===1 ? "选用存档主视觉后继续拆图" : "仅存档方案有完整拆图，可放大查看其他方案"
+    : index === 2 ? adopted ? "主视觉已选用" : concepts.length===1 ? "选用存档主视觉后继续拆图" : "其他方案仅供预览"
     : index === 3 ? assetsOpen ? "右侧可替换素材" : "展开素材栏可替换素材"
     : motionBusy ? "动效处理中" : "仅本轮保留，刷新后恢复原案例";
   const setupReplyPosition = index === 1 && !busy
@@ -990,11 +994,11 @@ function CaseWorkbench({ embedded = false, initialStep, country, setCountry, gam
                 <button type="button" className={styles.candidatePhone} aria-label={`放大查看${asset.title}`}
                   onClick={() => setOpenedImage(asset)}>{scan && (country === "JP" || country === "BR") ? <ScanSharePreview country={country} asset={asset} /> : <PhonePreview asset={asset} />}</button>
                 <span className={styles.candidateLabel}>{asset.title}</span>
-                {asset.id === recordedConcept?.id ? (adopted
+                {asset.id === recordedConcept?.id ? (candidate?.id === asset.id
                   ? <span className={styles.candidateStatus}>已选用</span>
                   : <button ref={recommendedCandidate} type="button" className={styles.utility} disabled={busy} onClick={selectCandidate}>
-                    选用{selectedTitle}{guideTarget === "candidate" && <TurntableGuideHand placement="edge" />}
-                  </button>) : <span className={styles.candidateStatus}>历史备选 · 可查看</span>}
+                    选用{asset.title}{guideTarget === "candidate" && <TurntableGuideHand placement="edge" />}
+                  </button>) : <span className={styles.candidateStatus}>仅预览</span>}
               </div>
             ))}</div>)}
           </div>

@@ -835,7 +835,15 @@
 .motionList header { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; justify-content:space-between; }
 .motionList > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.75rem; }
 .motionList article { display:flex; flex-direction:column; gap:.55rem; background:var(--studio-surface); padding:.85rem; border:1px solid var(--studio-line); border-radius:var(--studio-radius); min-width:0; }
-.motionList article[data-current=true] { background: var(--studio-selected); }
+.motionList article[data-current=true] { border-color:#7563c15c; box-shadow:0 3px 14px #35266209; }
+.motionList header strong small { margin-inline-start:.65rem; font-weight:400; }
+.motionList .motionName span { background:transparent; padding-inline:0; display:inline-flex; align-items:center; gap:.35rem; }
+.motionName span::before { content:""; width:6px; height:6px; border-radius:50%; background:#aaa5b2; }
+.motionName span[data-approved=true]::before { background:var(--studio-focus); }
+.motionList .motionToolbar :is(.motionIcon,.uploadMotion,.downloadMotion) { background:transparent; }
+.motionList .motionToolbar :is(.motionIcon,.uploadMotion,.downloadMotion):hover { background:var(--studio-hover); color:var(--studio-selected-ink); }
+.soloControls .motionPlay { width:2rem; height:2rem; flex:none; }
+
 .motionFooter { margin-top:auto; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem; }
 .motionList article[data-motion-card] { container-type: inline-size; }
 .motionFooter[data-preview=true] {
@@ -845,11 +853,10 @@
 }
 .motionFooter[data-preview=true] .motionToolbar { gap: .18rem; }
 .motionFooter[data-preview=true] :is(.motionIcon, .uploadMotion, .downloadMotion, .motionQc) {
-  width: 1.75rem;
-  height: 2rem;
+  box-sizing:border-box; flex:0 0 2rem; width:2rem; height:2rem; aspect-ratio:1; padding:0;
 }
 .motionFooter[data-preview=true] > button { padding: 0 .45rem; height: 2rem; min-height: 2rem; }
-@container (max-width: 15.5rem) {
+@container (max-width: 17rem) {
   .motionFooter[data-preview=true] { justify-content: center; gap: .5rem; }
   .motionFooter[data-preview=true] > button { width: 100%; justify-content: center; }
 }
@@ -872,7 +879,7 @@
   justify-content: center;
   gap: .45rem;
 }
-.motionCardControls > div:first-child { width: var(--motion-toolbar-height); flex: none; }
+.motionCardControls > div:first-child:not([data-mode-switch]) { width: var(--motion-toolbar-height); flex: none; }
 .motionCardControls [data-mode-switch] { height: var(--motion-toolbar-height); min-width: 0; }
 .motionCardControls [data-mode-switch] button { white-space: nowrap; padding-inline: clamp(.2rem, 2cqw, .65rem); }
 .soloPreview { width: min(100%, 21rem); margin: auto; }
@@ -894,7 +901,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  background: radial-gradient(circle, #e4e3eb .7px, transparent .9px) center / 14px 14px, #f8f8fa;
+  background:#f8f8fa;
   border-radius: var(--studio-media-radius);
   cursor: pointer;
 }

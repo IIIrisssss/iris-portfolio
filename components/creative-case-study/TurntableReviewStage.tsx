@@ -4,6 +4,7 @@ import { TurntableModeSwitch } from "./TurntableModeSwitch";
 import { MotionList, MotionScenePlayer, type MotionControl } from "./TurntableMotion";
 import type { ExtensionView } from "./TurntableGenerationPreview";
 
+import { updatePalette } from "./TurntableReviewData";
 import { ColorInputs, PackageColors, feedBackground, paint } from "./TurntablePackageColors";
 import { VariableWarning } from "./TurntableStagePanels";
 import { writeCopy, regionFor, type CopyModel } from "./TurntableLiveFields";
@@ -405,14 +406,14 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
               options={[["split", "并排查看"], ["asset", "单图编辑"], ["scene", "场景预览"]]}
               onChange={next => {
                 setView(next);
-                if (next === "scene" && tab === "tools") setTab("images");
+                if (next === "scene" && tab === "tools") { setOriginal(false); setTab("images"); }
                 if (next === "asset") { setLocated(""); setFocusedColor(""); }
               }} />}
           </div>
           <div className={styles.reviewPanes} data-split={hasAssetView && hasSceneView}>
             {hasAssetView && <section className={styles.assetEditor} aria-label="单图画布">
               <div className={styles.assetEditorBar}>
-                <strong>{imageAsset.title}</strong>
+                <strong>{imageAsset.title}{original && " · 原图"}</strong>
                 {tab==="tools" ? <button type="button" className={workbench.utility} onClick={()=>{setOriginal(false);setTab("images");}}>完成编辑</button> :
                   <button type="button" className={studio.toolIcon} title="编辑单图" aria-label="编辑单图" onClick={() => editImage(source?.id ?? "scene")}><TurntableAssetIcon name="edit" /></button>}
               </div>
@@ -480,7 +481,7 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
               <Range label="图片缩放" disabled={processing} min={50} max={200} value={artwork.scale}
                 onChange={(scale) => changeImage((current) => ({ ...current, scale }))} />
               <div className={editor.presets}>
-                <button type="button" className={studio.toolIcon} title={original ? "返回改图" : "查看原图"} aria-label={original ? "返回改图" : "查看原图"} disabled={processing || missingSource} aria-pressed={original} onClick={() => setOriginal(!original)}><TurntableAssetIcon name={original ? "edit" : "view"} /></button>
+                <button type="button" className={workbench.utility} disabled={processing || missingSource} onClick={() => setOriginal(!original)}>{original ? "返回编辑" : "查看原图"}</button>
                 <button type="button" className={studio.toolIcon} title="重置位置和缩放" aria-label="重置位置和缩放" disabled={processing} onClick={() => changeImage((current) => ({ ...current, ...defaultEdit }))}><TurntableAssetIcon name="replay" /></button>
                 <button type="button" className={workbench.utility} aria-pressed={marked} onClick={() => onDraft(asset.id, (current) => {
                   const latest = current ?? savedEdit;
@@ -596,8 +597,7 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
               selected={focusedColor} locate={locateColor} onEdit={() => { setFocusedColor(""); setLocated(""); }} update={(key, next) => {
                 const paletteChanges = { ...paletteEdit.paletteChanges };
                 if (view==="asset") setView("scene");
-                if (next) paletteChanges[key] = next;
-                else delete paletteChanges[key];
+                updatePalette(paletteChanges, key, next, scene.market === "br" && !!scene.scan);
                 onDraft("palette", { ...paletteEdit, paletteChanges });
                 setLocated("");
                 setFocusedColor("");

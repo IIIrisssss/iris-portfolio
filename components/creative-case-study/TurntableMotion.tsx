@@ -254,7 +254,7 @@ function SoloPreview({ motion, sceneId, playButton, toggle, loop }: {
         onTimeUpdate={e => setTime(e.currentTarget.currentTime)} />
     </div>
     <div className={styles.soloControls}>
-      {expanded && playButton}
+      {playButton}
       <input type="range" min="0" max={duration} step="0.01" value={time} disabled={!duration}
         style={{ "--played": (duration ? time / duration * 100 : 0) + "%" } as CSSProperties}
         aria-label={motion.title + "播放进度"} aria-valuetext={clock(time) + " / " + clock(duration)}
@@ -318,7 +318,7 @@ export function MotionScenePlayer({ motion, children, controls, standalone, loop
       <div aria-hidden={showVideo}>{children()}</div>
       <div data-visible={showVideo} aria-hidden={!showVideo}>{children(motion)}</div>
     </div>}
-    {controls === undefined ? playButton : controls && createPortal(playButton, controls)}
+    {!standalone && (controls === undefined ? playButton : controls && createPortal(playButton, controls))}
     {status === "error" && <small className={styles.motionPlaybackError} role="status">加载失败，点击重试</small>}
   </div>;
 }
@@ -330,7 +330,7 @@ function MotionCardPreview({ scene, motion }: { scene: ReviewScene; motion: Scen
 
   return <>
     <div className={styles.motionCardControls}>
-      <div ref={setToolbar} />
+      {!isolated && <div ref={setToolbar} />}
       <TurntableModeSwitch label="动效预览方式" value={isolated ? "motion" : "scene"}
         options={[["scene", "手机场景"], ["motion", "单独动效"]]}
         onChange={value => setIsolated(value === "motion")} />
@@ -351,7 +351,7 @@ export function MotionList({ model, selected, onSelect, inScene = false }: {mode
   const approved = scenes.filter(scene => !scene.motion?.unavailable && model.imageReviews.get(scene.id)?.confirmed && model.draft[scene.id]?.approved).length;
   const ordered = scenes.filter(s=>s.id === selected).concat(scenes.filter(s=>s.id !== selected));
   return <section className={styles.motionList} aria-label="动效审核">
-    <header><strong aria-live="polite">已就绪 {ready}/{scenes.length} · 人工已确认 {approved}/{scenes.length}</strong>
+    <header><strong aria-live="polite">动效审核 <small>就绪 {ready}/{scenes.length}　已确认 {approved}/{scenes.length}</small></strong>
       {missing.length > 0 && <button className={styles.primary} disabled={!!busy.length} onClick={()=>model.generate(missing)}>
         {model.uploading ? "读取视频中…" : busy.length ? "生成中…" : "生成动效 · " + missing.length}</button>}
     </header>
@@ -366,7 +366,7 @@ export function MotionList({ model, selected, onSelect, inScene = false }: {mode
 
       return <article key={s.id} data-motion-card={inScene ? undefined : s.id} data-current={selected===s.id}>
         <div className={styles.motionName}><strong>{motion.title}</strong>
-          <span role="status" data-approved={confirmed}>{model.uploading===s.id ? "读取中…" : failed.includes(s.id) ? "生成失败" : busy.includes(s.id) ? "生成中…" : preparing ? "准备预览中…" : motion.stale ? "待重新生成" : !images?.confirmed ? "待确认图片" : motion.unavailable ? "待生成" : confirmed ? "人工已确认" : "待人工审核"}</span>
+          <span role="status" data-approved={confirmed}>{model.uploading===s.id ? "读取中…" : failed.includes(s.id) ? "生成失败" : busy.includes(s.id) ? "生成中…" : preparing ? "准备预览中…" : motion.stale ? "待重新生成" : !images?.confirmed ? "待确认图片" : motion.unavailable ? "待生成" : confirmed ? "已确认" : "待审核"}</span>
         </div>
 
         {images && !previewOpen && <div className={styles.motionImageReview}>

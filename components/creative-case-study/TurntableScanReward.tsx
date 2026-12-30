@@ -75,7 +75,7 @@ export function ScanReward({scene,edit,selected,focus,highlight,underlay,layer}:
         background:i?primary:fixed?surface:color("buttonSubBgColor"),gap:unit(6),fontWeight:700,
       })}</Fragment>;
   });
-  const panel=panelDark?"#181920":"#f8f8f8",card=panelDark?"#292a31":"#fff",caption=panelDark?"#f7f7f7":"#161619";
+  const panel=panelDark?"#181920":br?"#fff5ee":"#f8f8f8",card=panelDark?"#292a31":"#fff",caption=panelDark?"#f7f7f7":"#161619";
   const main=br?primary:color("MainActivityColor");
   const dayNames=br?["Dia 1","Hoje","Dia 3","Dia 7"]:["Day 1","Today","Day 3","Day 7"];
   const pointsOnly=mode==="points";
@@ -88,8 +88,8 @@ export function ScanReward({scene,edit,selected,focus,highlight,underlay,layer}:
       {item("status",rect(47,18,46,20),"13:13",15,{fontWeight:700})}
       {item("signal",rect(279,22,77,13),symbol("status.svg",77,13),12,{filter:dark?"invert(1)":undefined})}
       {item("back",rect(16,58,32,32),symbol("back.svg",20),12,{background:"#ffffffc9",borderRadius:"50%"})}
-      {label("recordAndRule",rect(270,58,104,32),13,{borderRadius:unit(20),background:surface,opacity:.9,fontWeight:600})}
-      {label("pageTitle",rect(42,96,306,28),24,{fontWeight:800})}
+      {label("recordAndRule",rect(br?238:270,58,br?136:104,32),13,{borderRadius:unit(20),background:surface,opacity:.9,fontWeight:600})}
+      {label("pageTitle",rect(32,96,326,30),24,{fontWeight:800})}
       {label("endDateLabel",rect(50,126,290,18),11,{opacity:.65})}
       {item("rewardCard",rect(42,158,306,136),null,12,{borderRadius:unit(32),background:surface,boxShadow:"0 .25cqw 2cqw #0001"})}
       {item("textHighLightColor",rect(105,171,180,28),br?(mode==="points"?"2.000 P":"R$ 20,00"):mode==="points"?"2,000 P":"2,000円分",26,{fontWeight:750,color:amount})}

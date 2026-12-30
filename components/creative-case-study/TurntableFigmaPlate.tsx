@@ -36,7 +36,9 @@ export function TurntableFigmaPlate(props: PlateProps) {
   const { scene, asset, part } = props;
   if (scene.id === "reflow" && part === 1) {
     return <>
-      <Artwork asset={{ ...asset, id: asset.id + "-clean" }}/>
+      <div style={{position:"absolute",inset:0,clipPath:"polygon(0 0,100% 0,100% 100%,0 100%,0 57.2%,12% 57.2%,12% 60%,74% 60%,74% 57.2%,0 57.2%)"}}>
+        <Artwork asset={{ ...asset, id: asset.id + "-clean" }}/>
+      </div>
       {reflow.map(([key, fallback], index) => {
         const change = scene.changes?.[key];
         const color = change && paint(change.value, key);

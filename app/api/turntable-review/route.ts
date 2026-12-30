@@ -324,6 +324,14 @@ export async function GET(request: Request) {
       }
     }
     organizeReviewScenes(data, japanese);
+    const shareTitle = "SharePanelTitleColor";
+    const titleTone = prefix.startsWith("jp") ? "黑色" : "白色";
+    for (const color of data.colors) if (color.key === shareTitle) color.value = titleTone;
+    for (const scene of data.groups.flatMap(group => group.scenes)) {
+      for (const color of scene.palette ?? []) {
+        if (color.key === shareTitle) Object.assign(color, { value: titleTone, options: ["黑色", "白色"], opacity: undefined });
+      }
+    }
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "本地审核素材读取失败" }, { status: 503 });

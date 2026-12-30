@@ -116,6 +116,20 @@ function Wheel({scene,edit,logos}:{scene:ReviewScene;edit?:SceneEdit;logos:LogoF
 
 // The browser bars, avatar and hand are fixed Figma elements. The space between
 // the bars stays clear so moving the artwork can only reveal the card surface.
+function ReflowHint({scene, baked = false}: {scene: ReviewScene; baked?: boolean}) {
+  const {blackText} = reflowTheme(scene);
+  const jp = scene.market === "jp", wheel = scene.market === "br" && !scene.scan;
+  const copy = jp ? "友達を助けることで報酬を得よう!" : wheel ? "Gire a roleta e ganhe recompensas!"
+    : scene.market === "br" ? "Busque o código no TikTok para participar." : "Search my code on TikTok to join and get rewards.";
+  return <>
+    {baked && jp && block(frame(53,489,270,21),null,3,{zIndex:8,background:"linear-gradient(#f8bc32,#f7ba2e)"})}
+    {block(frame(48, wheel ? 484 : 490,294,wheel ? 19 : 20),copy,(wheel ? 14 : 12)/3.9,{
+      zIndex:9,justifyContent:"flex-start",textAlign:"left",fontFamily:'"TikTok Sans", Arial, sans-serif',
+      fontWeight:400,lineHeight:1.3,opacity:.48,color:blackText?"#000":"#fff",textShadow:"none",
+    })}
+  </>;
+}
+
 function Reflow({scene}:{scene:ReviewScene}) {
   const jp=scene.market==="jp",br=scene.market==="br",expired=scene.id==="expired";
   if ((jp || br) && expired) {
@@ -139,7 +153,7 @@ function Reflow({scene}:{scene:ReviewScene}) {
     </>;
   }
   const label=(en:string,pt:string,ja:string)=>jp?ja:br?pt:en;
-  const {light,surface}=reflowTheme(scene);
+  const {light,surface,blackText}=reflowTheme(scene);
   const jpWheel = jp && !scene.scan;
   const cardFade = jpWheel
     ? `linear-gradient(to bottom, transparent 50%, #ffd46b 73%, ${surface} 100%)`
@@ -169,7 +183,7 @@ function Reflow({scene}:{scene:ReviewScene}) {
     {block(reflowCard,null,3,{...card,zIndex:1,background:surface,boxShadow:"0 .4cqw 10cqw #0002"})}
     {block(reflowCard,null,3,{...card,zIndex:4,background:cardFade})}
     {block(frame(48,157,48,48),null,3,{zIndex:5,background:avatar+" center/cover",borderRadius:"50%",boxShadow:"0 0 0 .3cqw white"})}
-    {block(frame(104,162,190,18),"@sienna32",3.6,{...align,fontWeight:600,zIndex:5,color:jpWheel?"#17110a":"#fff",textShadow:jpWheel?undefined:"0 1px 3px #0008"})}
+    {block(frame(104,162,190,18),"@sienna32",3.6,{...align,fontWeight:600,zIndex:5,color:jpWheel?"#17110a":blackText?"#000":"#fff",textShadow:"none"})}
     {expired?<>
       {block(frame(50,366,290,60),"このイベントは終了しました",5.1,{zIndex:5,color:ink})}
       {block(frame(32,627,326,48),"終了しました",4.1,{...pill,background:"#dadada",color:"#585858"})}
@@ -177,7 +191,7 @@ function Reflow({scene}:{scene:ReviewScene}) {
       {block(frame(48,446,294,40),null,3,{zIndex:5,background:jpWheel?"#ffffff45":light?"#0001":"#ffffff20",borderRadius:"3cqw"})}
       {block(frame(56,451,220,30),label("Invite code","Código de convite","招待コード")+"  9SE77FG88",br?3.04:3.5,{...align,color:ink,zIndex:5})}
       {block(frame(278,454,56,24),label("Copy","Copiar","コピー"),3.05,{...pill,color:"#111",background:"#fff",zIndex:5})}
-      {block(frame(48,491,294,17),label("Search my code on TikTok to join and get rewards.","Busque o código no TikTok para participar.","TikTokでコードを検索して参加しましょう"),2.78,{zIndex:5,color:ink,opacity:.78,fontWeight:400})}
+      <ReflowHint scene={scene}/>
       {block(frame(28,550,334,56),null,3,{...pill,background:"#ffffffad",border:".25cqw solid white",zIndex:1})}
       {block(frame(63,569,18,18),"♪",3.6,{...pill,zIndex:2,background:"#666",color:"#fff"})}
       {block(frame(173,563,24,30),"→",6.2,{zIndex:2,color:"#aaa"})}
@@ -296,7 +310,7 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
   if(id==="payout")return block([22,70,56,6],"100,000 Stars",6,{color:"#ffda22"});
   if(id.startsWith("task")){
     const multi=id==="taskMulti", vertical=id==="taskVertical";
-    const compact=vertical && scan && br && !images.length;
+    const brScanTask=vertical && scan && br;
     const bg=vertical?(br&&scan?"#380914":"#360811"):"#f5f5f6";
     const panel=vertical?(br&&scan?"#801a23":"#611812"):"#b31919";
     const title=label("Rewards","Recompensas","報酬");
@@ -306,19 +320,7 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
     return <>
       {block(full,null,3,{background:bg,zIndex:0})}
       {us&&<div className={styles.plate} style={{background:"center/100% 100% url("+assetSource(scene.preview)+")",clipPath:"polygon(0 0,100% 0,100% "+cut[0]+"%,0 "+cut[0]+"%,0 "+cut[1]+"%,100% "+cut[1]+"%,100% 100%,0 100%)"}}/>}
-      {compact && <>
-        {block(frame(0,0,390,225),null,3,{background:"linear-gradient(0deg,#380914,transparent 50%), center / cover url("+assetUrl("review-image-br-scan-og")+")",zIndex:1})}
-        {block(frame(18,64,155,80),"TikTok · Recompensas",5.25,{color:"#fff",textAlign:"left",fontWeight:700,zIndex:2})}
-        {block(frame(16,223,358,108),"Seus pontos   44",4.8,{...white,fontWeight:700})}
-        {block(frame(16,352,358,237),null,3,{...white,zIndex:1})}
-        {block(frame(35,367,310,36),"Recompensas diárias",4.3,{color:"#232328",zIndex:3,justifyContent:"flex-start"})}
-        {["Assistir a vídeos","Convidar amigos","Check-in diário"].map((label,i)=><Fragment key={label}>
-          {block(frame(34,418+i*56,36,36),null,3,{background:"url("+assetUrl("review-image-br-scan-coin")+") center / contain no-repeat",zIndex:2})}
-          {block(frame(81,418+i*56,250,36),label,3.7,{color:"#373337",justifyContent:"flex-start",fontWeight:500,zIndex:2})}
-        </Fragment>)}
-        {block([6,73,88,4],headline,4.2,{color:"#fff",justifyContent:"flex-start"})}
-      </>}
-      {!us&&!compact&&<>
+      {!us&&<>
         {block([4,6,92,5],"TikTok · "+title,4.5,{color:vertical?"white":"#191919"})}
         {block([4,14,92,10],label("Your points    2,000","Seus pontos    44","ポイント    44P"),4.4,white)}
         {block([6,vertical?73:25,88,4],headline,4.2,{color:vertical?"#fff":"#222",justifyContent:"flex-start"})}
@@ -326,8 +328,8 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
       </>}
       {vertical&&<>
         {block([4,79,92,19],null,3,{zIndex:1,background:panel,borderRadius:"4cqw"})}
-        {block(compact?[9,82,82,5]:[34,82,57,5],compact?"Convite com QR":headline,3.8,{zIndex:4,justifyContent:"flex-start"})}
-        {block(compact?[9,87,60,4]:[34,87,37,4],scan?(br?"100.000":"100,000"):"2,000",4.3,{zIndex:4,color:"#ffd055",justifyContent:"flex-start"})}
+        {block([34,82,57,5],brScanTask?"Convite com QR":headline,3.8,{zIndex:4,justifyContent:"flex-start"})}
+        {block([34,87,37,4],scan?(br?"100.000":"100,000"):"2,000",4.3,{zIndex:4,color:"#ffd055",justifyContent:"flex-start"})}
         {!scene.regions?.length&&block([74,89,18,4],label("Go","Ir","進む"),3.6,cta)}
       </>}
       {multi&&!scene.regions?.some(r=>r.kind==="card")&&block([4,30,92,20],null,3,{background:panel,zIndex:1,borderRadius:"5cqw"})}
@@ -437,10 +439,8 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
   if(id==="reflow"||id==="expired")return <Reflow scene={scene}/>;
   if(scan && br && id==="tribute")return <>
     {block(frame(39,457,312,172),null,3,{...white,borderRadius:"4.1cqw",zIndex:2})}
-    {block(frame(57,484,171,25),"Recompensas extras",15/3.9,{justifyContent:"flex-start",fontWeight:700,color:"#242428",zIndex:4})}
-    {block(frame(235,484,95,25),null,3,{background:"#811b22",borderRadius:"5cqw",zIndex:4})}
+    {block(frame(57,484,274,25),"Recompensas extras",15/3.9,{justifyContent:"flex-start",fontWeight:700,color:"#242428",zIndex:4})}
     {["Compartilhe o convite com um amigo.","Peça para ele acessar o TikTok Lite.","Ganhe pontos quando ele concluir a tarefa."].map((text,i)=><Fragment key={text}>
-      {block(frame(63,514+[0,35,70][i],19,19),String(i+1),3.2,{background:"#ffefb8",color:"#61440c",borderRadius:"50%",zIndex:4})}
       {block(frame(92,503+[0,35,70][i],235,42),text,13/3.9,{justifyContent:"flex-start",textAlign:"left",fontWeight:500,color:"#252429",zIndex:4})}
     </Fragment>)}
     <ScanShareTray />
@@ -498,10 +498,7 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
   const brScanQR = br && scan && id === "qr" && !saved;
   const square=saved ? (br?frame(141,212,98,98):frame(126,217,88,88)) : frame(133,197,124,124);
   if (brScanQR) return <>
-    {block(frame(135,291,120,120),null,3,{background:"white url(/turntable-jp/qr.png) center/contain no-repeat",zIndex:6},styles.qr)}
-    {["Compartilhar","Escanear","Ganhar"].map((step,i)=><Fragment key={step}>
-      {block(frame(66+i*86,475,86,25),step,11/3.9,{zIndex:6,color:"#fff",fontWeight:500})}
-    </Fragment>)}
+    {block(frame(135,272,120,120),null,3,{background:"white url(/turntable-jp/qr.png) center/contain no-repeat",zIndex:6},styles.qr)}
     {block(frame(45,534,300,74),<span style={{textAlign:"left",lineHeight:1.45}}>TikTok Lite<br/>Convite com QR</span>,15/3.9,{...white,borderRadius:"0 0 5cqw 5cqw",justifyContent:"flex-start",paddingInline:"4cqw",zIndex:4})}
     <ScanShareTray qr />
   </>;
@@ -509,9 +506,6 @@ function Interface({scene,images}:{scene:ReviewScene;images:Pic[]}) {
     {id==="qr"&&((jp&&!scan)||(br&&scan)||saved
       ? block(scan?square:[34.5,33.55,31,31*390/844],null,3,{background:"white url(/turntable-jp/qr.png) center/contain no-repeat",zIndex:6},styles.qr)
       : scene.japaneseWheelLayout ? code(34.5,34.48,31) : code(34,scan?23:31,32))}
-    {id==="qr"&&scan&&br&&!saved&&["Compartilhar","Escanear","Ganhar"].map((label,i)=><Fragment key={label}>
-      {block(frame(71+i*82,472,84,28),label,2.95,{zIndex:5,color:"white"})}
-    </Fragment>)}
     {id==="qr"&&block(scan?frame(45,sheetEnd,300,68):[11.5,63,77,8],"TikTok",4.1,{...white,borderRadius:"0 0 4cqw 4cqw",zIndex:4})}
     {id==="firstShare"&&us&&block([17,33,66,5],"Share for more spins",4.3,{color:"#191919",zIndex:6})}
     {/* The JP footer artwork already includes the three localized steps. */}
@@ -587,15 +581,16 @@ export function SceneLayers({scene,edit=scene.currentEdit,logos=scene.logos??{},
         const picture = editable[index];
         return <Fragment key={plate}>
           {/* The first feed plate is an opaque fallback behind the movable artwork. */}
-          {(id !== "feed" || (index !== 3 && !(index === 0 && feedBacking))) && <div className={styles.layer} style={{...position(full),zIndex:index*2,
+          {(id !== "feed" || (index !== 3 && !(index === 2 && scene.regions?.some(r => r.kind === "card")) && !(index === 0 && feedBacking))) && <div className={styles.layer} style={{...position(full),zIndex:index*2,
             clipPath:id === "feed" && index === 2 ? "inset(62.5% 0 0)" : undefined}}>
             <TurntableFigmaPlate scene={scene} asset={{id:plate,title:"",size:[1560,3376]}} part={index}/>
           </div>}
           {picture && <Layer scene={scene} pic={picture} edit={edit} logos={logos}
             motion={picture === animated ? motion : undefined} manualMotion={manualMotion}
-            extra={{zIndex:index*2+1}}/>}
+            extra={{zIndex:id === "feed" && index === 2 ? 6 : index*2+1}}/>}
         </Fragment>;
       })}
+      {id === "reflow" && <ReflowHint scene={scene} baked/>}
       {id === "feed" && <LiveFields scene={scene} highlight={highlight}/>}
       {id === "cold3" && <LiveFields scene={{ ...scene,
         regions: scene.regions?.filter(region => region.field === "coldStartGoToShare"),
@@ -670,6 +665,7 @@ export function SceneLayers({scene,edit=scene.currentEdit,logos=scene.logos??{},
         }}><Artwork asset={scene.preview}/></div>
       </>}
       <TurntableRasterColors scene={scene} className={styles.layer}/>
+      <ReflowHint scene={scene} baked/>
     </div>;
   }
   const useReflowDesign = market === "jp" && !scan && id === "reflow" && scene.designPreview && !edit?.replacement;
@@ -680,6 +676,7 @@ export function SceneLayers({scene,edit=scene.currentEdit,logos=scene.logos??{},
     return <div className={styles.scene} data-layer-scene={id}>
       <div className={styles.layer} style={position(full)}><Artwork asset={scene.preview}/></div>
       {(!scene.markedBrPreview || id === "taskEntry") && <TurntableRasterColors scene={scene} className={styles.layer}/>}
+      {id === "reflow" && market === "jp" && <ReflowHint scene={scene} baked/>}
       {motion && useReflowDesign && <div className={styles.layer} style={{
         ...position(reflowCard), borderRadius: "7.7cqw", overflow: "hidden",
         clipPath: "polygon(54% 0, 100% 0, 100% 59%, 0 59%, 0 18%, 54% 18%)",

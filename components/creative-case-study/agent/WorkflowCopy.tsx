@@ -53,7 +53,7 @@ type GenerationResult = keyof typeof previewWork;
 const rewardQuestion = "接下来选择激励物。可以使用这个国家的默认激励物，也可以上传替换图。";
 const referenceQuestion = "激励物已选好。这次需要使用主视觉风格和 IP 参考图吗？";
 const brReferences: Asset[] = [
-  { id: "halloween-reference-visual", title: "巴西万圣节主题参考图", size: [1528, 3416] },
+  { id: "review-image-br-scan-ref-ruby", title: "巴西万圣节主题参考图", size: [2048, 1153] },
   { id: "halloween-reference-ip", title: "巴西万圣节 IP 参考图", size: [1254, 1254] },
 ];
 
@@ -321,7 +321,10 @@ export function WorkflowCopy({ embedded = false, initialStep, country, setCountr
   for (const scene of previewScenes ?? []) {
     for (const field of scene.palette ?? []) if (!fields.has(field.key)) fields.set(field.key, field);
   }
-  const reviewColors = review?.data?.colors.map((color) => {
+  const reviewColors = review?.data?.colors.filter(({ key }) => {
+    const field = fields.get(key);
+    return key !== "NaviBar1IconImage" && !field?.readonly && field?.options?.length !== 1;
+  }).map((color) => {
     if (!fields.has(color.key)) {
       const rgba = colorChannels(color.value ?? "");
       fields.set(color.key, { ...color, field: color.key, generated: true, opacity: rgba ? Math.round(rgba[3] / 2.55) : 100 });

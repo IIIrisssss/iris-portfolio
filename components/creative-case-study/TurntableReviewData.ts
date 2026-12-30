@@ -1,4 +1,4 @@
-import { stateGroup } from "./TurntableSceneLayout";
+import { feedPrefix, stateGroup } from "./TurntableSceneLayout";
 import type { Asset } from "./TurntableWorkbenchAssets";
 
 export type ReviewColor = {
@@ -70,6 +70,42 @@ export type PackageColor = {
   gradient?: boolean;
 };
 export type PaletteChanges = Record<string, Pick<PackageColor, "value" | "opacity">>;
+
+// BR scan uses the wheel's two secondary button presets. Alpha is applied once.
+export function brScanFeedRules(lightButton = false, lightCard = false) {
+  const rules: Record<string, Omit<PackageColor, "key" | "field" | "label">> = {};
+  const ink = (light: boolean, opacity: number) => ({
+    value: light ? "#000000" : "#ffffff", opacity, readonly: true,
+  });
+  const style = (light: boolean, linked: string) => ({
+    value: light ? "浅色样式" : "深色样式", opacity: undefined, options: ["深色样式", "浅色样式"], linked,
+  });
+  for (const role of ["title_color", "button_content_color"]) {
+    rules[feedPrefix + role] = { value: role === "button_content_color" ? "黑色" : "白色", options: ["黑色", "白色"], opacity: undefined };
+  }
+  rules[feedPrefix + "not_interest_button_background_color"] = style(lightButton, "联动次按钮文字与透明度");
+  rules[feedPrefix + "not_interest_button_content_color"] = ink(lightButton, lightButton ? 70 : 80);
+  rules[feedPrefix + "selling_point_background_color"] = style(lightCard, "联动卖点标题、副标题与描边");
+  rules[feedPrefix + "selling_point_title_color"] = ink(lightCard, 100);
+  rules[feedPrefix + "selling_point_subtitle_color"] = ink(lightCard, lightCard ? 48 : 60);
+  rules[feedPrefix + "selling_point_border_color"] = ink(false, lightCard ? 20 : 9);
+  return rules;
+}
+
+export function updatePalette(changes: PaletteChanges, key: string, next: PaletteChanges[string] | undefined, brScan: boolean) {
+  if (next) changes[key] = next;
+  else delete changes[key];
+  if (!brScan) return;
+  const button = key === feedPrefix + "not_interest_button_background_color";
+  if (!button && key !== feedPrefix + "selling_point_background_color") return;
+  const light = next?.value === "浅色样式";
+  const group = feedPrefix + (button ? "not_interest_button_" : "selling_point_");
+  for (const [name, rule] of Object.entries(brScanFeedRules(light, light))) {
+    if (!name.startsWith(group) || !rule.readonly) continue;
+    if (next) changes[name] = { value: rule.value, opacity: rule.opacity };
+    else delete changes[name];
+  }
+}
 
 // Template boxes use percentages of the original frame, type sizes use frame width.
 export type Region = {

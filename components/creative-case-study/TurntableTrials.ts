@@ -1,7 +1,7 @@
 import { normalizedSlotKey } from "./TurntableSchema";
 import type { Country, Source, Workflow, WorkflowItem } from "./TurntableSchema";
 
-const halloweenReference = "halloween-reference-visual.webp";
+const halloweenReference = "review-image-br-scan-ref-ruby.webp";
 const halloweenIp = "halloween-reference-ip.webp";
 
 export const visualTrials = [

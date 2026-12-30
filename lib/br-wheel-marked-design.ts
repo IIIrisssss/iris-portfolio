@@ -263,20 +263,30 @@ export async function applyBrWheelMarkedDesign(data: ReviewPackage, exists: (fil
   const feed = scenes.get("feed");
   if (feed?.markedBrPreview) {
     const prefix = "lynx_feed_banner_pictures01_";
+    setColor(prefix + "background_color", "#2e0712");
     setColor(prefix + "subtitle_color", "白色");
     setColor(prefix + "button_background_color", "#ffc400");
     setColor(prefix + "button_content_color", "黑色");
     setColor(prefix + "not_interest_button_content_color", "#d7cdd0");
     const area = (x: number, y: number, width: number, height: number) => frame(x,y,width,height);
+    const key = prefix + "selling_point_background_color";
+    const label = "FeedBanner 卡片 1 卖点背景色";
+    const value = "深色样式";
+    if (!feed.colors.includes(key)) feed.colors.push(key);
+    if (!data.colors.some(item => item.key === key)) data.colors.push({key, label, value, mode: "AI 从候选色里选", prompt: null});
+    if (!feed.palette?.some(item => item.key === key)) (feed.palette ??= []).push({
+      key, field: key, label, value, options: ["深色样式", "浅色样式"],
+    });
     feed.regions = [
+      { box: area(16,526,358,100), kind: "card", bg: key, radius: 18/3.9, base: "#ffffff14" },
       { box: area(24,443,342,78), field: "brFeedTitle", ink: prefix + "title_color",
         accent: prefix + "highlight_title_color", base: "transparent", color: "#fff", font: 27/3.9,
-        text: "Jogue Roda da Sorte e\nganhe R$100 para mãe!", align: "left", weight: 700 },
-      { box: area(128,550,230,23), field: "brFeedReward", text: "Win R$100", base: "transparent",
+        text: "Gire a roleta e ganhe\naté R$100 no Halloween!", align: "left", weight: 700 },
+      { box: area(128,550,230,23), field: "brFeedReward", text: "Ganhe até R$100", base: "transparent",
         color: "#fff", font: 17/3.9, weight: 700, align: "left" },
       { box: area(128,580,230,36), field: "brFeedSubtitle", ink: prefix + "subtitle_color",
-        text: "Join the Football Challenge & invite\nfriends to win the reward.", base: "transparent",
-        color: "#fff", font: 14/3.9, align: "left", weight: 400 },
+        text: "Convide amigos para girar a roleta\ne ganhar recompensas.", base: "transparent",
+        color: "#fff", font: 13/3.9, align: "left", weight: 400 },
       { box: area(16,649,174,52), field: "brFeedCancelButton", text: "Não tenho interesse",
         ink: prefix + "not_interest_button_content_color", bg: prefix + "not_interest_button_background_color",
         base: "#ffffff1f", font: 16/3.9, radius: 8, color: "#ffffffcf", weight: 600 },

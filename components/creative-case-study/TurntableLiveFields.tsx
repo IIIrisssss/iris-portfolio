@@ -84,9 +84,10 @@ export function fieldShape(region?:Region, scene?:ReviewScene):CSSProperties {
 }
 
 export function reflowTheme(scene:ReviewScene) {
+  const light = scene.market === "jp";
   const scheme = scene.changes?.ReflowBigCardTextColorScheme ?? scene.palette?.find(field => field.key === "ReflowBigCardTextColorScheme");
-  const light = scene.market === "jp" || (scene.market === "br" && scene.scan && scheme?.value?.startsWith("黑"));
-  return {light,surface:light?(scene.market==="jp" && !scene.scan ? "#f7b92c" : "#fff1dc"):scene.market==="br"?"#42040a":"#300010"};
+  const blackText = scheme?.value?.startsWith("黑") ?? light;
+  return {light, blackText, surface:light?(scene.market==="jp" && !scene.scan ? "#f7b92c" : "#fff1dc"):scene.market==="br"?"#42040a":"#300010"};
 }
 
 function accentStroke(scene:ReviewScene, accent:string) {
@@ -141,7 +142,6 @@ export function LiveFields({scene, highlight}: {
     const wrap=banner||title||heading;
     const jpScanHeading = heading && scene.market === "jp" && scene.scan;
     const embedded = isEmbeddedFeed(scene);
-    const embeddedCancel = embedded && ink === feedPrefix + "not_interest_button_content_color";
     // Keep both lines in the safe part of the ribbon, away from the character.
     const textWidth=banner?(lower?65:44):w;
     const shortTitle=banner && !lower && /^[\x20-\x7e]{1,16}$/.test(text);
@@ -176,12 +176,20 @@ export function LiveFields({scene, highlight}: {
       fontSize:scale+"cqw",fontWeight: r.weight ?? (font<3.6?500:700), lineHeight:1.1, fontFamily:"Arial, sans-serif",
       textAlign:r.align??"center", overflowWrap:"anywhere",letterSpacing:wrap?"-.05cqw":0, whiteSpace:wrap||lines>1?"normal":"nowrap",
     };
+    if (scene.id === "reflow" && scene.scan && scene.market === "br" &&
+        (title || field === "landingPage_home_hero_title_invite")) {
+      const { blackText } = reflowTheme(scene);
+      style.color = blackText ? "#000" : "#fff";
+      if (!title) style.opacity = .48;
+      style.textShadow = "none";
+    }
     if(feed){
       const detail=!!parent && font<4;
       if(heading)style.alignItems="flex-start";
       style.fontSize=(heading || detail ? font : scale)+"cqw";
       style.fontWeight=heading||parent&&!detail?700:font<4?400:600;
-      style.lineHeight=heading?1.2:1.3;
+      style.letterSpacing = 0;
+      style.lineHeight = heading ? 1.25 : 1.3;
       style.whiteSpace=jpScanHeading ? "pre-line" : heading || detail ? "normal" : "nowrap";
     }
     if (scene.scan && scene.market === "br" && ["support","success","failure","error","qr","tribute","og"].includes(scene.id)) {
@@ -194,15 +202,18 @@ export function LiveFields({scene, highlight}: {
       style.overflowWrap = "normal";
     }
     if (feed && scene.markedBrPreview && field?.startsWith("brFeed")) {
+      if ((field === "brFeedReward" || field === "brFeedSubtitle") &&
+          changes[feedPrefix + "selling_point_background_color"]?.value === "浅色样式" && !changes[ink ?? ""]) {
+        style.color = field === "brFeedReward" ? "#161616" : "#323232";
+      }
       style.fontSize = font + "cqw";
       style.fontWeight = r.weight;
-      style.lineHeight = 1.22;
       style.whiteSpace = "pre-line";
     }
     if (embedded) {
       style.fontFamily = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif';
       style.fontSize = font + "cqw";
-      style.fontWeight = heading ? 700 : embeddedCancel ? 500 : font < 4 ? 400 : 600;
+      style.fontWeight = heading ? 700 : font < 4 ? 400 : 600;
       style.lineHeight = heading ? 1.25 : 1.3;
       style.letterSpacing = 0;
       style.overflowWrap = "normal";
@@ -270,6 +281,17 @@ export function LiveFields({scene, highlight}: {
           mask: 'url("/api/turntable-preview/review-image-br-banner-reward-mask.webp") center / 100% 100% no-repeat',
         }}/>;
       }
+    }
+    if (feed && (field === "brFeedCancelButton" || ink === feedPrefix + "not_interest_button_content_color")) {
+      style.fontWeight = 500;
+    }
+    if (feed && heading && (scene.market === "jp" || scene.market === "br")) {
+      style.fontSize = (scene.scan ? 27 : 24) / 3.9 + "cqw";
+    }
+    if (title) {
+      style.fontWeight = 700;
+      style.letterSpacing = 0;
+      style.lineHeight = 1.2;
     }
     const accentColor=tone(accent,true);
     const accentPattern = heading && embedded

@@ -81,7 +81,14 @@
   box-shadow: var(--studio-shadow-control);
   overflow: hidden;
 }
-.splitImage[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--studio-focus), var(--studio-shadow-control); }
+.splitImage { position:relative; transition:box-shadow .18s ease; }
+.splitImage:hover { box-shadow:0 0 0 1px #7563c13d,0 4px 14px #30254b0d; }
+.splitImage[aria-pressed="true"] { box-shadow:0 0 0 1px #7461c34d,0 4px 16px #30254b0e; }
+.splitImage[aria-pressed="true"]::after {
+  content:""; position:absolute; right:.65rem; top:.65rem; width:1.25rem; aspect-ratio:1;
+  border-radius:50%; background:#7059bd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3.3 3.3L15 6.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;
+  box-shadow:0 0 0 2px #fff;
+}
 .splitImage img { display: block; width: auto; height: auto; max-width: 100%; max-height: clamp(9rem, 48dvh, 27rem); object-fit: contain; }
 .caption select {
   max-width: 100%;

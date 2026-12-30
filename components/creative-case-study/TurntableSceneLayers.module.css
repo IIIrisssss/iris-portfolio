@@ -74,5 +74,5 @@
 /* The Brazilian header is taller than the shared 390 × 218 slot. */
 .scene[data-market="br"] [data-scene-image="bgImg"] > div > img {
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center top;
 }

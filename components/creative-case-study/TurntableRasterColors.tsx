@@ -40,7 +40,6 @@ function swatches(scene: ReviewScene, sourceBox?: Swatch["box"]): Swatch[] {
     add(titleKey, frame(145, 396, 195, 26), "#000000", "#ffd365", titleBackground);
     add(titleKey, frame(102, 161, 109, 19), "#000000", "#ffce84", { sampleX: 211 / 390 });
     add(titleKey, frame(102, 183, 111, 17), "#806b49", "#ffd48d", { sampleX: 214 / 390 });
-    add(titleKey, frame(55, 489, 270, 19), "#b38322", "#f8bb30", { sampleX: 330 / 390 });
     add("ReflowBigCardHighlightColor", frame(48, 398, 96, 25), "#d82e34", "#ffd365", titleBackground);
     return patches;
   }

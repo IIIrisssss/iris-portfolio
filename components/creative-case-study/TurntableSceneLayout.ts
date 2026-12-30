@@ -124,6 +124,7 @@ export const feedIcon = frame(32,544,80,80);
 const feedButton = (primary:boolean, slotted:boolean) => frame(primary?200:16, slotted?650:649,174,52);
 export function inactiveFeedSubtitle(scene:ReviewScene|undefined, key:string) {
   return scene?.id==="feed" && (key===feedPrefix+"subtitle_color" || key===feedPrefix+"highlight_subtitle_color")
+    && !scene.regions?.some(r=>r.ink===key || r.accent===key)
     && scene.regions?.some(r=>r.bg===feedPrefix+"selling_point_background_color");
 }
 
