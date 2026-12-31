@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { WorkbenchActions, WorkbenchNotice, useWorkbenchLoad } from "./WorkbenchNetwork";
+import { WorkbenchLink, WorkbenchNotice, useWorkbenchLoad } from "./WorkbenchNetwork";
 import { useCaseText } from "./useCaseText";
 import layout from "./AiReskinCaseStudy.module.css";
 import styles from "./MaterialWorkflowCaseStudy.module.css";
@@ -44,12 +44,7 @@ export function MaterialWorkbench({
           <p className={styles.kicker}>{step}　{purpose}</p>
           <h2 id={`${id}-title`}>{title}</h2>
         </div>
-        <WorkbenchActions>
-          <a className={styles.open} href={href} target="_blank" rel="noopener noreferrer"
-            aria-label={t(`在新窗口打开${title}`, `Open ${title} in a new tab`)}>
-            {t("打开", "Open")}<span>{t("完整体验", " full version")}</span> ↗
-          </a>
-        </WorkbenchActions>
+        <WorkbenchLink href={href} title={title} material />
       </header>
       <div className={`${layout.section} ${styles.description}`}>{children}</div>
       <div ref={frame} className={`${layout.boardPanel} ${styles.frame}`}>

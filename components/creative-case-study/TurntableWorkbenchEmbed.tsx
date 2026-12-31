@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { WorkbenchActions, WorkbenchNotice, useWorkbenchLoad } from "./WorkbenchNetwork";
+import { WorkbenchLink, WorkbenchNotice, useWorkbenchLoad } from "./WorkbenchNetwork";
 import { useCaseText } from "./useCaseText";
 import styles from "./AiReskinCaseStudy.module.css";
 import metrics from "./MaterialWorkflowCaseStudy.module.css";
@@ -62,7 +62,7 @@ export function TurntableWorkbenchEmbed({ local = false }: { local?: boolean }) 
             {t("AI 换肤工作台", "AI Reskin Workbench")}
           </h2>
         </div>
-        {local ? link : <WorkbenchActions>{link}</WorkbenchActions>}
+        {local ? link : <WorkbenchLink href={href} title={t("AI 换肤工作台", "AI Reskin Workbench")} />}
       </header>
       <div ref={frame} className={`${styles.boardPanel} ${metrics.frame} ${styles.studioFrame}`}>
         {near && <iframe key={attempt} ref={iframe} src={`${href}?embed=1`}

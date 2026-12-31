@@ -476,19 +476,6 @@
   margin-top: 0.875rem;
 }
 
-.open {
-  flex: none;
-  white-space: nowrap;
-  border-radius: 999px;
-  padding: .625rem 1rem;
-  line-height: 1.5rem;
-  background: var(--material-ink);
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: background-color .18s, transform .18s;
-}
-
 .workflow .frame {
   border-color: var(--material-line);
   border-radius: var(--material-radius);
@@ -507,8 +494,7 @@
 .chapters a:focus-visible,
 .choices button:focus-visible,
 .grid button:focus-visible,
-.results summary:focus-visible,
-.open:focus-visible {
+.results summary:focus-visible {
   outline: 2px solid var(--material-ink, #465f35);
   outline-offset: 3px;
 }
@@ -516,7 +502,6 @@
 @media (hover: hover) {
   .chapters a:hover, .choices button[aria-pressed=false]:hover { background: var(--material-hover); }
   .workflow .results summary:hover { color: var(--material-ink); }
-  .open:hover { background: #383838; }
   .grid button[aria-pressed=false]:hover { background: #efefef; }
   .grid button[aria-pressed=false]:hover::after { opacity: .32; transform: scale(1.04); }
 }
@@ -572,8 +557,6 @@
   }
   .workbench > header > div { display: contents; }
   .workbench .kicker { grid-column: 1 / -1; }
-  .open { padding-inline: .875rem; }
-  .open span { display: none; }
 }
 
 /* Keep the 300 × 116 example legible when a side-by-side thumbnail gets too small. */
@@ -590,7 +573,6 @@
   .selected { grid-template-columns: 32% 1fr; }
   .selected figcaption div { flex-wrap: wrap; gap: 0.25rem; }
   .workbench > header { column-gap: .5rem; }
-  .open { padding-inline: .625rem; font-size: .8125rem; }
 }
 
 @keyframes revealArtwork {
@@ -605,13 +587,13 @@
   .grid button:hover img { transform: translateY(-2px) scale(1.04); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .choices button:active, .open:active { transform: scale(.97); transition-duration: .08s; }
+  .choices button:active { transform: scale(.97); transition-duration: .08s; }
   .grid button:active img { transform: scale(.94); transition-duration: .08s; }
   .previewFrame img { animation: revealArtwork .28s cubic-bezier(.2,.75,.25,1); }
   .selected p { animation: revealPrompt .22s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .choices button, .grid button, .grid img, .grid button::after, .open { transition: none; }
+  .choices button, .grid button, .grid img, .grid button::after { transition: none; }
   .grid button::after, .grid button[aria-pressed=false]:hover::after { transform: none; }
 }
 

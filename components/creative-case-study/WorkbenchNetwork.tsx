@@ -1,16 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useCaseText } from "./useCaseText";
 import s from "./WorkbenchNetwork.module.css";
 
-export function WorkbenchActions({ children }: { children: ReactNode }) {
+export function WorkbenchLink({ href, title, material = false }: {
+  href: string; title: string; material?: boolean;
+}) {
   const t = useCaseText();
   return (
-    <aside className={s.actions}>
-      <small>{t("建议连接 🪜 访问", "International network recommended")}</small>
-      {children}
-    </aside>
+    <a className={s.actions} data-material={material} href={href} target="_blank" rel="noopener noreferrer">
+      <small>{t("请连接 🪜 访问", "Connect via VPN")}</small>
+      <span>{t("打开完整体验", "Open full version")} <span aria-hidden="true">↗</span></span>
+      <span className="sr-only">{t(`（${title}，新窗口）`, ` (${title}, new tab)`)}</span>
+    </a>
   );
 }
 
