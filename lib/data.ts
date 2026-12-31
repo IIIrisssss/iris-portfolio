@@ -168,7 +168,7 @@ export const foldersData: FolderData[] = [
     title2: "WORKFLOW",
     frontColor: "#7952F5",
     backColor: "#5132DC",
-    previewArt: "/hero-media/cover-layers/letter-star.webp",
+    previewArt: "/folders/mimi-cover.png",
   },
   {
     id: "early-creations",

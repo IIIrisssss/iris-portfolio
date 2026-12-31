@@ -642,17 +642,23 @@
   .folder-progress { animation: none; opacity: 1; }
 }
 
-/* Keep both lines of the Reskin Agent title clear of the star on hover. */
+/* Keep both lines of the Reskin Agent title clear of Mimi on hover. */
 .portfolio-folder-wrapper--upcoming :is(.folder-text-title1, .folder-text-title2) { font-size: 7.95cqw; }
 .portfolio-folder-wrapper--manekineko-meme .folder-text-title1 { font-size: 7.95cqw; top: 21.8%; }
 
-/* Violet pocket, retaining the original three inserts. */
+/* Use the shared frosted scene and multiply tint. */
 .portfolio-folder-wrapper--manekineko-meme {
-  --folder-front-color: #9251fc;
-  --folder-back-color: #7131cb;
+  --folder-front-color: #ba438f;
+  --folder-back-color: #65103f;
 }
-.portfolio-folder-wrapper--manekineko-meme .portfolio-folder-front-frost__block {
-  background: radial-gradient(ellipse at 74% 12%, #efe3ff5c, transparent 56%),
-    linear-gradient(165deg, #ac74fd, #6323d6 87%);
+
+/* Let settled artwork rasterize at its final scale, including on hover. */
+.portfolio-folder-button:has(.folder-preview-mark, .workflow-duo) {
+  will-change: auto;
 }
-.portfolio-folder-wrapper--manekineko-meme .portfolio-folder-front-frost__scene { display: none; }
+
+.folder-underlay .feed-phone img,
+.folder-sheet--front img,
+.workflow-duo img {
+  filter: url("#folder-image-detail");
+}

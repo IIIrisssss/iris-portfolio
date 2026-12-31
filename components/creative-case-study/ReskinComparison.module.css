@@ -4,7 +4,8 @@
   --subtle: var(--reskin-muted);
   --line: var(--reskin-line);
   border-top: 1px solid var(--line);
-  padding-top: var(--section-space);
+  margin-top: var(--reskin-gap);
+  padding-top: var(--chapter-inset);
   scroll-margin-top: 5rem;
   container-type: inline-size;
   color: #242421;
@@ -22,9 +23,9 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: .9rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.5rem;
 }
-.kicker { color: var(--accent); font-weight: 600; font-size: .81rem; margin-bottom: .35rem; }
+.kicker { color: var(--chapter-label); font-weight: 600; font-size: .81rem; margin-bottom: .35rem; }
 .compare h2 { font-size: var(--reskin-title); font-weight: 700; line-height: 1.35; text-wrap: balance; scroll-margin-top: 8rem; }
 .choices {
   display: flex;

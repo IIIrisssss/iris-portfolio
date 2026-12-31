@@ -235,7 +235,7 @@ function LocalComparison({ children }: { children: ReactNode }) {
       )}
       {mode === "layers" ? <Assembly /> :
         mode === "detail" ? <Detail /> :
-        mode === "time" ? <Effort /> : <ReskinFlow view={mode} showExamples />}
+        mode === "time" ? <Effort /> : <ReskinFlow view={mode} />}
     </section>
     {mode !== "time" && children}
   </>;

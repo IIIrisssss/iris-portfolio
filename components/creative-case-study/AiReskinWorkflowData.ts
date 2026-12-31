@@ -62,7 +62,7 @@ export const getWorkflowGroups = (t: CaseText) => ({
     title: t("整套玩法设计及延展｜换肤平台", "AI Reskin Platform · Full game"),
     subtitle: t("同一主题 · 多个场景", "One theme across scenes"),
     x: 302, y: 156, width: 870, height: 124,
-    color: "#eef0fa", layout: "row", nodeWidth: 126, nodeHeight: 55, flow: true,
+    color: "#ede7ff", layout: "row", nodeWidth: 126, nodeHeight: 55, flow: true,
     nodes: [
       [t("拆解玩法素材", "Map assets"), t("区分固定素材", "Separate fixed and"), t("和可变素材", "variable elements")],
       [t("确定主题与主视觉", "Key visual"), t("编写主题与主视觉提示词", "Theme and art prompts")],
@@ -88,7 +88,7 @@ export const getWorkflowGroups = (t: CaseText) => ({
     title: t("共用设计资产", "Shared design assets"),
     subtitle: t("复用规则", "Reusable rules"),
     x: 302, y: 296, width: 870, height: 124,
-    color: "var(--reskin-soft)", layout: "row", nodeWidth: 155, nodeHeight: 55, flow: true,
+    color: "#e3f4eb", layout: "row", nodeWidth: 155, nodeHeight: 55, flow: true,
     nodes: [
       [t("市场 IP", "Regional mascot"), t("参考图 · 造型特征 · 可变范围", "References and variations"), t("IP设定.md", "Character.md")],
       [t("本地化与国际化规则", "Localisation"), t("视觉风格 · 习俗与禁忌 · 语言", "Culture, style and language"), t("市场规则.md", "Markets.md")],

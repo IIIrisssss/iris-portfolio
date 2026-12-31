@@ -170,6 +170,7 @@ export function liftFolder(link: HTMLElement, project: FolderData) {
     const remaining = duration * .55 - elapsed;
     if (grid && gridTop !== undefined && remaining > 20) {
       const copy = grid.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll(".folder-mimi-live").forEach(frame => frame.remove());
       copy.inert = true;
       copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
       copy.removeAttribute("id");

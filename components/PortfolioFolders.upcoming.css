@@ -24,55 +24,53 @@
   transition: transform var(--folder-motion-duration) var(--folder-motion-ease);
 }
 
-.folder-sheet--back {
-  z-index: 2;
-  width: 53%;
-  height: 77%;
-  left: 14%;
-  top: 4%;
-  transform: rotate(-16deg);
-  background:
-    url("/folders/figma-assets/folder-logo.svg") 18% 14% / 58% auto no-repeat,
-    repeating-linear-gradient(-45deg, transparent 0 1.2cqw, #ffffff18 1.2cqw 2.4cqw),
-    var(--folder-back-color);
-}
-
 .folder-sheet--front {
   z-index: 3;
-  width: 55%;
-  height: 76%;
-  top: -2%;
-  right: 10%;
-  padding: 0.6cqw 4cqw;
-  background:
-    radial-gradient(circle, #0002 0.28cqw, transparent 0.32cqw) 0 0 / 2cqw 2cqw,
-    #fffcf3;
-  font: 400 22cqw/1 "Zen Dots", sans-serif;
-  letter-spacing: -0.08em;
-  color: var(--folder-back-color);
-  transform: rotate(13deg);
+  width: 98.61%;
+  aspect-ratio: 8 / 5;
+  top: 0.94cqw;
+  left: -1.45%;
+  overflow: hidden;
+  background: #fafaff;
+  transform: rotate(6.5deg);
 }
 
+.folder-sheet--front img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.folder-mimi-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.folder-mimi-live[data-ready] { opacity: 1; }
+.folder-preview-mark:has(.folder-mimi-live[data-ready]) img { opacity: 0; }
+
 .folder-preview-mark {
+  pointer-events: none;
   z-index: 12;
-  width: 46%;
-  height: 61.33%;
-  left: 61%;
-  top: 41%;
+  width: 68%;
+  height: 68cqw;
+  left: 50%;
+  top: 18.89cqw;
   filter: drop-shadow(0 1.5cqw 1.8cqw #0002);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portfolio-folder-button:is(:hover, :focus-visible) .folder-sheet--back {
-    transform: translate(-5%, calc(-9% - var(--card-lift))) rotate(-21deg);
-  }
-
   .portfolio-folder-button:is(:hover, :focus-visible) .folder-sheet--front {
-    transform: translate(11%, calc(-5% - var(--card-lift))) rotate(15deg);
+    transform: translate(2.11cqw, -20.17cqw) rotate(-11.5deg);
     transition-delay: 55ms;
   }
 
   .portfolio-folder-button:is(:hover, :focus-visible) .folder-preview-mark {
-    transform: translate(7%, -7%) rotate(9deg);
+    transform: translate(2.04cqw, -3.4cqw) rotate(7deg);
   }
 }

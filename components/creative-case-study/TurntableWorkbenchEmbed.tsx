@@ -56,9 +56,12 @@ export function TurntableWorkbenchEmbed({ local = false }: { local?: boolean }) 
   return (
     <section className={styles.studioEmbed} aria-labelledby="turntable-workbench-title">
       <header className={styles.boardIntro}>
-        <h2 id="turntable-workbench-title">
-          {local ? t("换肤工作台 · 本地演示", "Reskin workbench · Local demo") : t("AI 换肤工作台", "AI Reskin Workbench")}
-        </h2>
+        <div>
+          <p className={styles.boardKicker}>{local ? t("平台体验 · 本地演示", "Platform · Local demo") : t("平台体验", "Platform demo")}</p>
+          <h2 id="turntable-workbench-title">
+            {t("AI 换肤工作台", "AI Reskin Workbench")}
+          </h2>
+        </div>
         <a href={href} target="_blank" rel="noopener noreferrer">
           {t("打开完整体验", "Open full version")} <span aria-hidden="true">↗</span>
         </a>

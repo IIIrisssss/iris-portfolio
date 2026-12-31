@@ -32,13 +32,12 @@
 .imageHit:active, .layerContent:active, .artLogo > button:active { cursor: grabbing; }
 .artLayer, .artLogo { position: absolute; }
 .artLayer { line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; }
-.artLayer[data-kind="button"] {
-  padding: .55em .4em;
-  border-radius: .65em;
-  background: #d20b30;
-}
 .artLayer[data-selected="true"], .artLogo[data-selected="true"] { outline: 1px solid var(--studio-focus); box-shadow: 0 0 0 2px #ffffff80; }
 .layerContent {
+  paint-order: inherit;
+  background: transparent;
+  padding: 0;
+  border: 0;
   display: block;
   width: 100%;
   color: inherit;

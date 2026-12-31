@@ -12,34 +12,23 @@
 }
 .steps ol, .fork ol, .routes ol { list-style: none; padding: 0; margin: 0; }
 
-.intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  width: 100%;
+header.intro {
+  display: block;
 }
-.intro p {
-  font-size: .92rem;
-  color: var(--subtle);
-  line-height: 1.7;
-  margin-top: .65rem;
-  max-width: 41rem;
+.label {
+  margin-bottom: .5rem;
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--chapter-label);
+}
+.intro h2 + p {
+  font-size: .9375rem;
+  color: var(--chapter-body);
+  line-height: 1.6;
+  margin-top: .625rem;
+  max-width: 57em;
   text-wrap: pretty;
-}
-.examples {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: .35rem 1rem;
-  flex: 0 0 clamp(13rem, 24cqw, 16rem);
-  align-items: end;
-  text-align: center;
-}
-.examples img { width: 100%; height: auto; }
-.examples figcaption { grid-column: 1/-1; font-size: .75rem; color: var(--subtle); text-wrap: balance; }
-@container (max-width: 42rem) {
-  .intro { flex-direction: column; align-items: start; gap: .9rem; }
-  .examples { flex: none; align-self: center; width: min(75%, 14rem); }
 }
 
 /* Same four stages on both paths. */

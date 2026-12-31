@@ -1,4 +1,4 @@
-/* Piggy bank cover — Figma 68:1846 (default) / 73:1952 (hover)
+/* Workflow cover — Figma 68:1846 (default) / 73:1952 (hover)
    Positions use pre-rotation inner boxes, origin X0=216 Y0=411.44 W=441.472 H=333.559 */
 
 /* Logo — left-align with titles */
@@ -10,71 +10,57 @@
   display: none;
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-kong {
-  left: -1.07%;
-  top: -1%;
-  width: 64.21%;
-  height: 84.98%;
+.feed-phone {
+  width: 31%;
   z-index: 2;
   overflow: hidden;
-  border-radius: 2.265cqw;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.25);
-  transform: rotate(-17.65deg);
-  transform-origin: center center;
+  border-radius: 10.5% / 5%;
+  background: #232323;
+  box-shadow: 0 1cqw 3cqw #0a0e2238, 0 0 0 .18cqw #181820;
+  transform: rotate(var(--phone-angle));
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-kong img {
-  object-fit: cover;
+.feed-phone img {
+  position: absolute;
+  max-width: none;
 }
 
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-kong {
-  transform: translate(-6.56%, calc(-5% - var(--card-lift))) rotate(-17.65deg);
+.feed-phone--scan {
+  left: 5.74%;
+  top: 0.82cqw;
+  --phone-angle: -21deg;
+  --phone-spread: -4.78cqw;
+  --phone-lift: -14.10cqw;
+  --phone-open: -18deg;
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-cats {
-  left: 36.14%;
-  top: -8.5%;
-  width: 43.72%;
-  height: 92.04%;
+.feed-phone--wheel {
   z-index: 3;
-  overflow: hidden;
-  border-radius: 2.265cqw;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.25);
-  transform: rotate(9.73deg);
-  transform-origin: center center;
+  left: 33.75%;
+  top: -7.14cqw;
+  --phone-angle: 0deg;
+  --phone-spread: 0.75cqw;
+  --phone-lift: -13.94cqw;
+  --phone-open: 0deg;
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-cats img {
-  object-fit: cover;
+.feed-phone--deals {
+  left: 62.85%;
+  top: -0.46cqw;
+  --phone-angle: 21deg;
+  --phone-spread: 5.30cqw;
+  --phone-lift: -12.01cqw;
+  --phone-open: 18deg;
 }
 
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-cats,
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-cats--frost {
-  transform: translate(3.62%, calc(-8% - var(--card-lift))) rotate(9.73deg);
+.portfolio-folder-wrapper--manekineko-meme .portfolio-folder-front-frost__scene {
+  opacity: .47;
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-horse {
-  left: 65.03%;
-  top: -0.28%;
-  width: 40.79%;
-  height: 86.92%;
-  z-index: 4;
-  overflow: hidden;
-  border-radius: 2.265cqw;
-  box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.25);
-  filter: none;
-  transform: rotate(25.15deg);
-  transform-origin: center center;
-}
-
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-horse img {
-  object-fit: cover;
-  object-position: bottom center;
-}
-
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-horse,
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-horse--frost {
-  transform: translate(3.62%, calc(-5% - var(--card-lift))) rotate(25.15deg);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portfolio-folder-button:is(:hover, :focus-visible) .feed-phone {
+    transform: translate(var(--phone-spread), var(--phone-lift)) rotate(var(--phone-open));
+  }
 }
 
 .portfolio-folder-wrapper--manekineko-meme .portfolio-folder-front-glass .folder-asset-paperclip {
@@ -97,78 +83,19 @@
   object-fit: contain;
 }
 
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-peanut {
-  left: 60.6%;
-  top: 32.11%;
-  width: 49.59%;
-  height: 65.63%;
+/* Preserve the transparent margins of the Figma illustration. */
+.workflow-duo {
+  left: 43.5%;
+  top: 13.5%;
+  width: 81%;
+  aspect-ratio: 328 / 297;
   z-index: 32;
-  filter: drop-shadow(0px 5.072px 16.907px rgba(0, 0, 0, 0.25));
-  transform: rotate(-8.24deg);
-  transform-origin: center center;
-  transition:
-    transform var(--folder-motion-duration) var(--folder-motion-ease),
-    left var(--folder-motion-duration) var(--folder-motion-ease),
-    top var(--folder-motion-duration) var(--folder-motion-ease);
-}
-
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-peanut {
-  left: 63.55%;
-  top: 33.31%;
-  transform: rotate(10.05deg);
-}
-
-.portfolio-folder-wrapper--manekineko-meme .folder-peanut-default {
-  opacity: 1;
-}
-
-.portfolio-folder-wrapper--manekineko-meme .folder-peanut-hover {
-  opacity: 0;
-}
-
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-peanut-default {
-  opacity: 0;
-}
-
-.portfolio-folder-wrapper--manekineko-meme:hover .folder-peanut-hover {
-  opacity: 1;
-}
-
-.portfolio-folder-wrapper--manekineko-meme .folder-asset-peanut img {
-  position: absolute;
-  inset: 0;
-  object-fit: contain;
-  transition: opacity var(--folder-image-fade) ease-in-out;
+  pointer-events: none;
+  filter: drop-shadow(0 2cqw 2.75cqw #12143030);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .portfolio-folder-wrapper--manekineko-meme:hover .folder-asset-peanut {
-    animation: workflow-pig-settle 690ms ease-in-out 75ms;
+  .portfolio-folder-button:is(:hover, :focus-visible) .workflow-duo {
+    transform: translate(2%, -4%) rotate(-6deg);
   }
-
-  .portfolio-folder-wrapper--manekineko-meme .folder-asset-peanut img {
-    transition: opacity 260ms ease, transform 480ms var(--folder-motion-ease);
-    transform-origin: 40% 82%;
-  }
-
-  .portfolio-folder-wrapper--manekineko-meme .folder-peanut-hover {
-    transform: translate(-8%, 9%) rotate(-12deg) scale(0.9);
-  }
-
-  .portfolio-folder-wrapper--manekineko-meme:hover .folder-peanut-default {
-    transform: translate(3%, -3%) scale(1.04);
-  }
-
-  .portfolio-folder-wrapper--manekineko-meme:hover .folder-peanut-hover {
-    transform: none;
-    transition-delay: 85ms, 45ms;
-  }
-}
-
-@keyframes workflow-pig-settle {
-  0%, 100% { translate: 0; rotate: 0deg; }
-  24% { translate: -0.85cqw; rotate: -6deg; }
-  49% { translate: 0.72cqw; rotate: 4.5deg; }
-  72% { translate: -0.28cqw; rotate: -2deg; }
-  88% { translate: 0.11cqw; rotate: 0.75deg; }
 }

@@ -29,19 +29,12 @@ export function FeedArtwork({ item }: { item: keyof typeof feedArtwork }) {
   return <Image src={`/api/turntable-preview/review-image-${file}.webp`} width={1560} height={height} unoptimized alt={alt[item]} />;
 }
 
-function StepsHeader({ showExamples }: { showExamples: boolean }) {
+function StepsHeader() {
   const t = useCaseText();
-  return <header>
-    <div className={s.intro}>
-      <div>
-        <h2 id="compare-title">{t("主视觉定稿后，换肤流程怎么变了？", "What changed after key art approval?")}</h2>
-        <p>{t("Figma 图层名和后台字段名不一定一致。过去，设计师要对照图片尺寸和页面位置，判断每张图该传到哪里。", "Figma layer names don’t always match the fields in the upload form. Designers used to check each image’s size and position on the page to find the right field.")}</p>
-      </div>
-      {showExamples && <figure className={s.examples}>
-        <FeedArtwork item="wheel" /><FeedArtwork item="scan" />
-        <figcaption>{t("巴西万圣节 · 转盘与扫码助力", "Brazil · Halloween wheel and QR invites")}</figcaption>
-      </figure>}
-    </div>
+  return <header className={s.intro}>
+    <p className={s.label}>{t("换肤流程对照", "Workflow comparison")}</p>
+    <h2 id="compare-title">{t("从逐张上传到按玩法批量交付", "From individual uploads to delivery by game")}</h2>
+    <p>{t("Figma 图层名和后台字段名不一定一致。过去，设计师要对照尺寸和位置逐张上传。现在，平台按玩法配置匹配素材位，设计师可以在整页预览中验收和返修。", "Figma layer names don’t always match the fields in the upload form. Designers used to match each file by size and position. The platform now assigns assets to slots so designers can review and revise the full page.")}</p>
   </header>;
 }
 
@@ -133,9 +126,9 @@ function Revision() {
   </div>;
 }
 
-export function ReskinFlow({ view, showExamples = false }: { view: View; showExamples?: boolean }) {
+export function ReskinFlow({ view }: { view: View }) {
   const t = useCaseText();
-  if (view === "steps") return <><StepsHeader showExamples={showExamples} /><Steps /></>;
+  if (view === "steps") return <><StepsHeader /><Steps /></>;
   return <>
     <header><h2 id="compare-title">{view === "reuse"
       ? t("同一个主题，转盘和扫码怎么复用主视觉？", "How can two games share one Halloween theme?")

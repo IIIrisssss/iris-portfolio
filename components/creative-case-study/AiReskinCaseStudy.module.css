@@ -23,7 +23,12 @@
   --reskin-connector: #765bc3;
   --reskin-muted: #605e6b;
   --reskin-line: #e0dfe6;
-  --reskin-gap: clamp(1.5rem, 4vw, 3rem);
+  --reskin-gap: clamp(2.5rem, 5vw, 4.5rem);
+  --chapter-inset: clamp(2rem, 3.6vw, 3rem);
+  --subsection-gap: clamp(1.75rem, 3vw, 2.75rem);
+  --chapter-label: #575e5c;
+  --chapter-body: #45453f;
+  --subheading-size: clamp(1rem, 1.4vw, 1.125rem);
   --reskin-title: clamp(1.25rem, 2.1vw, 1.625rem);
   --column-gap: clamp(1.5rem, 3.5vw, 3rem);
   --text-columns: repeat(3, minmax(0, 1fr));
@@ -39,12 +44,32 @@
     url("/creative/manekineko-meme/workbench-background.svg") center / 100% 100% no-repeat #f8f8fa;
 }
 
-.overview {
+.overview,
+.details {
+  --column-gap: clamp(1.5rem, 3vw, 2.5rem);
   display: grid;
   grid-template-columns: var(--text-columns);
   align-items: start;
-  gap: 1.25rem var(--column-gap);
+  gap: clamp(1.5rem, 2.5vw, 2rem) var(--column-gap);
+}
+
+.overview {
   padding-block: var(--section-space);
+}
+
+.details {
+  padding-top: var(--section-space);
+  border-top: 1px solid var(--reskin-line);
+}
+
+@media (width > 55rem) {
+  .overview, .details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .87fr) minmax(0, 1.13fr);
+  }
+
+  .details > :first-child {
+    grid-column: span 2;
+  }
 }
 
 .intro h1 {
@@ -78,32 +103,33 @@
   line-height: 1.6;
 }
 
-.board {
+.board, .studioEmbed {
   margin-top: var(--reskin-gap);
-  padding-top: var(--section-space);
+  padding-top: var(--chapter-inset);
   border-top: 1px solid var(--reskin-line);
 }
 
 .boardIntro {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .boardKicker {
-  margin-bottom: 0.375rem;
-  color: var(--reskin-deep);
+  margin-bottom: .5rem;
+  line-height: 1.5;
+  color: var(--chapter-label);
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .boardIntro h2 {
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-size: var(--reskin-title);
   line-height: 1.35;
 }
 
 .boardDescription {
   max-width: 57em;
-  margin-top: var(--paragraph-space);
-  color: #45453f;
+  margin-top: .625rem;
+  color: var(--chapter-body);
   font-size: clamp(0.875rem, 1.2vw, 0.9375rem);
   line-height: 1.6;
 }
@@ -112,7 +138,7 @@
   scroll-margin-top: var(--anchor-inset);
 }
 
-.reskin .boardIntro h2, .reskin .studioEmbed h2 {
+.reskin .studioEmbed h2 {
   font-size: var(--reskin-title);
   line-height: 1.35;
   text-wrap: balance;
@@ -120,10 +146,6 @@
 
 .reskin .boardKicker + h2 { scroll-margin-top: calc(var(--anchor-inset) + 1.625rem); }
 
-.reskin .boardDescription {
-  max-width: 60em;
-  text-wrap: pretty;
-}
 
 .boardPanel {
   overflow: hidden;
@@ -134,156 +156,63 @@
 
 .boardToolbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .55rem;
-  padding: .65rem .8rem;
-  border-top: 1px solid var(--reskin-line);
+  justify-content: flex-end;
+  padding: 0 0.75rem 0.75rem;
 }
-.boardHint { margin-right: auto; font-size: .83rem; color: var(--reskin-muted); }
+
 .boardControls {
   display: inline-flex;
-  border: 1px solid var(--reskin-line);
-  overflow: hidden;
-  border-radius: .65rem;
+  border: 1px solid #deded8;
+  border-radius: 0.5rem;
 }
-.boardControls button, .expandMap {
-  min-width: 2.625rem;
-  min-height: 2.625rem;
-  padding-inline: .65rem;
-  font-size: .875rem;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.boardControls button + button { border-inline-start: 1px solid var(--reskin-line); }
-.boardControls button:hover:enabled { background: var(--reskin-soft); }
-.boardControls button:disabled { cursor: default; opacity: .4; }
-.expandMap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .4rem;
-  padding-inline: 1rem;
+
+.boardControls button {
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  color: var(--reskin-deep);
-  background: var(--reskin-soft);
-  border-radius: .65rem;
-  font-weight: 600;
+  padding-inline: 0.625rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
-.expandMap:hover { background: var(--reskin-hover); }
-.boardToolbar button:focus-visible,
-.boardViewport:focus-visible,
-.nextProject:focus-visible,
-.studioEmbed a:focus-visible {
-  outline: 2px solid var(--reskin-accent);
+
+.boardControls button + button {
+  border-inline-start: 1px solid #deded8;
+}
+
+.boardControls button:hover:enabled {
+  background: #f5f5f1;
+}
+
+.boardControls button:disabled {
+  opacity: 0.45;
+}
+
+.studioEmbed a:focus-visible,
+.boardControls button:focus-visible,
+.boardViewport:focus-visible {
+  outline: 2px solid #45453f;
   outline-offset: -2px;
 }
 
 .boardViewport {
   display: grid;
   place-items: center;
-  grid-template: minmax(0,1fr) / minmax(0,1fr);
-  width: 100%;
-  min-width: 0;
-  aspect-ratio: 1474 / 598;
-  min-height: 12rem;
-  padding-inline: .5rem;
+  height: clamp(12rem, 42vw, 33rem);
+  padding-inline: clamp(0.375rem, 2.2vw, 1.5rem);
   overflow: clip;
-  touch-action: pan-y;
+  cursor: grab;
+  touch-action: none;
   user-select: none;
 }
-.boardViewport[data-interactive="true"] { cursor: grab; touch-action: none; }
+
 .boardViewport[data-dragging="true"] { cursor: grabbing; }
 .boardStage { width: 100%; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .boardStage[data-animate="true"] { transition: transform 180ms cubic-bezier(0.2, 0.7, 0.25, 1); }
 }
 
-.diagramDialog {
-  margin: auto;
-  width: min(96vw, 125rem);
-  max-width: none;
-  height: 94dvh;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  border-radius: 1rem;
-  background: white;
-  color: #242421;
-  overflow: hidden;
-}
-.diagramDialog::backdrop { background: rgb(20 15 40 / 54%); }
-:global(html):has(.diagramDialog[open]) { overflow: hidden; }
-.diagramDialog .boardPanel {
-  border: 0;
-  display: grid;
-  height: 100%;
-  grid-template-rows: minmax(0,1fr) auto;
-}
-.diagramDialog .boardViewport { aspect-ratio: auto; min-height: 0; }
-.diagramDialog .boardStage { max-width: calc((94dvh - 5rem) * 1474 / 576); }
 
-.mobilePaths { display: none; }
-.nextProject {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .25rem 1rem;
-  color: var(--reskin-deep);
-  border-top: 1px solid var(--reskin-line);
-  margin-top: var(--section-space);
-  padding-block: 1.25rem .5rem;
-  text-decoration: none;
-}
-.nextProject span:first-child { color: var(--reskin-muted); font-size: .875rem; }
-.nextProject strong { margin-left: auto; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 650; }
-.nextProject span:last-child { font-size: 1.55rem; line-height: 1; }
-.nextProject:hover strong { text-decoration: underline; text-underline-offset: .2em; }
-
-@media (max-width: 53rem) {
-  .boardHint { display: none; }
-  .mobilePaths {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .6rem;
-    margin-bottom: .75rem;
-  }
-  .mobilePaths > div {
-    background: var(--reskin-soft);
-    color: var(--reskin-deep);
-    padding: clamp(.65rem, 2.8vw, 1.2rem);
-    border-radius: .75rem;
-  }
-  .mobilePaths > div + div { background: #eaf7fb; color: #23556e; }
-  .mobilePaths h3 { font-size: .92rem; font-weight: 650; }
-  .mobilePaths ol {
-    list-style: none;
-    padding: 0;
-    margin: .7rem 0 0;
-    line-height: 1.5;
-    font-size: .82rem;
-  }
-  .mobilePaths li { position: relative; padding-left: .9rem; text-wrap: pretty; }
-  .mobilePaths li:not(:last-child) { padding-bottom: .68rem; }
-  .mobilePaths li::before, .mobilePaths li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: .75em;
-    background: currentColor;
-  }
-  .mobilePaths li::before { left: 0; width: 5px; height: 5px; border-radius: 50%; margin-top: -2px; }
-  .mobilePaths li:not(:last-child)::after { left: 2px; height: 100%; width: 1px; opacity: .3; }
-}
 @media (max-width: 40rem) {
-  .diagramDialog { height: 100dvh; width: 100%; border-radius: 0; }
-  .diagramDialog .boardToolbar { padding-bottom: max(.65rem, env(safe-area-inset-bottom)); }
-  .nextProject span:first-child { flex-basis: 100%; }
-  .nextProject strong { margin: 0 auto 0 0; }
-  .boardToolbar { padding: .5rem; gap: .25rem; }
-  .expandMap { padding-inline: .65rem; }
-  .boardControls button { min-width: 2.5rem; padding-inline: .45rem; }
-  .boardViewport { min-height: 8.5rem; }
+  .boardToolbar { padding: 0 .5rem .5rem; }
 }
 
 .workflowDiagram {
@@ -300,10 +229,24 @@
   font-weight: 600;
 }
 
-.workflowMainLane {
-  fill: var(--reskin-hover);
-  stroke: var(--reskin-connector);
-  stroke-width: 1.6;
+.workflowMainLane > rect {
+  stroke: #d4c8f3;
+}
+
+.workflowMainLane .workflowGroupTitle {
+  fill: var(--reskin-deep);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.workflowMainLane .workflowConnector {
+  stroke: var(--reskin-accent);
+  stroke-width: 1.65;
+}
+
+.workflowMainLane .workflowNodeTitle {
+  fill: #37255f;
+  font-weight: 700;
 }
 
 .workflowSubtitle {
@@ -313,7 +256,7 @@
 
 .workflowNodeTitle {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 550;
 }
 
 .workflowNarrowNode .workflowNodeTitle {
@@ -355,9 +298,6 @@
   }
 }
 
-.studioEmbed {
-  margin-top: var(--section-space);
-}
 
 .studioEmbed > header {
   display: flex;
@@ -365,7 +305,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .studioEmbed h2 {
@@ -419,27 +359,13 @@
   .reskin .studioEmbed > header { gap: .5rem; }
 }
 
-/* The section name and the project title have different reading weights. */
-.intro h1 span:first-child {
-  display: block;
-  margin-bottom: .45rem;
-  color: #5a5a55;
-  font-size: .875rem;
-  line-height: 1.4;
-  font-weight: 550;
-}
-.intro h1 span:last-child {
-  text-wrap: balance;
-  letter-spacing: -.025em;
-}
-
 .caseStudy .effort {
   --material-ink: var(--reskin-accent);
   --material-muted: var(--reskin-muted);
   --material-line: var(--reskin-line);
-  margin-top: var(--section-space);
+  margin-top: var(--subsection-gap);
 }
-.effort h3 { text-wrap: balance; }
+.caseStudy .effort h3 { font-size: var(--subheading-size); line-height: 1.5; text-wrap: balance; }
 .caseStudy .effort dl { margin-block: .9rem 0; }
 .effort dd:first-of-type { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .effort dd small { font-size: .56em; font-weight: 550; letter-spacing: 0; }

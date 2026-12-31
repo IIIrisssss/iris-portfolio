@@ -73,6 +73,13 @@ export function PortfolioFolders() {
       className="portfolio-folders-section"
       aria-label={copy.ariaLabel}
     >
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <defs>
+          <filter id="folder-image-detail" colorInterpolationFilters="sRGB">
+            <feConvolveMatrix order="3" kernelMatrix="0 -0.12 0 -0.12 1.48 -0.12 0 -0.12 0" preserveAlpha="true" />
+          </filter>
+        </defs>
+      </svg>
       <header className="portfolio-folders-header">
         <RevealMask className="reveal-mask--title" delay={0.12}>
           <h2 className="portfolio-folders-title">
@@ -105,6 +112,41 @@ export function PortfolioFolders() {
       </div>
     </section>
   );
+}
+
+// Keep the original screenshots intact. Each viewport follows the phone bezel.
+const feedPhones = [
+  { name: "scan", width: 220, height: 420, x: 24, y: 32, w: 166, h: 348 },
+  { name: "wheel", width: 620, height: 1114, x: 54, y: 27, w: 500, h: 1055 },
+  { name: "deals", width: 440, height: 782, x: 69, y: 40, w: 337, h: 710 },
+];
+
+function FeedPhones() {
+  return feedPhones.map(({ name, width, height, x, y, w, h }) => (
+    <span aria-hidden="true" key={name} className={`folder-layer feed-phone feed-phone--${name}`}
+      style={{ aspectRatio: `${w} / ${h}` }}>
+      <Image src={`/folders/feed-${name}.png`} alt="" draggable={false} unoptimized
+        width={width} height={height} style={{
+          width: `${100 * width / w}%`, height: "auto",
+          left: `${-100 * x / w}%`, top: `${-100 * y / h}%`,
+        }} />
+    </span>
+  ));
+}
+
+function LiveMimi() {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const media = matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setEnabled(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return enabled ? (
+    <iframe className="folder-mimi-live" src="/mimi.html?embed=1&cover=1"
+      tabIndex={-1} aria-hidden="true" title="Mimi" />
+  ) : null;
 }
 
 function FolderCard({
@@ -248,11 +290,12 @@ function FolderCard({
               nearby && <BoardCards series={cover.boardSet} />
             ) : cover.previewArt ? (
               <span className="folder-sheets" aria-hidden="true">
-                <span className="folder-sheet folder-sheet--back" />
                 <span className="folder-sheet folder-sheet--front">
-                  {String(position).padStart(2, "0")}
+                  <Image src="/folders/ai-workbench.png" width={1440} height={900} unoptimized alt="" draggable={false} />
                 </span>
               </span>
+            ) : isManekinekoMeme ? (
+              <FeedPhones />
             ) : (
               <>
                 <span className="folder-layer folder-asset-kong">
@@ -278,7 +321,11 @@ function FolderCard({
 
           <span className="folder-layer portfolio-folder-front-frost" aria-hidden="true">
             <span className="portfolio-folder-front-frost__block" aria-hidden="true" />
-            {!cover.previewArt && !cover.boardSet && (
+            {isManekinekoMeme ? (
+              <span className="portfolio-folder-front-frost__scene">
+                <FeedPhones />
+              </span>
+            ) : !cover.previewArt && !cover.boardSet && (
               <span className="portfolio-folder-front-frost__scene">
                 <span className="folder-layer folder-asset-cats folder-asset-cats--frost">
                   <FolderImage cardWidth={width} src={`${assetBase}/cat-stickers.png`} />
@@ -330,6 +377,7 @@ function FolderCard({
           {cover.previewArt ? (
             <span className="folder-layer folder-preview-mark">
               <Image src={cover.previewArt} width={180} height={180} unoptimized alt="" draggable={false} />
+              {visible && !reducedMotion && <LiveMimi />}
             </span>
           ) : isMava ? (
             <span className="folder-layer folder-sakura-branch" aria-hidden="true">
@@ -360,9 +408,13 @@ function FolderCard({
             </span>
           ) : null}
 
-          {!isEarlyCreations && !cover.previewArt && !cover.boardSet ? (
+          {isManekinekoMeme ? (
+            <span className="folder-layer workflow-duo">
+              <Image src="/folders/workflow-duo.png" width={328} height={297} alt="" draggable={false} unoptimized />
+            </span>
+          ) : !isEarlyCreations && !cover.previewArt && !cover.boardSet ? (
             <span className="folder-layer folder-asset-peanut">
-              {isWorldcup || isManekinekoMeme ? (
+              {isWorldcup ? (
                 <>
                   <FolderImage cardWidth={width}
                     className="folder-peanut-default"

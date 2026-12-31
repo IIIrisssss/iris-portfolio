@@ -16,10 +16,10 @@ type LogoBrand = typeof logoBrands[number];
 type LogoColor = "white" | "black";
 export type LogoFiles = Partial<Record<`${LogoBrand}-${LogoColor}`, string>>;
 type Point = { x: number; y: number };
-export type LayerKind = "title" | "body" | "button";
+export type LayerKind = "title" | "subtitle" | "body" | "footnote" | "action";
 type Align = "left" | "center" | "right";
 type Font = "system-ui" | "sans-serif" | "serif" | "monospace";
-type TextLayer = Point & { kind: LayerKind; value: string; width: number; size: number; weight: number; font: Font; color: string; align: Align };
+type TextLayer = Point & { kind: LayerKind; outline?: boolean; value: string; width: number; size: number; weight: number; font: Font; color: string; align: Align };
 type Logo = Point & { brand: LogoBrand; color: LogoColor; width: number };
 
 const logoPresets: Record<LogoBrand, { filename: string; width: number; height: number }> = {
@@ -39,9 +39,19 @@ type Composition = { language: ReviewLanguage; variants: Partial<Record<ReviewLa
 export type SceneEdit = ArtworkEdit & { rewardMode?:"points"|"cash"|"both"; showLayers?:boolean; states?: Record<string,string>; paletteChanges?: import("./TurntableReviewData").PaletteChanges; composition?: Composition; sources?: Record<string, ArtworkEdit & { composition?: Composition }>; colorChoices?: Record<string, number>; needsReview?: string[] };
 
 const presets: Record<LayerKind, { label: string; y: number; width: number; size: number; weight: number }> = {
-  title: { label: "标题", y: 12, width: 78, size: 7, weight: 750 },
-  body: { label: "说明文字", y: 27, width: 76, size: 4, weight: 500 },
-  button: { label: "按钮文案", y: 75, width: 62, size: 5, weight: 700 },
+  title: { label: "主标题", y: 12, width: 78, size: 7, weight: 900 },
+  subtitle: { label: "副标题", y: 29, width: 78, size: 5, weight: 700 },
+  body: { label: "说明文字", y: 44, width: 76, size: 4, weight: 500 },
+  footnote: { label: "底部小字", y: 82, width: 60, size: 3, weight: 500 },
+  action: { label: "操作文字", y: 82, width: 25, size: 3, weight: 700 },
+};
+
+const shareLayers: Record<LayerKind, TextLayer> = {
+  title: { kind:"title", value:"今話題の年末年始", x:4, y:21, width:50, size:5.9, weight:900, font:"system-ui", color:"#952015", align:"left", outline:true },
+  subtitle: { kind:"subtitle", value:"期間限定キャンペーン！", x:4, y:35, width:50, size:4.45, weight:750, font:"system-ui", color:"#a84b08", align:"left", outline:true },
+  body: { kind:"body", value:"動画を見るとポイントが貯まる。\n友達を誘うと、お年玉ポイントもたっぷり！\n換金もとてもかんたん。一緒にやってみない？", x:3.6, y:52, width:51, size:2.24, weight:700, font:"system-ui", color:"#371a12", align:"left" },
+  footnote: { kind:"footnote", value:"①TikTok をダウンロード②友だちを招待する→ポイントGET\n③クーポンと交換！", x:4.5, y:82, width:68, size:2.18, weight:700, font:"system-ui", color:"#c12424", align:"left" },
+  action: { kind:"action", value:"無料ダウンロード", x:74.7, y:84.7, width:22.8, size:2.32, weight:700, font:"system-ui", color:"#ffffff", align:"center" },
 };
 const logoDefault: Logo = { brand: "TikTok", color: "white", x: 7, y: 5, width: 24 };
 export const defaultComposition: Composition = { language: "pt-BR", variants: {} };
@@ -130,7 +140,7 @@ export function SceneArtwork({ asset, background, edit, logos, mode, selectedLay
       {composition && visibleLayers(composition).map((layer) => {
         const label = presets[layer.kind].label;
         const layout = { left: `${layer.x}%`, top: `${layer.y}%`, width: `${layer.width}%`,
-          color: layer.color, fontSize: `${layer.size}cqw`, textAlign: layer.align, fontWeight: layer.weight, fontFamily: layer.font } as const;
+          WebkitTextStroke: layer.outline ? ".14em white" : undefined, paintOrder: "stroke fill", color: layer.color, fontSize: `${layer.size}cqw`, textAlign: layer.align, fontWeight: layer.weight, fontFamily: layer.font } as const;
         const move = (dx: number, dy: number) => onComposition?.(updateTextLayer(composition, layer.kind, positioned(layer, dx, dy)));
         return (
           <div key={layer.kind} className={styles.artLayer} data-kind={layer.kind} data-selected={interactive && selectedLayer === layer.kind}
@@ -175,11 +185,12 @@ const scanCopy: typeof fallbackCopy = {
   "zh-CN":["扫码赢奖励","邀请好友扫码助力。","邀请好友"],
 };
 
-export function CompositionControls({ scan, value, active, logos, savedCopy, onSelect, onChange, onLogoFile, report }: {
+export function CompositionControls({ jpShare, scan, value, active, logos, savedCopy, onSelect, onChange, onLogoFile, report }: {
   value: Composition;
   active: LayerKind | "logo";
   logos: LogoFiles;
   scan?:boolean;
+  jpShare?:boolean;
   savedCopy: string[];
   onSelect: (layer: LayerKind | "logo") => void;
   onChange: (value: Composition) => void;
@@ -190,13 +201,20 @@ export function CompositionControls({ scan, value, active, logos, savedCopy, onS
   const layer = layers.find(({ kind }) => kind === active);
   const logo = value.logo;
 
+  const japanese = jpShare && value.language === "ja-JP";
+  function presetLayer(kind: LayerKind): TextLayer {
+    if (japanese) return shareLayers[kind];
+    const { y, width, size, weight } = presets[kind];
+    const [title, body, action] = (scan ? scanCopy : fallbackCopy)[value.language];
+    const copy = { title, subtitle: body, body, footnote: savedCopy.at(-1) ?? body, action };
+    return { kind, value: copy[kind], x: kind === "action" ? 72 : kind === "footnote" ? 4 : (100-width)/2,
+      y, width, size, weight, font:"system-ui", color:"#ffffff", align:"center" };
+  }
+
   function chooseLayer(kind: LayerKind) {
     onSelect(kind);
     if (layers.some((item) => item.kind === kind)) return;
-    const { y, width, size, weight } = presets[kind];
-    const index = Object.keys(presets).indexOf(kind);
-    onChange({ ...value, variants: { ...value.variants, [value.language]: [...layers,
-      { kind, value: (scan ? scanCopy : fallbackCopy)[value.language][index], x: (100 - width) / 2, y, width, size, weight, font: "system-ui", color: "#ffffff", align: "center" }] } });
+    onChange({ ...value, variants: { ...value.variants, [value.language]: [...layers, presetLayer(kind)] } });
   }
 
   return (
@@ -208,12 +226,12 @@ export function CompositionControls({ scan, value, active, logos, savedCopy, onS
         {Object.entries(presets).map(([kind, preset]) => <button key={kind} type="button" className={workbench.utility}
           aria-pressed={active === kind && layers.some((item) => item.kind === kind)} onClick={() => chooseLayer(kind as LayerKind)}>{preset.label}</button>)}
         <button type="button" className={workbench.utility} aria-pressed={active === "logo" && !!logo}
-          onClick={() => { onSelect("logo"); if (!logo) onChange({ ...value, logo: logoDefault }); }}>Logo</button>
+          onClick={() => { onSelect("logo"); if (!logo) onChange({ ...value, logo: jpShare ? { brand:"TikTok Lite", color:"black", x:3.5, y:7, width:25 } : logoDefault }); }}>Logo</button>
       </div>
       {layer && <>
         <label>套用文案<select value="" onChange={(event) => {
           if (event.target.value !== "") onChange(updateTextLayer(value, layer.kind, event.target.value === "demo"
-            ? { value: (scan ? scanCopy : fallbackCopy)[value.language][Object.keys(presets).indexOf(layer.kind)] }
+            ? { value: presetLayer(layer.kind).value }
             : { value: savedCopy[Number(event.target.value)] }));
         }}>
           <option value="">选择文案</option><option value="demo">套用示例文案</option>
@@ -229,9 +247,13 @@ export function CompositionControls({ scan, value, active, logos, savedCopy, onS
           </select></label>
           <label>文字颜色<input type="color" value={layer.color} onChange={(event) => onChange(updateTextLayer(value, layer.kind, { color: event.target.value }))} /></label>
           <label>字重<select value={layer.weight} onChange={(event) => onChange(updateTextLayer(value, layer.kind, { weight: Number(event.target.value) }))}>
-            <option value={500}>常规</option><option value={700}>粗体</option><option value={750}>特粗</option>
+            <option value={500}>常规</option><option value={700}>粗体</option><option value={750}>特粗</option><option value={900}>超粗</option>
           </select></label>
         </div>
+        <button type="button" className={workbench.utility} aria-pressed={!!layer.outline}
+          onClick={() => onChange(updateTextLayer(value, layer.kind, { outline: !layer.outline }))}>
+          {layer.outline ? "✓ " : ""}白色描边
+        </button>
         <Range label="字号" min={2} max={16} value={layer.size} onChange={(size) => onChange(updateTextLayer(value, layer.kind, { size }))} />
         <Range label="文字框宽度" min={12} max={100 - layer.x} value={layer.width} onChange={(width) => onChange(updateTextLayer(value, layer.kind, { width }))} />
         <button type="button" className={workbench.utility} onClick={() => onChange({ ...value, variants: { ...value.variants,
@@ -330,7 +352,7 @@ export async function paintComposition(context: CanvasRenderingContext2D, compos
     const y = layer.y * height / 100;
     const box = layer.width * width / 100;
     const fontSize = layer.size * width / 100;
-    const bound = box - (layer.kind === "button" ? fontSize * .8 : 0);
+    const bound = box;
     context.font = `${layer.weight} ${fontSize}px ${layer.font}`;
     const lines: string[] = [];
     const segmenter = new Intl.Segmenter(composition.language, { granularity: "grapheme" });
@@ -346,18 +368,20 @@ export async function paintComposition(context: CanvasRenderingContext2D, compos
       lines.push(line);
     }
     const leading = fontSize * 1.15;
-    const padding = layer.kind === "button" ? fontSize * .55 : 0;
-    if (layer.kind === "button") {
-      context.fillStyle = "#d20b30";
-      context.beginPath();
-      context.roundRect(x, y, box, lines.length * leading + padding * 2, fontSize * .65);
-      context.fill();
-    }
+    context.save();
     context.fillStyle = layer.color;
     context.textAlign = layer.align;
-    context.textBaseline = "top";
-    const textX = layer.align === "center" ? x + box / 2 : layer.align === "right" ? x + box - (box - bound) / 2 : x + (box - bound) / 2;
-    lines.forEach((line, index) => context.fillText(line, textX, y + padding + index * leading));
+    context.textBaseline = "middle";
+    const textX = layer.align === "center" ? x + box / 2 : layer.align === "right" ? x + box : x;
+    context.lineJoin = "round";
+    context.strokeStyle = "#fff";
+    context.lineWidth = fontSize * .14;
+    lines.forEach((line, index) => {
+      const center = y + (index + .5) * leading;
+      if (layer.outline) context.strokeText(line, textX, center);
+      context.fillText(line, textX, center);
+    });
+    context.restore();
   }
   const logo = composition.logo;
   if (logo) {

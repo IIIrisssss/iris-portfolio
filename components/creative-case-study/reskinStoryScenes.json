@@ -1,0 +1,2078 @@
+{
+  "wheelJpNewYearTask": {
+    "id": "jpNewYearTask",
+    "title": "新年任务页 · 整页预览",
+    "preview": {
+      "id": "review-page-jp-eoy-wheel-newyear-task",
+      "title": "新年任务页 · 整页预览",
+      "size": [
+        390,
+        1302
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-wheel-newyear-task.webp"
+    },
+    "figmaNode": "231:101564",
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-newyear-task-wheel-highreach",
+        "key": "HighReachCardBannerImg",
+        "title": "转盘 · 纵向任务配图",
+        "size": [
+          352,
+          448
+        ],
+        "slot": [
+          9.230769230769232,
+          59.37019969278034,
+          22.564102564102566,
+          8.602150537634408
+        ],
+        "placement": "instance",
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-wheel-highreach.webp"
+      },
+      {
+        "id": "review-image-jp-newyear-task-wheel-subcontent",
+        "key": "subContentImage",
+        "title": "转盘 · 下挂横幅",
+        "size": [
+          1264,
+          352
+        ],
+        "slot": [
+          9.230769230769232,
+          88.32565284178187,
+          81.02564102564102,
+          6.7588325652841785
+        ],
+        "placement": "instance",
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-wheel-subcontent.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          34.871794871794876,
+          67.20430107526883,
+          10,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarFinishColor",
+        "base": "transparent"
+      },
+      {
+        "box": [
+          44.871794871794876,
+          67.20430107526883,
+          10.256410256410257,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarFinishEndColor",
+        "base": "transparent"
+      },
+      {
+        "box": [
+          55.12820512820513,
+          67.20430107526883,
+          11.538461538461538,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarUnfinishColor",
+        "base": "transparent"
+      }
+    ],
+    "palette": [
+      {
+        "key": "ProgressBarFinishColor",
+        "field": "ProgressBarFinishColor",
+        "label": "渐变起始色",
+        "value": "#ff8311",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "ProgressBarFinishEndColor",
+        "field": "ProgressBarFinishEndColor",
+        "label": "渐变结束色",
+        "value": "#ffd647",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "ProgressBarUnfinishColor",
+        "field": "ProgressBarUnfinishColor",
+        "label": "底色",
+        "value": "#f8f8f8",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "ProgressBarFinishColor",
+      "ProgressBarFinishEndColor",
+      "ProgressBarUnfinishColor"
+    ],
+    "contextImages": [
+      {
+        "id": "review-image-jp-newyear-task-wheel-taskcard",
+        "key": "TaskCardImage",
+        "title": "转盘 · 任务入口配图",
+        "size": [
+          440,
+          664
+        ],
+        "slot": [
+          67.6923076923077,
+          29.370199692780336,
+          28.205128205128204,
+          12.749615975422428
+        ],
+        "placement": "instance",
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-wheel-taskcard.webp"
+      },
+      {
+        "id": "review-image-jp-newyear-task-scan-taskcard",
+        "key": "TaskCardImage",
+        "title": "扫码 · 任务入口配图",
+        "size": [
+          880,
+          1328
+        ],
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-scan-taskcard-current.webp",
+        "slot": [
+          67.6923076923077,
+          29.370199692780336,
+          28.205128205128204,
+          12.749615975422428
+        ],
+        "placement": "instance",
+        "unavailable": false
+      }
+    ]
+  },
+  "wheelGuide": {
+    "id": "guide",
+    "title": "引导气泡",
+    "preview": {
+      "id": "review-page-jp-wheel-guide",
+      "title": "引导气泡",
+      "size": [
+        382,
+        854
+      ],
+      "src": "/reskin-story-jp/review-page-jp-wheel-guide.webp"
+    },
+    "figmaNode": "1:32558",
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-eoy-guide-bubble-clean",
+        "key": "GuideBubbleImage",
+        "title": "引导气泡",
+        "size": [
+          1560,
+          432
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          63.388625592417064,
+          100,
+          12.796208530805687
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-guide-bubble-clean.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          23.076923076923077,
+          63.62559241706162,
+          53.84615384615385,
+          3.3175355450236967
+        ],
+        "text": "チュートリアル",
+        "ink": "BubbleTitleCopywritingColor",
+        "base": "transparent",
+        "color": "#fff",
+        "font": 3.58974358974359
+      },
+      {
+        "box": [
+          12.051282051282051,
+          67.29857819905213,
+          75.8974358974359,
+          6.0426540284360195
+        ],
+        "text": "[回す]をタップしてルーレットを回してください",
+        "base": "transparent",
+        "color": "#151515",
+        "font": 4.102564102564103
+      }
+    ],
+    "palette": [
+      {
+        "key": "BubbleTitleCopywritingColor",
+        "field": "BubbleTitleCopywritingColor",
+        "label": "标题色",
+        "value": "#ffffff",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "Banner01BgGradientStartColor",
+      "Banner01BgGradientEndColor",
+      "Banner02BgGradientStartColor",
+      "Banner02BgGradientEndColor",
+      "BubbleTitleCopywritingColor"
+    ]
+  },
+  "wheelMain": {
+    "id": "main",
+    "title": "转盘主页",
+    "preview": {
+      "id": "review-page-jp-wheel-main",
+      "title": "转盘主页",
+      "size": [
+        382,
+        854
+      ],
+      "src": "/reskin-story-jp/review-page-jp-wheel-main.webp"
+    },
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-wheel-39",
+        "key": "PageBg01Image",
+        "title": "主页背景",
+        "size": [
+          1560,
+          3376
+        ],
+        "unavailable": false,
+        "slot": [
+          -11.5385,
+          0,
+          123.0769,
+          100
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-39.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-62",
+        "key": "PageTitleImage",
+        "title": "主标题图",
+        "size": [
+          652,
+          92
+        ],
+        "unavailable": false,
+        "slot": [
+          8.205128205128206,
+          8.056872037914692,
+          83.58974358974359,
+          5.450236966824645
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-62.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-63",
+        "key": "AssetAreaEndAssetIcon",
+        "title": "进度奖励图标",
+        "size": [
+          80,
+          80
+        ],
+        "unavailable": false,
+        "slot": [
+          73.3333,
+          23.8152,
+          10.2564,
+          4.7393
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-63.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-64",
+        "key": "SpinWheelImage",
+        "title": "盘面",
+        "size": [
+          780,
+          780
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          30.0948,
+          100,
+          46.2085
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-64.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-65",
+        "key": "SpinWheelCenterImage",
+        "title": "盘心",
+        "size": [
+          224,
+          224
+        ],
+        "unavailable": false,
+        "slot": [
+          42.8205,
+          49.8815,
+          14.359,
+          6.6351
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-65.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-66",
+        "key": "SpinWheelPointerImage",
+        "title": "指针",
+        "size": [
+          184,
+          200
+        ],
+        "unavailable": false,
+        "slot": [
+          44.1026,
+          31.7536,
+          11.7949,
+          5.9242
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-66.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-67",
+        "key": "AssetIcon03Image",
+        "title": "奖品图标",
+        "size": [
+          120,
+          120
+        ],
+        "unavailable": false,
+        "slot": [
+          29.23076923076923,
+          55.92417061611375,
+          7.6923076923076925,
+          3.5545023696682465
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-67.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-ip-cat-stick",
+        "key": "IPImage",
+        "title": "转盘 IP",
+        "size": [
+          1254,
+          1254
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          62.55924170616114,
+          38.46153846153846,
+          17.77251184834123
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-ip-cat-stick.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-69",
+        "key": "SpinWheelBaseImage",
+        "title": "转盘底座",
+        "size": [
+          780,
+          864
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          30.0948,
+          100,
+          51.1848
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-69.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-70",
+        "key": "ButtonImage03Image",
+        "title": "主按钮",
+        "size": [
+          436,
+          240
+        ],
+        "unavailable": false,
+        "slot": [
+          22.05128205128205,
+          77.84360189573461,
+          55.8974358974359,
+          14.218009478672986
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-70.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-71",
+        "key": "FingerImage",
+        "title": "引导手势",
+        "size": [
+          240,
+          264
+        ],
+        "unavailable": false,
+        "slot": [
+          63.3333,
+          82.109,
+          16.9231,
+          7.109
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-71.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-72",
+        "key": "ButtonImage01Image",
+        "title": "左侧按钮背景",
+        "size": [
+          244,
+          116
+        ],
+        "unavailable": false,
+        "slot": [
+          -10.2564,
+          84.8341,
+          31.2821,
+          6.872
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-72.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-73",
+        "key": "ButtonIcon01Image",
+        "title": "左侧按钮图标",
+        "size": [
+          264,
+          264
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          78.91,
+          16.9231,
+          7.8199
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-73.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-74",
+        "key": "ButtonIcon02Image",
+        "title": "右侧按钮图标",
+        "size": [
+          264,
+          264
+        ],
+        "unavailable": false,
+        "slot": [
+          83.0769,
+          78.91,
+          16.9231,
+          7.8199
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-74.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-75",
+        "key": "TributeEntryIconImage",
+        "title": "进贡入口图标",
+        "size": [
+          264,
+          264
+        ],
+        "unavailable": false,
+        "slot": [
+          83.0769,
+          78.91,
+          16.9231,
+          7.8199
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-75.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-76",
+        "key": "ButtonImage04Image",
+        "title": "转动中按钮",
+        "size": [
+          436,
+          240
+        ],
+        "unavailable": false,
+        "slot": [
+          22.05128205128205,
+          77.84360189573461,
+          55.8974358974359,
+          14.218009478672986
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-76.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-77",
+        "key": "ButtonImage02Image",
+        "title": "右侧按钮背景",
+        "size": [
+          244,
+          116
+        ],
+        "unavailable": false,
+        "slot": [
+          78.9744,
+          84.8341,
+          31.2821,
+          6.872
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-77.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-78",
+        "key": "TributeEntryButtonImage",
+        "title": "进贡入口按钮",
+        "size": [
+          488,
+          232
+        ],
+        "unavailable": false,
+        "slot": [
+          78.9744,
+          84.8341,
+          31.2821,
+          6.872
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-78.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-58",
+        "key": "NaviBar1IconImage",
+        "title": "导航图标 1",
+        "size": [
+          192,
+          192
+        ],
+        "unavailable": false,
+        "slot": [
+          4.1026,
+          6.2796,
+          8.2051,
+          3.7915
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-58.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-59",
+        "key": "NaviBar2IconImage",
+        "title": "导航图标 2",
+        "size": [
+          192,
+          192
+        ],
+        "unavailable": false,
+        "slot": [
+          77.4359,
+          6.2796,
+          8.2051,
+          3.7915
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-59.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-60",
+        "key": "NaviBar3IconImage",
+        "title": "导航图标 3",
+        "size": [
+          192,
+          192
+        ],
+        "unavailable": false,
+        "slot": [
+          77.4359,
+          6.2796,
+          8.2051,
+          3.7915
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-60.webp"
+      },
+      {
+        "id": "review-image-jp-wheel-61",
+        "key": "NaviBar4IconImage",
+        "title": "导航图标 4",
+        "size": [
+          192,
+          192
+        ],
+        "unavailable": false,
+        "slot": [
+          87.6923,
+          6.2796,
+          8.2051,
+          3.7915
+        ],
+        "placement": "region",
+        "src": "/reskin-story-jp/review-image-jp-wheel-61.webp"
+      },
+      {
+        "key": "ButtonBGImage",
+        "title": "底部操作栏背景",
+        "slot": [
+          -11.538461538461538,
+          81.04265402843602,
+          123.07692307692308,
+          18.95734597156398
+        ],
+        "placement": "region",
+        "id": "review-image-jp-buttonbgimage",
+        "size": [
+          960,
+          320
+        ],
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-buttonbgimage.webp"
+      },
+      {
+        "key": "AssetIcon01Image",
+        "title": "盘面奖励金币",
+        "slot": [
+          46.1,
+          42.39431279620854,
+          7.8,
+          3.6
+        ],
+        "placement": "instance",
+        "id": "review-image-jp-asseticon01image",
+        "size": [
+          120,
+          120
+        ],
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-asseticon01image.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          8,
+          16.6,
+          84,
+          14.5
+        ],
+        "base": "#faf3eb",
+        "bg": "AssetAreaCardBgColor",
+        "radius": 8,
+        "kind": "card"
+      },
+      {
+        "box": [
+          13,
+          18.4,
+          41,
+          3.5
+        ],
+        "base": "#faf3eb",
+        "ink": "AssetAreaBalanceTextColor",
+        "text": "44P",
+        "font": 5.2,
+        "color": "#18191c",
+        "align": "left",
+        "parent": "AssetAreaCardBgColor"
+      },
+      {
+        "box": [
+          24,
+          13.4,
+          52,
+          2.2
+        ],
+        "base": "#ffebce",
+        "ink": "TimeTextColor",
+        "field": "countdownEndsIn",
+        "label": "活动倒计时",
+        "copy": "終了まで{s_countdown}",
+        "index": "0/0",
+        "font": 3.25,
+        "color": "#18191c"
+      },
+      {
+        "box": [
+          66.6,
+          18.4,
+          20,
+          3.35
+        ],
+        "base": "#cdc5bd",
+        "ink": "AssetAreaActionEnabledTextColor",
+        "field": "balanceWithdrawButton",
+        "label": "领取按钮",
+        "copy": "換金",
+        "index": "3/3",
+        "font": 3.4,
+        "radius": 10,
+        "parent": "AssetAreaCardBgColor",
+        "bg": "AssetAreaActionEnabledBgColor"
+      },
+      {
+        "box": [
+          13.2,
+          24.1,
+          59,
+          2.5
+        ],
+        "base": "#faf3eb",
+        "ink": "AssetAreaBalanceTextColor",
+        "field": "balanceAmountLeftDesc",
+        "label": "剩余金额提示",
+        "copy": "あと{s_cashAmount}{s_currencySymbol}で換金可能",
+        "index": "3/1",
+        "font": 3.55,
+        "align": "left",
+        "color": "#18191c",
+        "parent": "AssetAreaCardBgColor"
+      },
+      {
+        "box": [
+          13.2,
+          27.150000000000002,
+          73,
+          1.45
+        ],
+        "base": "#faf3eb",
+        "bg": "AssetAreaProgressTrackColor",
+        "radius": 8,
+        "parent": "AssetAreaCardBgColor"
+      },
+      {
+        "box": [
+          13.2,
+          27.150000000000002,
+          43,
+          1.45
+        ],
+        "base": "#faf3eb",
+        "bg": "AssetAreaProgressFillStartColor",
+        "end": "AssetAreaProgressFillEndColor",
+        "radius": 8,
+        "parent": "AssetAreaCardBgColor"
+      },
+      {
+        "box": [
+          70,
+          26.950000000000003,
+          17,
+          1.95
+        ],
+        "base": "#fff5bd",
+        "ink": "AssetAreaThresholdLabelTextColor",
+        "bg": "AssetAreaThresholdLabelBgColor",
+        "text": "77P",
+        "font": 2.65,
+        "radius": 7,
+        "parent": "AssetAreaCardBgColor"
+      },
+      {
+        "box": [
+          23,
+          92,
+          54,
+          2.6
+        ],
+        "base": "#c92c25",
+        "ink": "ParticipationCountTextColor",
+        "field": "spinChancesLeft",
+        "label": "剩余次数",
+        "copy": "残り {s_number} 回",
+        "index": "4/2",
+        "font": 3.6,
+        "color": "#fff"
+      },
+      {
+        "box": [
+          42.05128205128205,
+          38.388625592417064,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "0",
+        "font": 4.85,
+        "angle": 0,
+        "color": "#54220f"
+      },
+      {
+        "box": [
+          66.69969738976224,
+          44.96445497630332,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "6,000",
+        "font": 4.85,
+        "angle": 60,
+        "color": "#54220f"
+      },
+      {
+        "box": [
+          66.69969738976224,
+          58.11611374407583,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "2,000",
+        "font": 4.85,
+        "angle": 120,
+        "color": "#54220f"
+      },
+      {
+        "box": [
+          42.05128205128205,
+          64.69194312796209,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "200",
+        "font": 4.85,
+        "angle": 180,
+        "color": "#54220f"
+      },
+      {
+        "box": [
+          17.402866712801877,
+          58.11611374407584,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "?",
+        "font": 4.85,
+        "angle": 240,
+        "color": "#54220f"
+      },
+      {
+        "box": [
+          17.402866712801877,
+          44.96445497630332,
+          15.897435897435898,
+          3.3175355450236967
+        ],
+        "base": "transparent",
+        "ink": "SpinWheelTextColor",
+        "text": "8,000",
+        "font": 4.85,
+        "angle": 300,
+        "color": "#54220f"
+      }
+    ],
+    "palette": [
+      {
+        "key": "NaviBar1IconImage",
+        "field": "NaviBar1IconImage",
+        "label": "导航图标颜色",
+        "value": "黑色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "linked": "联动配色 · 共 4 项",
+        "generated": false
+      },
+      {
+        "key": "TimeTextColor",
+        "field": "TimeTextColor",
+        "label": "副标题颜色",
+        "value": "黑色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "opacity": 50,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "AssetAreaCardBgColor",
+        "field": "AssetAreaCardBgColor",
+        "label": "资产卡底色",
+        "value": "#fff3dd",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "AssetAreaProgressTrackColor",
+        "field": "AssetAreaProgressTrackColor",
+        "label": "资产进度条底色",
+        "value": "黑色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "opacity": 15,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaProgressFillStartColor",
+        "field": "AssetAreaProgressFillStartColor",
+        "label": "资产进度条 · 渐变起始",
+        "value": "#fe5724",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaProgressFillEndColor",
+        "field": "AssetAreaProgressFillEndColor",
+        "label": "资产进度条 · 渐变结束",
+        "value": "#ffeb2f",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaBalanceTextColor",
+        "field": "AssetAreaBalanceTextColor",
+        "label": "资产文案配色",
+        "value": "黑色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "linked": "联动配色 · 共 2 项",
+        "generated": false
+      },
+      {
+        "key": "AssetAreaThresholdLabelTextColor",
+        "field": "AssetAreaThresholdLabelTextColor",
+        "label": "金额标签文字",
+        "value": "#fff6ce",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaThresholdLabelBgColor",
+        "field": "AssetAreaThresholdLabelBgColor",
+        "label": "金额标签背景",
+        "value": "#de3337",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaActionEnabledTextColor",
+        "field": "AssetAreaActionEnabledTextColor",
+        "label": "可领取 · 按钮文字",
+        "value": "#ffffff",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaActionEnabledBgColor",
+        "field": "AssetAreaActionEnabledBgColor",
+        "label": "可领取 · 按钮背景",
+        "value": "#ee4f45",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "AssetAreaActionDisabledTextColor",
+        "field": "AssetAreaActionDisabledTextColor",
+        "label": "不可领取 · 按钮配色",
+        "value": "浅色",
+        "options": [
+          "浅色",
+          "深色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "linked": "联动配色 · 共 2 项",
+        "generated": false
+      },
+      {
+        "key": "SpinWheelTextColor",
+        "field": "SpinWheelTextColor",
+        "label": "积分色",
+        "value": "#54220f",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "wheelSurface",
+        "field": "wheelSurface",
+        "label": "盘面配色",
+        "value": "橙色",
+        "options": [
+          "红色系（粉红）",
+          "橙色",
+          "黄色",
+          "绿色",
+          "青色",
+          "蓝色",
+          "紫色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "ParticipationCountTextColor",
+        "field": "ParticipationCountTextColor",
+        "label": "参与次数颜色",
+        "value": "#f7e9d6",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "NaviBar1IconImage",
+      "TimeTextColor",
+      "AssetAreaCardBgColor",
+      "AssetAreaProgressTrackColor",
+      "AssetAreaProgressFillStartColor",
+      "AssetAreaProgressFillEndColor",
+      "AssetAreaBalanceTextColor",
+      "AssetAreaThresholdLabelTextColor",
+      "AssetAreaThresholdLabelBgColor",
+      "AssetAreaActionEnabledTextColor",
+      "AssetAreaActionEnabledBgColor",
+      "AssetAreaActionDisabledTextColor",
+      "SpinWheelTextColor",
+      "wheelSurface",
+      "ParticipationCountTextColor"
+    ]
+  },
+  "wheelSettlement": {
+    "id": "settlement",
+    "title": "结算完成",
+    "preview": {
+      "id": "review-page-jp-wheel-settlement",
+      "title": "结算完成",
+      "size": [
+        382,
+        854
+      ],
+      "src": "/reskin-story-jp/review-page-jp-wheel-settlement.webp"
+    },
+    "figmaNode": "1:32433",
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-eoy-settlement-header",
+        "key": "ModalHeaderImage03Image",
+        "title": "助力成功弹窗头图",
+        "size": [
+          300,
+          116
+        ],
+        "unavailable": false,
+        "slot": [
+          11.538461538461538,
+          22.03791469194313,
+          76.92307692307692,
+          13.744075829383887
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-settlement-header.webp"
+      },
+      {
+        "id": "review-image-jp-eoy-reward-coins",
+        "key": "ModalBgImageImage",
+        "title": "弹窗背景",
+        "size": [
+          390,
+          844
+        ],
+        "unavailable": false,
+        "slot": [
+          0,
+          0,
+          100,
+          100
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-reward-coins.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          16.153846153846153,
+          37.203791469194314,
+          67.6923076923077,
+          4.146919431279621
+        ],
+        "base": "transparent",
+        "field": "finishPopupCongratsTitle",
+        "label": "弹窗标题",
+        "copy": "おめでとうございます",
+        "index": "21/6",
+        "font": 6.153846153846154,
+        "color": "#18191c"
+      },
+      {
+        "box": [
+          17.692307692307693,
+          46.32701421800948,
+          64.61538461538461,
+          5.924170616113744
+        ],
+        "base": "#fff",
+        "ink": "FinishPopupHighlightTextColor",
+        "text": "8,000円分",
+        "font": 9.230769230769232,
+        "color": "#ffbb2b"
+      },
+      {
+        "box": [
+          17.692307692307693,
+          55.568720379146924,
+          64.61538461538461,
+          5.687203791469194
+        ],
+        "base": "#dc272d",
+        "ink": "ModalButtonTextColor",
+        "bg": "ModalButtonBgColor",
+        "field": "finishPopupOkBtn",
+        "label": "弹窗按钮",
+        "copy": "OK",
+        "index": "21/5",
+        "font": 4.102564102564103,
+        "radius": 14
+      },
+      {
+        "box": [
+          16.153846153846153,
+          41.70616113744076,
+          67.6923076923077,
+          2.843601895734597
+        ],
+        "base": "transparent",
+        "field": "finishPopupDesc",
+        "copy": "アカウントに報酬が出金されました",
+        "index": "21/7",
+        "font": 3.58974358974359,
+        "color": "#565656"
+      }
+    ],
+    "palette": [
+      {
+        "key": "ModalButtonBgColor",
+        "field": "ModalButtonBgColor",
+        "label": "弹窗按钮背景色",
+        "value": "#d82e34",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "ModalButtonTextColor",
+        "field": "ModalButtonTextColor",
+        "label": "弹窗按钮文字色",
+        "value": "白色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "FinishPopupHighlightTextColor",
+        "field": "FinishPopupHighlightTextColor",
+        "label": "结算高亮文字色",
+        "value": "#f7ba2e",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "ModalButtonBgColor",
+      "ModalButtonTextColor",
+      "FinishPopupHighlightTextColor"
+    ]
+  },
+  "wheelOg": {
+    "id": "og",
+    "title": "默认分享描述",
+    "preview": {
+      "id": "review-page-jp-eoy-wheel-og",
+      "title": "默认分享描述",
+      "size": [
+        375,
+        812
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-wheel-og.webp"
+    },
+    "figmaNode": "225:142728",
+    "designPreview": true,
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-eoy-wheel-og-4x",
+        "key": "ShareImage",
+        "title": "站外分享图",
+        "size": [
+          1440,
+          760
+        ],
+        "unavailable": false,
+        "slot": [
+          2.1333333333333333,
+          26.60098522167488,
+          96,
+          23.399014778325125
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-wheel-og-4x.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          5.8,
+          50.5,
+          88.4,
+          5.4
+        ],
+        "base": "#fff",
+        "field": "fbShareSpinToWinTitle",
+        "label": "站外分享标题",
+        "copy": "回して当てよう！",
+        "index": "39/0",
+        "font": 3.8,
+        "color": "#18191c",
+        "align": "left"
+      },
+      {
+        "box": [
+          5.8,
+          55.9,
+          88.4,
+          5
+        ],
+        "base": "#fff",
+        "field": "fbShareJoinMeDesc",
+        "label": "分享说明",
+        "copy": "{s_appName}で一緒に報酬を獲得しよう！",
+        "index": "39/1",
+        "font": 3.1,
+        "color": "#18191c",
+        "align": "left"
+      }
+    ],
+    "palette": [],
+    "colors": []
+  },
+  "wheelReflow": {
+    "id": "reflow",
+    "title": "V5 · 进行中",
+    "preview": {
+      "id": "review-page-jp-eoy-wheel-reflow",
+      "title": "V5 · 进行中",
+      "size": [
+        390,
+        844
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-wheel-reflow.webp"
+    },
+    "figmaNode": "74:76182",
+    "designPreview": true,
+    "market": "jp",
+    "scan": false,
+    "images": [
+      {
+        "id": "review-image-jp-eoy-wheel-reflow-poster",
+        "key": "ReflowBigCardVideoPoster",
+        "title": "回流视频封面",
+        "size": [
+          334,
+          390
+        ],
+        "unavailable": false,
+        "slot": [
+          7.17948717948718,
+          16.23222748815166,
+          85.64102564102565,
+          46.208530805687204
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-wheel-reflow-poster.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          12.820512820512821,
+          43.36492890995261,
+          74.35897435897436,
+          7.109004739336493
+        ],
+        "base": "#ffe6c6",
+        "ink": "ReflowBigCardTextColorScheme",
+        "accent": "ReflowBigCardHighlightColor",
+        "field": "landingPage_reflowBigCard_cardTitle",
+        "label": "回流主卡标题",
+        "copy": "ルーレットを回してゲットしよう 最大 {s_amount}{s_symbol}",
+        "index": "40/0",
+        "font": 6.153846153846154,
+        "align": "left",
+        "color": "#18191c"
+      },
+      {
+        "box": [
+          8.205128205128206,
+          74.28909952606635,
+          83.58974358974359,
+          5.687203791469194
+        ],
+        "base": "#fe2c55",
+        "field": "landingPage_reflowBigCard_mainButton",
+        "label": "回流页按钮",
+        "copy": "今すぐ参加",
+        "index": "1003/0",
+        "font": 4,
+        "radius": 9,
+        "color": "#fff"
+      },
+      {
+        "field": "landingPage_home_hero_title_invite",
+        "label": "头像下方邀请语",
+        "box": [
+          26.666666666666668,
+          21.563981042654028,
+          46.15384615384615,
+          2.132701421800948
+        ],
+        "base": "transparent",
+        "color": "#ffffffd9",
+        "font": 3.1,
+        "align": "left",
+        "copy": "からのご招待"
+      },
+      {
+        "field": "landingPage_home_referralSteps_desc_openApp",
+        "label": "打开应用",
+        "box": [
+          22.564102564102566,
+          67.18009478672987,
+          21.53846153846154,
+          2.6066350710900474
+        ],
+        "base": "transparent",
+        "color": "#555",
+        "font": 2.95,
+        "copy": "アプリを開く"
+      },
+      {
+        "field": "landingPage_home_referralSteps_desc_rewards",
+        "label": "领取奖励",
+        "box": [
+          57.94871794871795,
+          67.18009478672987,
+          29.23076923076923,
+          2.6066350710900474
+        ],
+        "base": "transparent",
+        "color": "#555",
+        "font": 2.95,
+        "copy": "報酬をゲットする"
+      }
+    ],
+    "palette": [
+      {
+        "key": "ReflowBigCardTextColorScheme",
+        "field": "ReflowBigCardTextColorScheme",
+        "label": "文案配色",
+        "value": "黑色（black）",
+        "options": [
+          "黑色（black）",
+          "白色（white）"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "ReflowBigCardHighlightColor",
+        "field": "ReflowBigCardHighlightColor",
+        "label": "奖励高亮色",
+        "value": "#d82e34",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "ReflowBigCardTextColorScheme",
+      "ReflowBigCardHighlightColor"
+    ]
+  },
+  "scanJpNewYearTask": {
+    "id": "jpNewYearTask",
+    "title": "新年任务页 · 整页预览",
+    "preview": {
+      "id": "review-page-jp-eoy-scan-newyear-task",
+      "title": "新年任务页 · 整页预览",
+      "size": [
+        390,
+        1302
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-scan-newyear-task.webp"
+    },
+    "figmaNode": "225:104747",
+    "market": "jp",
+    "scan": true,
+    "images": [
+      {
+        "id": "review-image-jp-newyear-task-scan-highreach",
+        "key": "HighReachCardBannerImg",
+        "title": "扫码 · 纵向任务配图",
+        "size": [
+          352,
+          448
+        ],
+        "slot": [
+          9.230769230769232,
+          48.31029185867896,
+          22.564102564102566,
+          8.602150537634408
+        ],
+        "placement": "instance",
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-scan-highreach.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          34.871794871794876,
+          56.14439324116744,
+          10,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarFinishColor",
+        "base": "transparent"
+      },
+      {
+        "box": [
+          44.871794871794876,
+          56.14439324116744,
+          10.256410256410257,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarFinishEndColor",
+        "base": "transparent"
+      },
+      {
+        "box": [
+          55.12820512820513,
+          56.14439324116744,
+          11.538461538461538,
+          0.46082949308755766
+        ],
+        "bg": "ProgressBarUnfinishColor",
+        "base": "transparent"
+      }
+    ],
+    "palette": [
+      {
+        "key": "ProgressBarFinishColor",
+        "field": "ProgressBarFinishColor",
+        "label": "进度条渐变起始色",
+        "value": "#ff8311",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "ProgressBarFinishEndColor",
+        "field": "ProgressBarFinishEndColor",
+        "label": "进度条渐变结束色",
+        "value": "#ffd647",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      },
+      {
+        "key": "ProgressBarUnfinishColor",
+        "field": "ProgressBarUnfinishColor",
+        "label": "进度条底色",
+        "value": "#f8f8f8",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "ProgressBarFinishColor",
+      "ProgressBarFinishEndColor",
+      "ProgressBarUnfinishColor"
+    ],
+    "contextImages": [
+      {
+        "id": "review-image-jp-newyear-task-scan-taskcard",
+        "key": "TaskCardImage",
+        "title": "扫码 · 任务入口配图",
+        "size": [
+          880,
+          1328
+        ],
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-scan-taskcard-current.webp",
+        "slot": [
+          67.6923076923077,
+          29.370199692780336,
+          28.205128205128204,
+          12.749615975422428
+        ],
+        "placement": "instance",
+        "unavailable": false
+      },
+      {
+        "id": "review-image-jp-newyear-task-wheel-taskcard",
+        "key": "TaskCardImage",
+        "title": "转盘 · 任务入口配图",
+        "size": [
+          440,
+          664
+        ],
+        "slot": [
+          67.6923076923077,
+          29.370199692780336,
+          28.205128205128204,
+          12.749615975422428
+        ],
+        "placement": "instance",
+        "unavailable": false,
+        "src": "/reskin-story-jp/review-image-jp-newyear-task-wheel-taskcard.webp"
+      }
+    ]
+  },
+  "scanSuccess": {
+    "id": "success",
+    "title": "邀请人奖励",
+    "preview": {
+      "id": "review-page-jp-scan-figma-success",
+      "title": "邀请人奖励",
+      "size": [
+        390,
+        844
+      ],
+      "src": "/reskin-story-jp/review-page-jp-scan-figma-success.webp"
+    },
+    "figmaNode": "232:112313",
+    "market": "jp",
+    "scan": true,
+    "images": [
+      {
+        "id": "review-image-jp-scan-figma-success",
+        "key": "mentorRewardDialogImg",
+        "title": "奖励弹窗头图",
+        "size": [
+          1200,
+          464
+        ],
+        "unavailable": false,
+        "slot": [
+          11.538461538461538,
+          29.028436018957347,
+          76.92307692307692,
+          13.744075829383887
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-scan-figma-success.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          16.666666666666668,
+          45.14218009478673,
+          66.66666666666667,
+          5.924170616113744
+        ],
+        "base": "#fff",
+        "field": "inviterDialogTitle",
+        "label": "奖励弹窗标题",
+        "copy": "友だち @TikTok user が\n受け取りました",
+        "index": "1000/0",
+        "font": 5.128205128205129,
+        "radius": 0.01,
+        "recordedCopy": "おめでとうございます！"
+      },
+      {
+        "box": [
+          16.666666666666668,
+          51.06635071090048,
+          66.66666666666667,
+          4.502369668246446
+        ],
+        "base": "#fff",
+        "ink": "supportDialogHighlightColor",
+        "text": "200,000 円分",
+        "font": 8.205128205128206,
+        "radius": 0.01
+      },
+      {
+        "box": [
+          16.666666666666668,
+          64.57345971563981,
+          66.66666666666667,
+          5.687203791469194
+        ],
+        "base": "#fe2c55",
+        "ink": "supportDialogButtonTextColor",
+        "bg": "supportDialogButtonBgColor",
+        "field": "inviterDialogBtn",
+        "label": "奖励弹窗按钮",
+        "copy": "マイ QR コードを表示",
+        "index": "2/3",
+        "font": 4.102564102564103,
+        "radius": 6.153846153846154,
+        "recordedCopy": "続ける"
+      }
+    ],
+    "palette": [
+      {
+        "key": "supportDialogButtonBgColor",
+        "field": "supportDialogButtonBgColor",
+        "label": "按钮底色",
+        "value": "#df262c",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "supportDialogButtonTextColor",
+        "field": "supportDialogButtonTextColor",
+        "label": "按钮字色",
+        "value": "白色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "supportDialogHighlightColor",
+        "field": "supportDialogHighlightColor",
+        "label": "奖励金额高亮色",
+        "value": "#ed4c3c",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      }
+    ],
+    "colors": [
+      "supportDialogButtonBgColor",
+      "supportDialogButtonTextColor",
+      "supportDialogHighlightColor"
+    ]
+  },
+  "scanQr": {
+    "id": "qr",
+    "title": "二维码邀请面板",
+    "preview": {
+      "id": "review-page-jp-eoy-scan-qr",
+      "title": "二维码邀请面板",
+      "size": [
+        390,
+        844
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-scan-qr.webp"
+    },
+    "figmaNode": "55:67622",
+    "designPreview": true,
+    "market": "jp",
+    "scan": true,
+    "images": [
+      {
+        "id": "review-image-jp-scan-figma-qr",
+        "key": "SharePanelBgImage",
+        "title": "面板背景",
+        "size": [
+          1200,
+          1520
+        ],
+        "unavailable": false,
+        "slot": [
+          11.538461538461538,
+          18.246445497630333,
+          76.92307692307692,
+          45.02369668246446
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-scan-figma-qr.webp"
+      },
+      {
+        "id": "review-image-jp-eoy-scan-qr-footer",
+        "key": "SharePanelFooterImage",
+        "title": "面板底图",
+        "size": [
+          300,
+          118
+        ],
+        "unavailable": false,
+        "slot": [
+          11.538461538461538,
+          49.28909952606635,
+          76.92307692307692,
+          13.981042654028437
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-scan-25.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          17.692307692307693,
+          21.09004739336493,
+          64.61538461538461,
+          3.5545023696682465
+        ],
+        "base": "#ffe2be",
+        "ink": "SharePanelTitleColor",
+        "field": "sharePanelPicTitle",
+        "label": "扫码邀请标题",
+        "copy": "友達を招待しよう",
+        "index": "4/4",
+        "font": 6.153846153846154,
+        "color": "#18191c"
+      },
+      {
+        "box": [
+          17.692307692307693,
+          25.118483412322277,
+          64.61538461538461,
+          2.132701421800948
+        ],
+        "base": "#ffe2be",
+        "field": "sharePanelPic",
+        "label": "邀请说明",
+        "copy": "友達最大 2,000円分がもらえます",
+        "index": "4/5",
+        "font": 3.58974358974359,
+        "color": "#18191c",
+        "ink": "SharePanelTitleColor"
+      }
+    ],
+    "palette": [
+      {
+        "key": "SharePanelTitleColor",
+        "field": "SharePanelTitleColor",
+        "label": "标题文字色",
+        "value": "黑色",
+        "options": [
+          "黑色",
+          "白色"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "SharePanelTitleColor"
+    ]
+  },
+  "scanOg": {
+    "id": "og",
+    "title": "站外分享",
+    "preview": {
+      "id": "review-page-jp-scan-figma-og",
+      "title": "站外分享",
+      "size": [
+        375,
+        812
+      ],
+      "src": "/reskin-story-jp/review-page-jp-scan-figma-og.webp"
+    },
+    "figmaNode": "225:141248",
+    "designPreview": true,
+    "market": "jp",
+    "scan": true,
+    "images": [
+      {
+        "id": "review-image-jp-scan-figma-og",
+        "key": "ogImage",
+        "title": "站外分享图",
+        "size": [
+          1440,
+          756
+        ],
+        "unavailable": false,
+        "slot": [
+          2.1333333333333333,
+          26.847290640394093,
+          96,
+          23.399014778325125
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-scan-figma-og.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          5.8,
+          50.5,
+          88.4,
+          5.4
+        ],
+        "base": "#fff",
+        "field": "ogShareTitle",
+        "label": "站外分享标题",
+        "copy": "QRコードスキャンゲーム",
+        "index": "3/2",
+        "font": 3.8,
+        "color": "#18191c",
+        "align": "left"
+      },
+      {
+        "box": [
+          5.8,
+          55.9,
+          88.4,
+          5
+        ],
+        "base": "#fff",
+        "field": "ogShareDesc",
+        "label": "分享说明",
+        "copy": "友だちにマイQRコードを読み取ってもらうと、最大で{num}{Symbol}が必ずもらえる！",
+        "index": "3/3",
+        "font": 3.1,
+        "color": "#18191c",
+        "align": "left"
+      }
+    ],
+    "palette": [],
+    "colors": []
+  },
+  "scanReflow": {
+    "id": "reflow",
+    "title": "V5 · 进行中",
+    "preview": {
+      "id": "review-page-jp-eoy-scan-reflow",
+      "title": "V5 · 进行中",
+      "size": [
+        390,
+        844
+      ],
+      "src": "/reskin-story-jp/review-page-jp-eoy-scan-reflow.webp"
+    },
+    "figmaNode": "64:100669",
+    "designPreview": true,
+    "market": "jp",
+    "scan": true,
+    "images": [
+      {
+        "id": "review-image-jp-eoy-scan-reflow-poster",
+        "key": "ReflowBigCardVideoPoster",
+        "title": "回流视频封面",
+        "size": [
+          334,
+          390
+        ],
+        "unavailable": false,
+        "slot": [
+          7.17948717948718,
+          16.23222748815166,
+          85.64102564102565,
+          46.208530805687204
+        ],
+        "placement": "instance",
+        "src": "/reskin-story-jp/review-image-jp-eoy-scan-reflow-poster.webp"
+      }
+    ],
+    "regions": [
+      {
+        "box": [
+          12.820512820512821,
+          43.36492890995261,
+          74.35897435897436,
+          7.109004739336493
+        ],
+        "base": "#ffe6c6",
+        "ink": "ReflowBigCardTextColorScheme",
+        "accent": "ReflowBigCardHighlightColor",
+        "field": "landingPage_reflowBigCard_cardTitle",
+        "label": "回流主卡标题",
+        "copy": "イベントに参加してゲット 最大 {s_amount}{s_symbol}",
+        "index": "5/0",
+        "font": 6.153846153846154,
+        "align": "left",
+        "color": "#18191c"
+      },
+      {
+        "box": [
+          8.205128205128206,
+          74.28909952606635,
+          83.58974358974359,
+          5.687203791469194
+        ],
+        "base": "#fe2c55",
+        "field": "landingPage_reflowBigCard_mainButton",
+        "label": "回流页按钮",
+        "copy": "今すぐ参加",
+        "index": "5/2",
+        "font": 4,
+        "radius": 9,
+        "color": "#fff"
+      },
+      {
+        "field": "landingPage_home_hero_title_invite",
+        "label": "头像下方邀请语",
+        "box": [
+          26.666666666666668,
+          21.563981042654028,
+          46.15384615384615,
+          2.132701421800948
+        ],
+        "base": "transparent",
+        "color": "#ffffffd9",
+        "font": 3.1,
+        "align": "left",
+        "copy": "からのご招待"
+      },
+      {
+        "field": "landingPage_home_referralSteps_desc_openApp",
+        "label": "打开应用",
+        "box": [
+          22.564102564102566,
+          67.18009478672987,
+          21.53846153846154,
+          2.6066350710900474
+        ],
+        "base": "transparent",
+        "color": "#555",
+        "font": 2.95,
+        "copy": "アプリを開く"
+      },
+      {
+        "field": "landingPage_home_referralSteps_desc_rewards",
+        "label": "领取奖励",
+        "box": [
+          57.94871794871795,
+          67.18009478672987,
+          29.23076923076923,
+          2.6066350710900474
+        ],
+        "base": "transparent",
+        "color": "#555",
+        "font": 2.95,
+        "copy": "報酬をゲットする"
+      }
+    ],
+    "palette": [
+      {
+        "key": "ReflowBigCardTextColorScheme",
+        "field": "ReflowBigCardTextColorScheme",
+        "label": "卡片文案颜色",
+        "value": "黑色（black）",
+        "options": [
+          "黑色（black）",
+          "白色（white）"
+        ],
+        "readonly": false,
+        "gradient": false,
+        "generated": false
+      },
+      {
+        "key": "ReflowBigCardHighlightColor",
+        "field": "ReflowBigCardHighlightColor",
+        "label": "高亮奖励文字色",
+        "value": "#d82e34",
+        "opacity": 100,
+        "readonly": false,
+        "gradient": false,
+        "generated": true
+      }
+    ],
+    "colors": [
+      "ReflowBigCardTextColorScheme",
+      "ReflowBigCardHighlightColor"
+    ]
+  }
+}

@@ -26,7 +26,7 @@ export function ReskinAgentPreview({ agentUrl }: { agentUrl?: Promise<string | u
   return <section id="agent-preview" className={s.board} aria-labelledby="agent-title">
     <header className={s.boardIntro}>
       <p className={s.boardKicker}>{t("未来探索 · AI Agent 交互原型", "Future direction · Interactive AI agent prototype")}</p>
-      <h2 id="agent-title">{t("生成第一张图之前，AI 能提醒我什么？", "What could an agent catch before the first image?")}</h2>
+      <h2 id="agent-title">{t("主题顾问与本地化建议", "Theme advisor and local references")}</h2>
       <p className={s.boardDescription}>{t("我做了一版主题顾问原型。设计师先比较当地的节日意象、转盘造型和角色服装，选好后再把创意提示词带入工作台。", "I prototyped a theme advisor. Designers compare local references, wheel designs and outfits, then take their chosen direction into the workbench as a creative prompt.")}</p>
     </header>
     <div className={s.advisor}>

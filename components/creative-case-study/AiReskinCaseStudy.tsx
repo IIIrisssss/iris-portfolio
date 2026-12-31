@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { useCaseText } from "./useCaseText";
 import { manualDays, platformDays, qrDays, savedDays, timeReduction, wheelDays } from "./reskinEffort";
 import { AiReskinWorkflow } from "./AiReskinWorkflow";
 import { ReskinSkill } from "./ReskinSkill";
+import { ReskinClips } from "./ReskinClips";
+import { ReskinStory } from "./ReskinStory";
 import { ReskinComparison } from "./ReskinComparison";
-import { ReskinAgentPreview } from "./ReskinAgentPreview";
 import { CreativeCaseStudyBack } from "./CreativeCaseStudyBack";
 import { CreativeCaseStudyNav } from "./CreativeCaseStudyNav";
 import { TurntableWorkbenchEmbed } from "./TurntableWorkbenchEmbed";
@@ -16,8 +18,26 @@ import metrics from "./MaterialWorkflowCaseStudy.module.css";
 
 type Props = { showWorkbench: boolean; agentUrl?: Promise<string | undefined> };
 
-export function AiReskinCaseStudy({ showWorkbench, agentUrl }: Props) {
+export function AiReskinCaseStudy({ showWorkbench }: Props) {
   const t = useCaseText();
+
+  // The browser anchors the English server layout before the saved language reflows it.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || !document.getElementById(hash.slice(1))?.closest("article")) return;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, cancel, { passive: true, signal: controller.signal });
+    }
+    document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!controller.signal.aborted && location.hash === hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant", block: "start" });
+      }
+      cancel();
+    })));
+    return cancel;
+  }, []);
   return (
     <main className={`creative-case-study ${styles.page}`}>
       <CreativeCaseStudyBack />
@@ -29,24 +49,39 @@ export function AiReskinCaseStudy({ showWorkbench, agentUrl }: Props) {
         <div className={styles.overview}>
           <header className={styles.intro}>
             <h1 id="ai-reskin-title">
-              <span>{t("TikTok 激励玩法", "TikTok Rewards")}</span>{" "}
-              <span>{t("智能换肤平台", "AI Reskin Platform")}</span>
+              <span>{t("TikTok 激励玩法 ·", "TikTok Rewards ·")}</span>{" "}
+              <span>{t("AI 换肤平台", "AI Reskin Platform")}</span>
             </h1>
-            <p>{t("从一张节日主视觉出发，为转盘和扫码助力制作两套素材包。", "One seasonal identity for the prize wheel and QR invites, from key art to final asset packs.")}</p>
+            <p>{t("为节日换肤提供可跨玩法复用的视觉方案，并贯通素材生成、场景适配与素材包交付。", "A shared visual approach for seasonal campaigns across games, from creating assets and adapting them to each scene through to delivery.")}</p>
           </header>
-          <section className={styles.section} aria-labelledby="ai-reskin-background">
-            <h2 id="ai-reskin-background">{t("设计挑战", "The challenge")}</h2>
-            <p>{t("同一个角色，换了玩法就要换动作。每个入口的版式都是固定的，怎样让人一眼认出角色，也知道下一步该做什么？", "The same character needs different poses in each game. With fixed layouts, both the character and the action have to read at every size.")}</p>
-          </section>
+
           <section className={styles.section} aria-labelledby="ai-reskin-role">
             <h2 id="ai-reskin-role">{t("我的工作", "My role")}</h2>
-            <p>{t("我定义了哪些角色特征需要保持一致，哪些动作要随玩法变化。我和研发一起把这些规则对应到素材位，再用返修案例验证。", "I defined which details should carry across games and which needed their own treatment. I worked with engineers to map those rules to asset slots and tested them against real revisions.")}</p>
+            <p>{t("负责首批玩法的素材结构拆解与 AI 换肤规则设计，定义各市场的主题风格、玩法版式约束及主视觉生成与延展流程，协同研发完成配置验证、上线问题跟进与复测。", "I broke down the assets for the first set of games and designed the AI reskinning rules. I defined market-specific styles, layout constraints and how key visuals extend across scenes. I also worked with engineers to validate configurations, track launch issues and retest fixes.")}</p>
+          </section>
+
+          <section className={styles.section} aria-labelledby="ai-reskin-background">
+            <h2 id="ai-reskin-background">{t("项目背景", "Project background")}</h2>
+            <p>{t("节日活动通常涉及多个玩法的同步换肤。各玩法需保持主题视觉上的一致性，同时满足各自的场景、组件与动效要求。项目将视觉适配规则纳入统一的 AI 换肤流程，减少跨玩法延展和素材配置中的重复工作。", "Seasonal campaigns often span several games. Each game needs a consistent visual identity while meeting its own scene, component and animation requirements. Shared rules reduce repeated design and configuration work.")}</p>
+          </section>
+        </div>
+
+        <div className={styles.details}>
+          <section className={styles.section} aria-labelledby="ai-reskin-capabilities">
+            <h2 id="ai-reskin-capabilities">{t("平台能力", "Platform capabilities")}</h2>
+            <p>{t("平台以玩法为配置单位、主题主视觉为共用输入。设计师确认主题方向的参考图和共用 IP 形象后，平台依据各玩法的配置生成主视觉及延展素材，并同步将结果映射至对应素材包，支持逐项预览、调整与验收。", "Each game has its own configuration and shares a theme with the others. Once the designer confirms the visual references and character, the platform generates the key visual and supporting assets for each game, maps them to the right asset packs and lets the designer preview, adjust and review each item.")}</p>
+            <p>{t("生成和交付由同一套配置衔接，缩短从视觉生产到动效生产，再到素材包交付的时间。", "Using the same configuration for generation and delivery shortens the path from artwork to animation to the final asset pack.")}</p>
+          </section>
+
+          <section className={styles.section} aria-labelledby="ai-reskin-next">
+            <h2 id="ai-reskin-next">{t("后续探索", "Future exploration")}</h2>
+            <p>{t("将已验证的换肤规则封装为 Skill，用于新玩法的配置匹配与素材延展，减少逐项拆解所需的人力，将设计调整集中在新玩法特有的场景与组件。", "Package proven reskinning rules as a Skill to match configurations and adapt assets for new games. This frees designers to focus on scenes and components unique to each game.")}</p>
           </section>
         </div>
 
         <ReskinComparison local={showWorkbench}>
           <section className={`${metrics.results} ${styles.effort}`} aria-labelledby="reskin-efficiency">
-            <h3 id="reskin-efficiency">{t("一位设计师完成两套玩法换肤，预计能省多少时间？", "How much time can one designer save across both games?")}</h3>
+            <h3 id="reskin-efficiency">{t("交付用时估算 · 一位设计师完成转盘与扫码助力换肤", "Estimated delivery time for one designer across both games")}</h3>
             <dl>
               <div>
                 <dt>{t("原流程用时", "Manual workflow")}</dt>
@@ -67,9 +102,11 @@ export function AiReskinCaseStudy({ showWorkbench, agentUrl }: Props) {
           </section>
         </ReskinComparison>
 
+        <ReskinStory />
+
         <TurntableWorkbenchEmbed local={showWorkbench} />
-        <ReskinSkill key={t("zh", "en")} local={showWorkbench} />
-        <ReskinAgentPreview agentUrl={agentUrl} />
+        <ReskinClips />
+        <ReskinSkill key={t("zh", "en")} />
         <AiReskinWorkflow />
       </article>
     </main>

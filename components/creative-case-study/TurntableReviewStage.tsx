@@ -207,6 +207,8 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
   );
   const asset = scene.preview;
   const imageAsset = source ?? asset;
+  const jpShare = /^review-image-jp-eoy-wheel-og(-4x)?$/.test(imageAsset.id);
+  const shareBase = "/turntable-jp/share-base.png";
   const savedEdit = saved[asset.id] ?? defaultEdit;
   const edit = drafts[asset.id] ?? savedEdit;
   const artwork: ArtworkEdit & Pick<SceneEdit, "composition"> = (source ? edit.sources?.[source.id] : edit) ?? defaultEdit;
@@ -329,7 +331,8 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
   }
 
   function changeComposition(value: typeof composition) {
-    changeImage((current) => ({ ...current, composition: value }));
+    changeImage((current) => ({ ...current, composition: value,
+      replacement: current.replacement ?? (jpShare ? shareBase : undefined) }));
   }
 
   async function processImage(run: () => Promise<string>, success: string, failure: string) {
@@ -467,7 +470,7 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
               options={[["image", "图片调整"], ["layers", "图层合成"]]}
               onChange={next => { if (next === "layers") setOriginal(false); setMode(next); }} />
           {mode === "layers" ? (
-            <CompositionControls scan={data.groups.some(g=>g.scenes.some(s=>s.id==="tribute"))} value={composition} active={layer} logos={logos}
+            <CompositionControls jpShare={jpShare} scan={data.groups.some(g=>g.scenes.some(s=>s.id==="tribute"))} value={composition} active={layer} logos={logos}
               savedCopy={getCopy(composition.language, asset.id)} onSelect={setLayer}
               onChange={changeComposition}
               onLogoFile={onLogoFile} report={setMessage} />
@@ -479,6 +482,8 @@ export function TurntableReviewStage({ copyModel, motions, data, initialAssetId,
                 <label>纵向位置 %<input type="number" aria-label="纵向位置" disabled={processing} min={-50} max={50} step={0.1} value={artwork.y}
                   onChange={(event) => changeImage((current) => ({ ...current, y: Math.min(50, Math.max(-50, Number(event.target.value))) }))} /></label>
               </div>
+              {jpShare && !artwork.replacement && <button type="button" className={workbench.utility}
+                onClick={() => changeImage(current => ({ ...current, replacement: shareBase }))}>使用无字底图</button>}
               <Range label="图片缩放" disabled={processing} min={50} max={200} value={artwork.scale}
                 onChange={(scale) => changeImage((current) => ({ ...current, scale }))} />
               <div className={editor.presets}>
