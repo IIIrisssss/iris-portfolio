@@ -621,7 +621,7 @@
   background: #f9f9f9;
 }
 .placeholder img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.placeholder span, .placeholder a {
+.placeholder > span {
   position: absolute;
   left: 50%;
   bottom: 1rem;

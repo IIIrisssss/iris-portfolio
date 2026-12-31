@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { WorkbenchActions, WorkbenchNotice, useWorkbenchLoad } from "./WorkbenchNetwork";
 import { useCaseText } from "./useCaseText";
 import layout from "./AiReskinCaseStudy.module.css";
 import styles from "./MaterialWorkflowCaseStudy.module.css";
@@ -21,15 +22,8 @@ export function MaterialWorkbench({
   const frame = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
 
-  const [loaded, setLoaded] = useState(false);
-  const [slow, setSlow] = useState(false);
+  const { attempt, loaded, slow, onLoad, onError, reveal, retry } = useWorkbenchLoad(near, href);
   const poster = "/creative/workbench-posters/" + id;
-
-  useEffect(() => {
-    if (!near || loaded) return;
-    const timeout = window.setTimeout(() => setSlow(true), 14000);
-    return () => window.clearTimeout(timeout);
-  }, [near, loaded]);
 
   useEffect(() => {
     if (!frame.current) return;
@@ -50,22 +44,24 @@ export function MaterialWorkbench({
           <p className={styles.kicker}>{step}　{purpose}</p>
           <h2 id={`${id}-title`}>{title}</h2>
         </div>
-        <a className={styles.open} href={href} target="_blank" rel="noopener noreferrer"
-          aria-label={t(`在新窗口打开${title}`, `Open ${title} in a new tab`)}>
-          {t("打开", "Open")}<span>{t("完整体验", " full version")}</span> ↗
-        </a>
+        <WorkbenchActions>
+          <a className={styles.open} href={href} target="_blank" rel="noopener noreferrer"
+            aria-label={t(`在新窗口打开${title}`, `Open ${title} in a new tab`)}>
+            {t("打开", "Open")}<span>{t("完整体验", " full version")}</span> ↗
+          </a>
+        </WorkbenchActions>
       </header>
       <div className={`${layout.section} ${styles.description}`}>{children}</div>
       <div ref={frame} className={`${layout.boardPanel} ${styles.frame}`}>
-        {near && <iframe title={title} src={href} referrerPolicy="no-referrer"
-          onLoad={() => setLoaded(true)} onError={() => setSlow(true)} />}
+        {near && <iframe key={attempt} title={title} src={href} referrerPolicy="no-referrer"
+          onLoad={onLoad} onError={onError} />}
         <div className={styles.placeholder} data-ready={loaded}>
           <picture>
             <source media="(max-width: 680px)" srcSet={poster + "-mobile.webp"} />
             <img src={poster + ".webp"} loading="lazy" alt="" />
           </picture>
           {!loaded && (slow
-            ? <a href={href} target="_blank" rel="noopener noreferrer">{t("加载较慢，单独打开 ↗", "Slow connection · Open in a new tab ↗")}</a>
+            ? <WorkbenchNotice reveal={reveal} retry={retry} />
             : <span role="status">{t("正在载入工作台…", "Loading workspace…")}</span>)}
         </div>
       </div>
