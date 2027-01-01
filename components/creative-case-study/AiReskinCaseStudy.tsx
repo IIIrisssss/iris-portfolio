@@ -57,7 +57,7 @@ export function AiReskinCaseStudy({ showWorkbench }: Props) {
 
           <section className={styles.section} aria-labelledby="ai-reskin-role">
             <h2 id="ai-reskin-role">{t("我的工作", "My role")}</h2>
-            <p>{t("负责首批玩法的素材结构拆解与 AI 换肤规则设计，定义各市场的主题风格、玩法版式约束及主视觉生成与延展流程，协同研发完成配置验证、上线问题跟进与复测。", "I broke down the assets for the first set of games and designed the AI reskinning rules. I defined market-specific styles, layout constraints and how key visuals extend across scenes. I also worked with engineers to validate configurations, track launch issues and retest fixes.")}</p>
+            <p>{t("负责 AI 换肤平台主视觉与延展素材的生成工作流设计，在节点式 AI 平台完成前期原型搭建与效果验证，定义跨玩法可复用的参考图架构、生成依赖关系及视觉约束，并与研发协作完成生成流程的平台化落地。", "I designed the AI reskinning platform’s workflow for generating key visuals and supporting assets. I built and tested an early prototype on a node-based AI platform, defined how reference images, generation dependencies and visual constraints could be reused across game modes, and worked with engineers to integrate the workflow into the platform.")}</p>
           </section>
 
           <section className={styles.section} aria-labelledby="ai-reskin-background">
